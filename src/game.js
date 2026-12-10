@@ -1491,7 +1491,8 @@ export class Game {
       if (r() > 0.07) continue;
       const n = 1 + Math.floor(r() * 3);
       for (let i = 0; i < n; i++) {
-        ctx.save(); ctx.translate(tx * TILE + 8 + r() * 16, ty * TILE + 8 + r() * 16); ctx.rotate(r() * Math.PI * 2);
+        // más clarito y medio transparente, para que se note que son del suelo y no cosas que se cogen (Elora)
+        ctx.save(); ctx.globalAlpha = 0.45; ctx.translate(tx * TILE + 8 + r() * 16, ty * TILE + 8 + r() * 16); ctx.rotate(r() * Math.PI * 2);
         const c = colLibros[Math.floor(r() * colLibros.length)];
         if (r() < 0.4) {
           // abierto: dos páginas blancas con rayitas
