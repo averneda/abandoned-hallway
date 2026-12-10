@@ -450,7 +450,7 @@ export class Game {
 
     // --- puerta de entrada se cierra ---
     if (!this.doorClosed && !L.noButton && this.time > DOOR_CLOSE_DELAY) {
-      this.doorClosed = true;
+      this.doorClosed = true; this.doorClosedAt = this.time;
       this.say(t('msg.doorClosed'));
       sfx.door();
     }
@@ -1164,7 +1164,8 @@ export class Game {
       const tile = tileAt(L, tx, ty);
       const x = tx * TILE, y = ty * TILE;
       if (tile === T.DOOR_START) {
-        this.drawDoor(ctx, x, y, !this.doorClosed, '#6b4a2b', '#c9a45c');
+        if (L.theme && L.theme.puertasCristal) this.drawPuertaCristal(ctx, x, y);
+        else this.drawDoor(ctx, x, y, !this.doorClosed, '#6b4a2b', '#c9a45c');
       } else if (tile === T.EXIT_CLOSED) {
         this.drawDoor(ctx, x, y, false, '#3d4650', '#e0343d');
       } else if (tile === T.EXIT_OPEN) {
@@ -1478,6 +1479,31 @@ export class Game {
     ctx.fillStyle = light;
     ctx.shadowColor = light; ctx.shadowBlur = 10;
     ctx.fillRect(x + 12, y + 1, TILE - 24, 3);
+    ctx.shadowBlur = 0;
+  }
+
+  // Las puertas automáticas de cristal del hospital (Elora: «puertas grandes con detectores»).
+  // Dos hojas de cristal que se deslizan a los lados; arriba, el detector con su lucecita:
+  // verde mientras están abiertas y roja cuando se cierran detrás de ti.
+  drawPuertaCristal(ctx, x, y) {
+    const cerrando = this.doorClosed ? Math.min(1, (this.time - (this.doorClosedAt || 0)) / 0.7) : 0;
+    const abierta = 1 - cerrando;                 // 1 = del todo abierta, 0 = cerrada
+    ctx.fillStyle = '#8f9aa3'; ctx.fillRect(x, y, TILE, TILE);                 // marco de metal
+    ctx.fillStyle = '#0b1014'; ctx.fillRect(x + 2, y + 6, TILE - 4, TILE - 8); // lo de fuera (oscuro)
+    const hoja = (TILE - 4) / 2, corre = hoja * 0.85 * abierta;
+    for (const lado of [-1, 1]) {
+      const hx = lado < 0 ? x + 2 - corre : x + 2 + hoja + corre;
+      ctx.save(); ctx.beginPath(); ctx.rect(x + 2, y + 6, TILE - 4, TILE - 8); ctx.clip();
+      ctx.fillStyle = 'rgba(170, 220, 240, 0.55)'; ctx.fillRect(hx, y + 6, hoja, TILE - 8);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)'; ctx.fillRect(hx + 3, y + 9, 2, TILE - 16);   // brillo
+      ctx.strokeStyle = '#c9d3da'; ctx.lineWidth = 1; ctx.strokeRect(hx + 0.5, y + 6.5, hoja - 1, TILE - 9);
+      ctx.restore();
+    }
+    // el detector, arriba en el centro
+    ctx.fillStyle = '#3a4148'; ctx.fillRect(x + TILE / 2 - 6, y + 1, 12, 4);
+    const luz = abierta > 0.5 ? '#6be07a' : '#e0343d';
+    ctx.fillStyle = luz; ctx.shadowColor = luz; ctx.shadowBlur = 8;
+    ctx.fillRect(x + TILE / 2 - 1.5, y + 2, 3, 2);
     ctx.shadowBlur = 0;
   }
 
