@@ -1,41 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="150 -20 780 780">
+  <!-- La calavera con orejas del cartel de Elora, con la forma de su dibujo pero limpia. -->
   <defs>
-    <radialGradient id="fondo" cx="50%" cy="45%" r="70%">
-      <stop offset="0" stop-color="#b3141f"/>
-      <stop offset="0.6" stop-color="#6e0a12"/>
-      <stop offset="1" stop-color="#1c0306"/>
+    <radialGradient id="fondo" cx="55%" cy="40%" r="75%">
+      <stop offset="0" stop-color="#c41a26"/>
+      <stop offset="0.6" stop-color="#7a0b14"/>
+      <stop offset="1" stop-color="#220407"/>
     </radialGradient>
     <linearGradient id="hueso" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#d9d2cc"/>
+      <stop offset="1" stop-color="#d8d0ca"/>
+    </linearGradient>
+    <linearGradient id="sangre" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e0202d"/>
+      <stop offset="1" stop-color="#9c0c16"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" fill="url(#fondo)"/>
-  <!-- orejas -->
-  <path d="M300 170 L352 70 L372 190 Z" fill="url(#hueso)" stroke="#1a1214" stroke-width="9" stroke-linejoin="round"/>
-  <path d="M352 196 L452 128 L410 236 Z" fill="url(#hueso)" stroke="#1a1214" stroke-width="9" stroke-linejoin="round"/>
-  <path d="M330 168 L350 110 L360 178 Z" fill="#e8b9bd"/>
-  <!-- cabeza con hocico hacia la izquierda -->
-  <path d="M86 352
-           C 70 340, 72 318, 96 300
-           C 120 280, 140 236, 190 198
-           C 250 152, 360 150, 418 214
-           C 462 262, 450 340, 392 372
-           C 330 404, 220 400, 150 384
-           C 120 377, 98 368, 86 352 Z"
-        fill="url(#hueso)" stroke="#1a1214" stroke-width="10" stroke-linejoin="round"/>
-  <!-- nariz -->
-  <circle cx="122" cy="330" r="9" fill="#1a1214"/>
-  <!-- sangre de los ojos -->
-  <g fill="#c5121f" stroke="#5a050b" stroke-width="3">
-    <path d="M196 300 L196 372 Q203 392 210 372 L210 300 Z"/>
-    <path d="M218 304 L218 350 Q225 366 232 350 L232 304 Z"/>
-    <path d="M298 306 L298 396 Q306 420 314 396 L314 306 Z"/>
-    <path d="M322 304 L322 364 Q330 382 338 364 L338 304 Z"/>
+  <rect x="150" y="-20" width="780" height="780" fill="url(#fondo)"/>
+  <!-- suelo -->
+  <path d="M150 640 C 400 630, 700 624, 930 618 V760 H150 Z" fill="#14060a" opacity="0.55"/>
+
+  <!-- glitches a propósito (los cuadraditos del cartel de Elora, solo con los colores) -->
+  <g>
+    <rect x="155" y="296" width="48" height="49" fill="#2ee6e6" opacity="0.85"/>
+    <rect x="175" y="303" width="48" height="49" fill="#ff2a6a" opacity="0.85"/>
+    <rect x="180" y="416" width="34" height="36" fill="#2ee6e6" opacity="0.85"/>
+    <rect x="164" y="423" width="34" height="36" fill="#ff2a6a" opacity="0.85"/>
+    <rect x="223" y="246" width="22" height="26" fill="#2ee6e6" opacity="0.85"/>
+    <rect x="207" y="253" width="22" height="26" fill="#ff2a6a" opacity="0.85"/>
+    <rect x="173" y="516" width="28" height="24" fill="#2ee6e6" opacity="0.85"/>
+    <rect x="157" y="523" width="28" height="24" fill="#ff2a6a" opacity="0.85"/>
+    <rect x="330" y="651" width="58" height="49" fill="#2ee6e6" opacity="0.85"/>
+    <rect x="350" y="658" width="58" height="49" fill="#ff2a6a" opacity="0.85"/>
+    <rect x="437" y="686" width="26" height="33" fill="#2ee6e6" opacity="0.85"/>
+    <rect x="453" y="693" width="26" height="33" fill="#ff2a6a" opacity="0.85"/>
+    <rect x="692" y="636" width="62" height="75" fill="#2ee6e6" opacity="0.85"/>
+    <rect x="708" y="643" width="62" height="75" fill="#ff2a6a" opacity="0.85"/>
+    <rect x="792" y="668" width="30" height="25" fill="#2ee6e6" opacity="0.85"/>
+    <rect x="808" y="675" width="30" height="25" fill="#ff2a6a" opacity="0.85"/>
+    <rect x="850" y="556" width="40" height="48" fill="#2ee6e6" opacity="0.85"/>
+    <rect x="870" y="563" width="40" height="48" fill="#ff2a6a" opacity="0.85"/>
+    <rect x="888" y="466" width="22" height="24" fill="#2ee6e6" opacity="0.85"/>
+    <rect x="872" y="473" width="22" height="24" fill="#ff2a6a" opacity="0.85"/>
+    <rect x="602" y="661" width="24" height="27" fill="#2ee6e6" opacity="0.85"/>
+    <rect x="618" y="668" width="24" height="27" fill="#ff2a6a" opacity="0.85"/>
+    <rect x="260" y="686" width="30" height="34" fill="#2ee6e6" opacity="0.85"/>
+    <rect x="240" y="693" width="30" height="34" fill="#ff2a6a" opacity="0.85"/>
   </g>
+  <g stroke="#140d0f" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+    <!-- oreja de arriba -->
+    <path d="M505 222 L690 80 L668 240 Z" fill="url(#hueso)"/>
+    <!-- oreja de la derecha -->
+    <path d="M700 268 L895 245 L730 425 Z" fill="url(#hueso)"/>
+    <!-- cabeza -->
+    <path d="M185 628 C 195 560, 210 470, 258 382 C 300 300, 390 236, 520 214
+             C 600 202, 680 220, 708 268 C 735 320, 732 470, 715 545
+             C 705 580, 640 600, 540 606 C 460 610, 420 590, 335 548
+             C 290 570, 240 600, 185 628 Z" fill="url(#hueso)"/>
+    <!-- boca -->
+    <path d="M226 545 L204 618" fill="none" stroke-width="10"/>
+    <path d="M274 540 L258 600" fill="none" stroke-width="10"/>
+  </g>
+  <!-- interior rosa de la oreja -->
+  <path d="M560 214 L668 128 L656 222 Z" fill="#efb8bd"/>
+
+  <!-- nariz -->
+  <circle cx="264" cy="496" r="15" fill="#140d0f"/>
+
+  <!-- sangre -->
+  <g fill="url(#sangre)" stroke="#5a050b" stroke-width="4">
+    <path d="M318 400 Q296 432 316 456 Q338 442 342 410 Z"/>
+    <path d="M342 420 L378 420 L376 528 Q360 566 344 528 Z"/>
+    <path d="M406 425 L440 420 L438 476 Q424 502 410 476 Z"/>
+    <path d="M528 470 L552 470 L551 514 Q540 534 530 514 Z"/>
+    <path d="M566 470 L620 470 L616 578 Q592 614 570 578 Z"/>
+    <path d="M638 465 L662 462 L659 514 Q648 532 640 514 Z"/>
+  </g>
+
   <!-- ojos -->
-  <circle cx="226" cy="262" r="48" fill="#0c0a0b"/>
-  <circle cx="318" cy="268" r="46" fill="#0c0a0b"/>
-  <circle cx="210" cy="246" r="9" fill="#5b5458"/>
-  <circle cx="302" cy="252" r="8" fill="#5b5458"/>
+  <circle cx="400" cy="348" r="92" fill="#0c0a0b"/>
+  <circle cx="592" cy="408" r="80" fill="#0c0a0b"/>
+  <circle cx="370" cy="316" r="16" fill="#5d5559"/>
+  <circle cx="566" cy="380" r="13" fill="#5d5559"/>
 </svg>

@@ -67,6 +67,7 @@ button.primary:hover, button.primary:focus { background: #ee2a36; }
 .tape button { margin-top: 6px; padding: 6px 14px; font-size: 15px; }
 .tape-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
 .tape-input { font: inherit; font-weight: 700; padding: 3px 8px; border-radius: 6px; border: 2px solid #8a74a0; background: #1c1622; color: #fff; width: min(360px, 70%); }
+.pasar-caja { resize: none; font-size: 13px; font-weight: 400; letter-spacing: 0; word-break: break-all; width: min(620px, 92%); }
 .code-input { font: inherit; font-size: 20px; font-weight: 700; padding: 8px 12px; border-radius: 8px; border: 2px solid #8a74a0; background: #1c1622; color: #fff; width: min(420px, 86%); text-align: center; letter-spacing: 1px; }
 /* la tele de las cintas: ocupa casi toda la pantalla, con los botones debajo */
 /* Ajustes: hay más cosas (modo móvil y mando); en pantallas bajitas, como el móvil, se baja con el dedo */
