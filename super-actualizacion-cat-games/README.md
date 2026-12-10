@@ -24,7 +24,7 @@ Cuando el juego **suba de fase** (idea de Elora). El orden normal de las fases e
 
 ## Cómo se esconde hasta el día
 
-🔑 **El código secreto es: `super actualizacion cat games`** (da igual con tildes, con mayúsculas o junto). Se pone en «Introducir código». Por ahora enseña el Colegio decorado.
+🔑 Hay un **código secreto** (solo lo sabe Elora 🤫). Se pone en «Introducir código». Por ahora enseña el Colegio decorado.
 
 Igual que los trinkets: cada cosa nueva tiene un interruptor `abierto: false`.
 - Mientras está en `false`, nadie la ve (solo con el código secreto, para probar).
