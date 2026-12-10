@@ -144,13 +144,14 @@ export const MAPS = {
   },
   3: {
     // Nivel 3 — El Hospital. Hecho a partir del dibujo de Elora (assets/referencias/escenarios/nivel-3-el-hospital.jpg).
-    // Una fila de puertas de entrada arriba, una sala con columnas rojas, la sala grande del medio y un pasillo
+    // Una fila de puertas de entrada arriba (en las puntas había X, pero estaban tan cerca de la P que nunca se
+    // abrían: Elora prefirió que fueran entradas), una sala con columnas rojas, la sala grande del medio y un pasillo
     // largo abajo en zigzag. Colores de hospital: suelo blanco azulado y paredes verde quirófano [PROVISIONAL]
     name: { es: 'El Hospital', en: 'The Hospital' },
     theme: { floor: [214, 222, 226], wall: [70, 112, 108], grout: 'rgba(0,0,0,0.14)' },
     rows: [
       '########################################',
-      '############XEEEEEEEEEEEEEX#############',
+      '############EEEEEEEEEEEEEEE#############',
       '##.f.#.f.###...............###.f.#.f.###',
       '##.O.#.O.###RcRcRcRPRcRcRcR###.O.#.O.###',
       '##.O.#.O.###R.R.R.R.R.R.R.R###.O.#.O.###',
