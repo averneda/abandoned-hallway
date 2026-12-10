@@ -52,13 +52,13 @@
     <!-- oreja de la derecha -->
     <path d="M700 268 L895 245 L730 425 Z" fill="url(#hueso)"/>
     <!-- cabeza -->
-    <path d="M204 560 C 214 490, 226 440, 258 382 C 300 300, 390 236, 520 214
+    <path d="M200 538 C 214 480, 226 440, 258 382 C 300 300, 390 236, 520 214
              C 600 202, 680 220, 708 268 C 735 320, 732 470, 715 545
              C 705 580, 640 600, 540 606 C 460 610, 420 590, 335 548
-             C 300 572, 262 598, 226 600 C 196 602, 192 584, 204 560 Z" fill="url(#hueso)"/>
+             C 300 572, 258 596, 198 614 L 200 538 Z" fill="url(#hueso)"/>
     <!-- boca -->
-    <path d="M238 552 L230 586" fill="none" stroke-width="10"/>
-    <path d="M280 546 L272 578" fill="none" stroke-width="10"/>
+    <path d="M234 548 L228 596" fill="none" stroke-width="10"/>
+    <path d="M276 540 L270 582" fill="none" stroke-width="10"/>
   </g>
 
   <!-- nariz -->
