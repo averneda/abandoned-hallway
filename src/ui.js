@@ -238,6 +238,64 @@ export class UI {
     campo.focus();
   }
 
+  // ---------------- pasar la partida (Elora): de Safari a la app del iPhone, o a otro ordenador.
+  // La partida es todo lo guardado con «holeway.»; se convierte en un código de texto para copiar y pegar.
+  showPasarPartida({ onBack }) {
+    this.clear();
+    const s = this.el('div', 'screen opaque pasar');
+    s.appendChild(this.el('h2', '', '💾 ' + t('pasar.title')));
+    s.appendChild(this.el('p', 'small', t('pasar.help')));
+
+    const nota = this.el('p', 'small', '');
+    const caja = document.createElement('textarea');
+    caja.className = 'code-input pasar-caja'; caja.rows = 3; caja.spellcheck = false;
+    caja.setAttribute('autocapitalize', 'none'); caja.setAttribute('autocorrect', 'off');
+    caja.placeholder = t('pasar.placeholder');
+    caja.addEventListener('keydown', (e) => e.stopPropagation());
+
+    const copiar = async () => {
+      const datos = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('holeway.')) datos[k] = localStorage.getItem(k);
+      }
+      const codigo = 'HOLEWAY1:' + btoa(unescape(encodeURIComponent(JSON.stringify(datos))));
+      caja.value = codigo;
+      let ok = false;
+      try { await navigator.clipboard.writeText(codigo); ok = true; } catch (e) { /* lo copiamos a mano */ }
+      if (!ok) { caja.focus(); caja.select(); try { ok = document.execCommand('copy'); } catch (e) { ok = false; } }
+      nota.textContent = ok ? '✅ ' + t('pasar.copiado') : t('pasar.copiaAMano');
+      nota.style.color = ok ? '#6be07a' : '';
+    };
+
+    const cargar = () => {
+      const txt = caja.value.trim().replace(/\s+/g, '');
+      let datos = null;
+      try {
+        if (!txt.startsWith('HOLEWAY1:')) throw new Error('no');
+        datos = JSON.parse(decodeURIComponent(escape(atob(txt.slice(9)))));
+        if (!datos || typeof datos !== 'object') throw new Error('no');
+      } catch (e) {
+        nota.textContent = '❌ ' + t('pasar.malo'); nota.style.color = '#ffb3b8';
+        nota.classList.remove('shake'); void nota.offsetWidth; nota.classList.add('shake');
+        return;
+      }
+      if (!confirm(t('pasar.seguro'))) return;
+      const viejas = [];
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('holeway.')) viejas.push(k); }
+      for (const k of viejas) localStorage.removeItem(k);
+      for (const [k, v] of Object.entries(datos)) if (k.startsWith('holeway.') && typeof v === 'string') localStorage.setItem(k, v);
+      nota.textContent = '✅ ' + t('pasar.cargado'); nota.style.color = '#6be07a';
+      setTimeout(() => location.reload(), 900);
+    };
+
+    const fila = this.el('div', 'row');
+    fila.append(this.button('📋 ' + t('pasar.copiar'), copiar, true), this.button('📥 ' + t('pasar.cargar'), cargar));
+    s.append(caja, fila, nota, this.button(t('code.back'), onBack));
+    this.root.appendChild(s);
+    this.keyHandler = (e) => { if (e.code === 'Escape') onBack(); };
+  }
+
   // ---------------- configurar el mando USB
   // input: el objeto Input, para leer los botones que se aprietan y guardar el mapeo.
   showPadSetup({ input, onClose }) {
@@ -278,6 +336,7 @@ export class UI {
     bottom.append(
       this.button(t('pad.close'), onClose, true),
       this.button(t('pad.reset'), () => { input.resetPadMap(); waitingFor = null; note.textContent = ''; refresh(); }),
+      this.button('💾 ' + t('pasar.title'), () => this.showPasarPartida({ onBack: () => this.showPadSetup({ input, onClose }) })),
     );
     s.appendChild(bottom);
     this.root.appendChild(s);
