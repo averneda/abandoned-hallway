@@ -24,6 +24,7 @@ const dict = {
     'code.enter': 'Entrar', 'code.back': 'Volver', 'code.ok': '¡Código correcto! Entrando...', 'code.wrong': 'Ese código no es. ¡Prueba otra vez!',
     // el modo pijama secreto (Elora): las skins de pijama, gratis
     'code.p50': '🐉🔥 ¡Al pasillo 50! Cuidado con el fuego...',
+    'code.superOn': '🐱 ¡Súper actualización Cat Games! Mira el Colegio…', 'code.superOff': '🐱 Quitar la súper actualización', 'code.superOffDone': 'Súper actualización quitada',
     'code.raroOn': '✨ ¡Chispitas activadas! Coge cosas en los pasillos…', 'code.raroOff': '✨ Quitar las chispitas', 'code.raroOffDone': 'Chispitas quitadas',
     'code.trinketsOn': '🎒 ¡Trinkets abiertos! Búscalos en la tienda de Tarda…', 'code.trinketsOff': '🎒 Quitar los trinkets', 'code.trinketsOffDone': 'Trinkets quitados',
     'code.perritaOn': '🐶 ¡La perrita ha llegado! Búscala en la tienda de Tarda…', 'code.perritaOff': '🐶 Quitar la perrita', 'code.perritaOffDone': 'Perrita quitada',
@@ -516,6 +517,7 @@ const dict = {
     'code.enter': 'Go', 'code.back': 'Back', 'code.ok': 'Correct code! Going in...', 'code.wrong': "That's not the code. Try again!",
     // the secret pyjama mode (Elora): pyjama skins, for free
     'code.p50': '🐉🔥 To hallway 50! Watch out for the fire...',
+    'code.superOn': '🐱 Cat Games Super Update! Check out the School…', 'code.superOff': '🐱 Remove the super update', 'code.superOffDone': 'Super update removed',
     'code.raroOn': '✨ Sparkles on! Pick things up in the hallways…', 'code.raroOff': '✨ Remove the sparkles', 'code.raroOffDone': 'Sparkles removed',
     'code.trinketsOn': '🎒 Trinkets unlocked! Look for them in Tarda\'s shop…', 'code.trinketsOff': '🎒 Remove the trinkets', 'code.trinketsOffDone': 'Trinkets removed',
     'code.perritaOn': '🐶 The puppy is here! Look for her in Tarda\'s shop…', 'code.perritaOff': '🐶 Remove the puppy', 'code.perritaOffDone': 'Puppy removed',

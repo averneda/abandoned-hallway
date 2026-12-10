@@ -221,6 +221,7 @@ export class Game {
     this.doorClosed = false;
     this.messages = []; // {text, ttl}
     this.flash = 0;
+    this.decoraciones = !!(callbacks && callbacks.decoraciones);   // la Súper actualización Cat Games (Elora)
     this.chispitas = !!(callbacks && callbacks.chispitas);   // solo con el código de Elora, hasta que se abra
     this.efectos = [];   // las chispitas y los números que salen al coger algo (idea del padre de Elora)
     this.destello = 0;   // destello blanco de la pantalla al coger algo súper raro
@@ -450,7 +451,7 @@ export class Game {
 
     // --- puerta de entrada se cierra ---
     if (!this.doorClosed && !L.noButton && this.time > DOOR_CLOSE_DELAY) {
-      this.doorClosed = true;
+      this.doorClosed = true; this.doorClosedAt = this.time;
       this.say(t('msg.doorClosed'));
       sfx.door();
     }
@@ -1164,7 +1165,8 @@ export class Game {
       const tile = tileAt(L, tx, ty);
       const x = tx * TILE, y = ty * TILE;
       if (tile === T.DOOR_START) {
-        this.drawDoor(ctx, x, y, !this.doorClosed, '#6b4a2b', '#c9a45c');
+        if (L.theme && L.theme.puertasCristal) this.drawPuertaCristal(ctx, x, y);
+        else this.drawDoor(ctx, x, y, !this.doorClosed, '#6b4a2b', '#c9a45c');
       } else if (tile === T.EXIT_CLOSED) {
         this.drawDoor(ctx, x, y, false, '#3d4650', '#e0343d');
       } else if (tile === T.EXIT_OPEN) {
@@ -1231,10 +1233,16 @@ export class Game {
 
     if (this.nieve) this.drawNieve(ctx);
 
+    // El Colegio (Elora): libros tirados por el suelo (se pisan sin problema), y los trastos dibujados como lo que son
+    // la decoración del Colegio sale en la Súper actualización Cat Games (Elora); hasta entonces, solo con su código
+    const colegio = theme.trastos === 'colegio' && this.decoraciones;
+    if (colegio) { if (L.gimnasio) this.drawCancha(ctx); this.drawLibrosSuelo(ctx); this.drawTrastosColegio(ctx); }
+
     // trastos
     for (let ty = 0; ty < L.h; ty++) for (let tx = 0; tx < L.w; tx++) {
       const tile = tileAt(L, tx, ty);
       const x = tx * TILE, y = ty * TILE;
+      if (colegio && (tile === T.OBSTACLE || tile === T.BLOCK)) continue;   // ya dibujados
       if (tile === T.OBSTACLE) {
         // naranja: se puede saltar
         ctx.fillStyle = '#b8651f'; ctx.fillRect(x + 2, y + 6, TILE - 4, TILE - 8);
@@ -1266,6 +1274,244 @@ export class Game {
       }
     }
     return layer;
+  }
+
+  // Grupos de casillas juntas del mismo tipo (cada grupo es un mueble entero).
+  gruposDe(tipo) {
+    const L = this.level, visto = new Uint8Array(L.w * L.h), grupos = [];
+    for (let ty = 0; ty < L.h; ty++) for (let tx = 0; tx < L.w; tx++) {
+      if (visto[ty * L.w + tx] || tileAt(L, tx, ty) !== tipo) continue;
+      const cas = [], pila = [[tx, ty]]; visto[ty * L.w + tx] = 1;
+      while (pila.length) {
+        const [cx, cy] = pila.pop(); cas.push([cx, cy]);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = cx + dx, ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= L.w || ny >= L.h || visto[ny * L.w + nx] || tileAt(L, nx, ny) !== tipo) continue;
+          visto[ny * L.w + nx] = 1; pila.push([nx, ny]);
+        }
+      }
+      const xs = cas.map((c) => c[0]), ys = cas.map((c) => c[1]);
+      grupos.push({ cas, x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) });
+    }
+    return grupos;
+  }
+
+  // El Colegio (Elora):
+  //  · rojo (no se salta) = estanterías de libros vistas desde arriba (Elora): se ve el techo del mueble,
+  //    una tabla de madera con vetas, y algún montón de libros tumbados encima
+  //  · naranja (se salta) = pupitres y sillas rotos, con grietas
+  drawTrastosColegio(ctx) {
+    const colLibros = ['#c0392b', '#2e6fb5', '#2f9e5b', '#e0a526', '#8e44ad', '#d35400', '#16a085', '#7f5539'];
+    for (const g of this.gruposDe(T.BLOCK)) {
+      if (g.cas.every(([cx, cy]) => this.enGimnasio(cx, cy))) { for (const [cx, cy] of g.cas) this.drawCajaPelotas(ctx, cx, cy); continue; }
+      const r = rng(g.x0 * 131 + g.y0 * 71 + 7);
+      const x = g.x0 * TILE, y = g.y0 * TILE, w = (g.x1 - g.x0 + 1) * TILE, h = (g.y1 - g.y0 + 1) * TILE;
+      const vertical = h >= w;
+      ctx.save();
+      ctx.beginPath(); for (const [cx, cy] of g.cas) ctx.rect(cx * TILE, cy * TILE, TILE, TILE); ctx.clip();
+      // vista desde arriba: la sombra en el suelo y el techo del mueble, una tabla de madera con vetas
+      ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(x + 5, y + 6, w - 5, h - 5);
+      ctx.fillStyle = '#4a2e1a'; ctx.fillRect(x + 1, y + 1, w - 4, h - 4);              // el canto
+      ctx.fillStyle = '#8a5a36'; ctx.fillRect(x + 3, y + 3, w - 8, h - 8);              // la tabla de encima
+      ctx.strokeStyle = 'rgba(60,35,18,0.45)'; ctx.lineWidth = 0.8; ctx.beginPath();    // las vetas, a lo largo
+      const largo = vertical ? h - 8 : w - 8, ancho = (vertical ? w : h) - 8;
+      for (let k = 3; k < ancho; k += 3 + r() * 3) {
+        const ondula = (r() - 0.5) * 3;
+        if (vertical) { ctx.moveTo(x + 3 + k, y + 4); ctx.quadraticCurveTo(x + 3 + k + ondula, y + h / 2, x + 3 + k, y + h - 6); }
+        else { ctx.moveTo(x + 4, y + 3 + k); ctx.quadraticCurveTo(x + w / 2, y + 3 + k + ondula, x + w - 6, y + 3 + k); }
+      }
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';                                          // el brillo del borde
+      if (vertical) ctx.fillRect(x + 3, y + 3, 2, h - 8); else ctx.fillRect(x + 3, y + 3, w - 8, 2);
+      // encima, algún montón de libros tumbados (uno cada dos casillas, más o menos)
+      const montones = Math.max(1, Math.round(g.cas.length / 2));
+      for (let i = 0; i < montones; i++) {
+        if (r() < 0.25) continue;
+        const pos = (i + 0.3 + r() * 0.4) / montones * largo;
+        const mx = vertical ? x + w / 2 : x + 4 + pos, my = vertical ? y + 4 + pos : y + h / 2;
+        const n = 1 + Math.floor(r() * 3);
+        for (let j = 0; j < n; j++) {
+          ctx.save(); ctx.translate(mx + (r() - 0.5) * 3, my + (r() - 0.5) * 3); ctx.rotate((r() - 0.5) * 0.7 + (vertical ? 0 : Math.PI / 2));
+          ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(-5, -6.5, 11, 14);
+          ctx.fillStyle = colLibros[Math.floor(r() * colLibros.length)]; ctx.fillRect(-6, -7, 11, 14);
+          ctx.fillStyle = '#f4efe2'; ctx.fillRect(4, -6, 1.2, 12);
+          ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(-4, -4, 6, 1.6);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+    for (const g of this.gruposDe(T.OBSTACLE)) {
+      // en el gimnasio: el naranja que toca la pared de abajo es el palo de la canasta caída (Elora); los otros, bancos
+      if (g.cas.every(([cx, cy]) => this.enGimnasio(cx, cy)) && g.y1 === this.level.gimnasio.y1) { this.drawCanastaCaida(ctx, g); continue; }
+      for (const [tx, ty] of g.cas) {
+        if (this.enGimnasio(tx, ty)) { this.drawBanco(ctx, tx, ty, g); continue; }
+        const r = rng(tx * 977 + ty * 389 + 11), x = tx * TILE, y = ty * TILE;
+        ctx.save(); ctx.translate(x + TILE / 2, y + TILE / 2); ctx.rotate((r() - 0.5) * 0.5);
+        // la mesa: tablero de madera clara, partido
+        ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(-12, -9, 26, 20);
+        ctx.fillStyle = '#c98f4f'; ctx.fillRect(-13, -11, 26, 19);
+        ctx.fillStyle = '#e0aa66'; ctx.fillRect(-13, -11, 26, 3);
+        ctx.strokeStyle = '#7a4a1e'; ctx.lineWidth = 1; ctx.strokeRect(-12.5, -10.5, 25, 18);
+        // la grieta (en zigzag) y una astilla que salta
+        ctx.strokeStyle = '#3a210c'; ctx.lineWidth = 1.4; ctx.beginPath();
+        const gx = -6 + r() * 12;
+        ctx.moveTo(gx, -11); ctx.lineTo(gx + 3, -5); ctx.lineTo(gx - 2, 0); ctx.lineTo(gx + 2, 4); ctx.lineTo(gx - 1, 8); ctx.stroke();
+        ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(gx + 3, -5); ctx.lineTo(gx + 8, -3); ctx.moveTo(gx - 2, 0); ctx.lineTo(gx - 7, 2); ctx.stroke();
+        ctx.fillStyle = '#e0aa66'; ctx.beginPath(); ctx.moveTo(10, 8); ctx.lineTo(14, 12); ctx.lineTo(9, 11); ctx.fill();
+        // la silla, volcada al lado
+        const sl = r() < 0.5 ? -1 : 1;
+        ctx.translate(sl * 9, 10); ctx.rotate(sl * (0.6 + r() * 0.6));
+        ctx.fillStyle = '#5b6b7a'; ctx.fillRect(-5, -4, 10, 8);
+        ctx.fillStyle = '#3d4a56'; ctx.fillRect(-5, -6, 10, 2.5);
+        ctx.strokeStyle = '#2a333c'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-1, -4); ctx.lineTo(1, 0); ctx.lineTo(-1, 4); ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  // El gimnasio de baloncesto del Colegio (Elora): una habitación del mapa (L.gimnasio = {x0, y0, x1, y1})
+  enGimnasio(tx, ty) {
+    const g = this.level.gimnasio;
+    return !!g && tx >= g.x0 && tx <= g.x1 && ty >= g.y0 && ty <= g.y1;
+  }
+
+  // El suelo de madera con las líneas blancas de la cancha, las dos canastas (una caída) y pelotas sueltas
+  drawCancha(ctx) {
+    const L = this.level, g = L.gimnasio;
+    const x0 = g.x0 * TILE, y0 = g.y0 * TILE, w = (g.x1 - g.x0 + 1) * TILE, h = (g.y1 - g.y0 + 1) * TILE;
+    ctx.save();
+    ctx.beginPath();
+    for (let ty = g.y0; ty <= g.y1; ty++) for (let tx = g.x0; tx <= g.x1; tx++) if (tileAt(L, tx, ty) !== T.WALL) ctx.rect(tx * TILE, ty * TILE, TILE, TILE);
+    ctx.clip();
+    // tarima de madera, en tablas
+    ctx.fillStyle = '#c8894a'; ctx.fillRect(x0, y0, w, h);
+    for (let yy = 0; yy < h; yy += 8) {
+      ctx.fillStyle = (yy / 8) % 2 ? '#c08143' : '#cf9252'; ctx.fillRect(x0, y0 + yy, w, 8);
+      ctx.fillStyle = 'rgba(90,50,20,0.35)'; ctx.fillRect(x0, y0 + yy + 7.5, w, 0.8);
+      for (let xx = ((yy / 8) % 3) * 22; xx < w; xx += 64) ctx.fillRect(x0 + xx, y0 + yy, 0.8, 8);
+    }
+    // líneas de la cancha (de arriba abajo)
+    const m = 10, cx = x0 + w / 2, cy = y0 + h / 2;
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2.5;
+    ctx.strokeRect(x0 + m, y0 + m, w - 2 * m, h - 2 * m);
+    ctx.beginPath(); ctx.moveTo(x0 + m, cy); ctx.lineTo(x0 + w - m, cy); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, TILE * 1.1, 0, Math.PI * 2); ctx.stroke();
+    for (const lado of [-1, 1]) {
+      const by = lado < 0 ? y0 + m : y0 + h - m;
+      ctx.strokeRect(cx - TILE * 1.1, lado < 0 ? by : by - TILE * 1.8, TILE * 2.2, TILE * 1.8);   // la zona
+      ctx.beginPath(); ctx.arc(cx, by, TILE * 3.2, lado < 0 ? 0 : Math.PI, lado < 0 ? Math.PI : Math.PI * 2); ctx.stroke();   // la de tres
+    }
+    // las canastas: arriba en su sitio; abajo, caída y torcida
+    const canasta = (x, y, ang, rota) => {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(-15, -2, 32, 9);
+      ctx.fillStyle = '#f4f4f4'; ctx.fillRect(-16, -4, 32, 7);              // el tablero
+      ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 1.2; ctx.strokeRect(-6, -3, 12, 5);
+      ctx.strokeStyle = '#e8641e'; ctx.lineWidth = 2.2;                    // el aro
+      ctx.beginPath(); ctx.ellipse(0, 9, 7, 5.5, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 0.7;     // la red
+      ctx.beginPath(); for (const k of [-5, -2, 2, 5]) { ctx.moveTo(k, 11); ctx.lineTo(k * 0.6, 17); } ctx.stroke();
+      if (rota) { ctx.strokeStyle = '#3a2a1e'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-10, -4); ctx.lineTo(-4, 0); ctx.lineTo(-8, 3); ctx.stroke(); }
+      ctx.restore();
+    };
+    canasta(cx, y0 + 6, 0, false);   // la de abajo está caída: es el palo naranja del mapa (drawCanastaCaida)
+    // pelotas sueltas
+    const r = rng(g.x0 * 13 + g.y0 * 7);
+    for (let i = 0; i < 5; i++) {
+      const tx = g.x0 + Math.floor(r() * (g.x1 - g.x0 + 1)), ty = g.y0 + Math.floor(r() * (g.y1 - g.y0 + 1));
+      if (tileAt(L, tx, ty) !== T.FLOOR) continue;
+      this.pelota(ctx, tx * TILE + 8 + r() * 16, ty * TILE + 8 + r() * 16, 5);
+    }
+    ctx.restore();
+  }
+
+  pelota(ctx, x, y, rad) {
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x + 1.5, y + 2, rad, rad * 0.8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e8641e'; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#3a1a08'; ctx.lineWidth = 0.8; ctx.beginPath();
+    ctx.moveTo(x - rad, y); ctx.lineTo(x + rad, y); ctx.moveTo(x, y - rad); ctx.lineTo(x, y + rad);
+    ctx.moveTo(x - rad * 0.7, y - rad * 0.7); ctx.quadraticCurveTo(x - rad * 0.2, y, x - rad * 0.7, y + rad * 0.7);
+    ctx.moveTo(x + rad * 0.7, y - rad * 0.7); ctx.quadraticCurveTo(x + rad * 0.2, y, x + rad * 0.7, y + rad * 0.7); ctx.stroke();
+  }
+
+  // la caja de pelotas (rojo del gimnasio: no se salta): un carro de metal lleno de pelotas
+  drawCajaPelotas(ctx, tx, ty) {
+    const x = tx * TILE, y = ty * TILE;
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(x + 4, y + 5, TILE - 5, TILE - 5);
+    ctx.fillStyle = '#5d6d7e'; ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+    ctx.fillStyle = '#34404c'; ctx.fillRect(x + 4, y + 4, TILE - 8, TILE - 8);
+    for (const [px, py] of [[10, 10], [21, 10], [15.5, 16], [10, 22], [21, 22]]) this.pelota(ctx, x + px, y + py, 5);
+    ctx.strokeStyle = '#aab7c4'; ctx.lineWidth = 1; ctx.strokeRect(x + 2.5, y + 2.5, TILE - 5, TILE - 5);
+  }
+
+  // la canasta caída (Elora): el palo tumbado en el suelo, desde la pared de abajo hacia arriba,
+  // con el tablero y el aro en la punta, un poco torcidos (es naranja: se salta)
+  drawCanastaCaida(ctx, g) {
+    const x = (g.x0 + g.x1 + 1) / 2 * TILE, yb = (g.y1 + 1) * TILE - 2, yt = g.y0 * TILE + 12;
+    ctx.save();
+    // la base, contra la pared
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x - 9, yb - 9, 20, 10);
+    ctx.fillStyle = '#2f353c'; ctx.fillRect(x - 10, yb - 10, 20, 9);
+    // el palo
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x - 2, yt, 7, yb - yt - 6);
+    ctx.fillStyle = '#7d8790'; ctx.fillRect(x - 3.5, yt, 7, yb - yt - 8);
+    ctx.fillStyle = '#aab4bd'; ctx.fillRect(x - 3.5, yt, 2, yb - yt - 8);
+    // el tablero y el aro, en la punta, torcidos
+    ctx.translate(x, yt); ctx.rotate(-0.25);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(-14, -4, 30, 9);
+    ctx.fillStyle = '#f4f4f4'; ctx.fillRect(-15, -6, 30, 8);
+    ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 1.2; ctx.strokeRect(-6, -5, 12, 5.5);
+    ctx.strokeStyle = '#3a2a1e'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-12, -6); ctx.lineTo(-7, -2); ctx.lineTo(-10, 2); ctx.stroke();   // grieta
+    ctx.strokeStyle = '#e8641e'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(0, -12, 7, 5.5, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 0.7; ctx.beginPath();
+    for (const k of [-5, -2, 2, 5]) { ctx.moveTo(k, -14); ctx.lineTo(k * 0.6, -20); }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // los bancos del gimnasio (naranja: se saltan): tabla de madera alargada con patas
+  drawBanco(ctx, tx, ty, g) {
+    const x = tx * TILE, y = ty * TILE, vertical = g.y1 - g.y0 >= g.x1 - g.x0;
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    if (vertical) ctx.fillRect(x + 11, y + 2, 12, TILE - 2); else ctx.fillRect(x + 2, y + 11, TILE - 2, 12);
+    ctx.fillStyle = '#d9a35e';
+    if (vertical) ctx.fillRect(x + 9, y, 12, TILE); else ctx.fillRect(x, y + 9, TILE, 12);
+    ctx.fillStyle = '#a8743a';
+    if (vertical) { ctx.fillRect(x + 9, y, 1.5, TILE); ctx.fillRect(x + 19.5, y, 1.5, TILE); } else { ctx.fillRect(x, y + 9, TILE, 1.5); ctx.fillRect(x, y + 19.5, TILE, 1.5); }
+    ctx.fillStyle = '#4a4f57';
+    if (vertical) { ctx.fillRect(x + 7, y + 6, 2, 4); ctx.fillRect(x + 21, y + 6, 2, 4); ctx.fillRect(x + 7, y + 22, 2, 4); ctx.fillRect(x + 21, y + 22, 2, 4); }
+    else { ctx.fillRect(x + 6, y + 7, 4, 2); ctx.fillRect(x + 6, y + 21, 4, 2); ctx.fillRect(x + 22, y + 7, 4, 2); ctx.fillRect(x + 22, y + 21, 4, 2); }
+  }
+
+  // Libros tirados por el suelo del Colegio (Elora): de adorno, se pisan sin problema
+  drawLibrosSuelo(ctx) {
+    const L = this.level, colLibros = ['#c0392b', '#2e6fb5', '#2f9e5b', '#e0a526', '#8e44ad', '#16a085'];
+    for (let ty = 0; ty < L.h; ty++) for (let tx = 0; tx < L.w; tx++) {
+      if (tileAt(L, tx, ty) !== T.FLOOR || this.enGimnasio(tx, ty)) continue;
+      const r = rng(tx * 7919 + ty * 104729 + 3);
+      if (r() > 0.07) continue;
+      const n = 1 + Math.floor(r() * 3);
+      for (let i = 0; i < n; i++) {
+        ctx.save(); ctx.translate(tx * TILE + 8 + r() * 16, ty * TILE + 8 + r() * 16); ctx.rotate(r() * Math.PI * 2);
+        const c = colLibros[Math.floor(r() * colLibros.length)];
+        if (r() < 0.4) {
+          // abierto: dos páginas blancas con rayitas
+          ctx.fillStyle = c; ctx.fillRect(-8, -5.5, 16, 11);
+          ctx.fillStyle = '#f4efe2'; ctx.fillRect(-7.5, -5, 7, 10); ctx.fillRect(0.5, -5, 7, 10);
+          ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 0.6; ctx.beginPath();
+          for (const yy of [-3, -1, 1, 3]) { ctx.moveTo(-6.5, yy); ctx.lineTo(-1.5, yy); ctx.moveTo(1.5, yy); ctx.lineTo(6.5, yy); }
+          ctx.stroke();
+        } else {
+          // cerrado
+          ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(-5, -6, 11, 14);
+          ctx.fillStyle = c; ctx.fillRect(-6, -7, 11, 14);
+          ctx.fillStyle = '#f4efe2'; ctx.fillRect(4, -6, 1.5, 12);
+          ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(-4, -4, 6, 2);
+        }
+        ctx.restore();
+      }
+    }
   }
 
   // ¿Hay nieve en este punto?
@@ -1355,31 +1601,38 @@ export class Game {
       if (it.x < cam.x - 20 || it.x > cam.x + this.vw + 20 || it.y < cam.y - 20 || it.y > cam.y + this.vh + 20) continue;
       if (it.taken) continue;
       const bob = Math.sin(this.time * 3 + it.x) * 2;
-      if (it.type === 'tape') { if (this.chispitas) this.brillo(ctx, it.x, it.y + bob, 18, RAREZA[2].brillo, 0.45 + Math.sin(this.time * 4 + it.x) * 0.2); this.drawTape(ctx, it.x, it.y + bob); }
-      else if (it.type === 'adorno') {
-        this.brillo(ctx, it.x, it.y + bob, 16, '#fff0b0', 0.55);
-        drawAdorno(ctx, it.adorno, it.x, it.y + bob, adorno(it.adorno).sec === 'grandes' ? 26 : adorno(it.adorno).pj ? 22 : 16, this.time);
+      const x = it.x, y = it.y + bob;
+      // Todo lo que se coge va repasado en blanco por el borde, siguiendo su forma (Elora): así no se
+      // confunde con los adornos del suelo. Los brillos van aparte, sin repasar.
+      if (it.type === 'tape') {
+        if (this.chispitas) this.brillo(ctx, x, y, 18, RAREZA[2].brillo, 0.45 + Math.sin(this.time * 4 + it.x) * 0.2);
+        this.conBorde(ctx, x, y, 14, (c) => this.drawTape(c, x, y));
+      } else if (it.type === 'adorno') {
+        this.brillo(ctx, x, y, 16, '#fff0b0', 0.55);
+        const tam = adorno(it.adorno).sec === 'grandes' ? 26 : adorno(it.adorno).pj ? 22 : 16;
+        this.conBorde(ctx, x, y, tam, (c) => drawAdorno(c, it.adorno, x, y, tam, this.time));
       } else if (it.type === 'food') {
-        ctx.fillStyle = '#d9a04b'; ctx.beginPath(); ctx.arc(it.x, it.y + bob, 7, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#f3c477'; ctx.beginPath(); ctx.arc(it.x - 2, it.y - 2 + bob, 3, 0, Math.PI * 2); ctx.fill();
+        this.conBorde(ctx, x, y, 10, (c) => {
+          c.fillStyle = '#d9a04b'; c.beginPath(); c.arc(x, y, 7, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#f3c477'; c.beginPath(); c.arc(x - 2, y - 2, 3, 0, Math.PI * 2); c.fill();
+        });
       } else if (it.type === 'heart') {
-        this.brillo(ctx, it.x, it.y + bob, 14, '#ff3b47', 0.55);
-        ctx.fillStyle = '#ff3b47';
-        this.heart(ctx, it.x, it.y + bob, 7);
+        this.brillo(ctx, x, y, 14, '#ff3b47', 0.55);
+        this.conBorde(ctx, x, y, 11, (c) => { c.fillStyle = '#ff3b47'; this.heart(c, x, y, 7); });
       } else if (it.type === 'stamina') {
         // bolita de estamina: una bola verde-turquesa con un rayito dentro
         const pulso = 1 + Math.sin(this.time * 5 + it.x) * 0.08;
-        ctx.save();
-        this.brillo(ctx, it.x, it.y + bob, 16, ESTAMINA, 0.6);
-        ctx.fillStyle = ESTAMINA;
-        ctx.beginPath(); ctx.arc(it.x, it.y + bob, 7 * pulso, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#eafff6';
-        ctx.beginPath();
-        ctx.moveTo(it.x + 1.5, it.y + bob - 5); ctx.lineTo(it.x - 2.5, it.y + bob + 0.5);
-        ctx.lineTo(it.x - 0.2, it.y + bob + 0.5); ctx.lineTo(it.x - 1.5, it.y + bob + 5);
-        ctx.lineTo(it.x + 2.5, it.y + bob - 0.5); ctx.lineTo(it.x + 0.2, it.y + bob - 0.5);
-        ctx.closePath(); ctx.fill();
-        ctx.restore();
+        this.brillo(ctx, x, y, 16, ESTAMINA, 0.6);
+        this.conBorde(ctx, x, y, 10, (c) => {
+          c.fillStyle = ESTAMINA;
+          c.beginPath(); c.arc(x, y, 7 * pulso, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#eafff6';
+          c.beginPath();
+          c.moveTo(x + 1.5, y - 5); c.lineTo(x - 2.5, y + 0.5);
+          c.lineTo(x - 0.2, y + 0.5); c.lineTo(x - 1.5, y + 5);
+          c.lineTo(x + 2.5, y - 0.5); c.lineTo(x + 0.2, y - 0.5);
+          c.closePath(); c.fill();
+        });
       } else if (it.type === 'coin') {
         let escala = 1, alfa = 1;
         if (it.ttl != null) {
@@ -1392,13 +1645,37 @@ export class Game {
         ctx.globalAlpha = alfa;
         const w = (Math.abs(Math.cos(this.time * 4 + it.x)) * 7 + 1) * escala;
         const h = 7 * escala;
-        if (it.ttl != null) this.brillo(ctx, it.x, it.y + bob, 16 * escala, '#ffe36b', 0.7);
+        if (it.ttl != null) this.brillo(ctx, x, y, 16 * escala, '#ffe36b', 0.7);
         // las monedas raras brillan en el suelo: la de metal, azul; la de oro, dorada (y más) [PROVISIONAL]
-        else if (this.chispitas && it.kind !== 'bronce') { const r = RAREZA[it.kind === 'oro' ? 2 : 1]; this.brillo(ctx, it.x, it.y + bob, it.kind === 'oro' ? 17 : 14, r.brillo, 0.35 + Math.sin(this.time * 4 + it.x) * 0.15); }
-        drawCoinFast(ctx, it.x, it.y + bob, it.kind, w, h);
+        else if (this.chispitas && it.kind !== 'bronce') { const r = RAREZA[it.kind === 'oro' ? 2 : 1]; this.brillo(ctx, x, y, it.kind === 'oro' ? 17 : 14, r.brillo, 0.35 + Math.sin(this.time * 4 + it.x) * 0.15); }
+        this.conBorde(ctx, x, y, 10, (c) => drawCoinFast(c, x, y, it.kind, w, h));
         ctx.restore();
       }
     }
+  }
+
+  // El borde blanco de lo que se coge (Elora): se dibuja la cosa aparte, se saca su silueta en blanco
+  // y se pone un poquito movida hacia todos los lados, por debajo. Así el borde sigue la forma exacta.
+  //   tam: medio ancho que puede ocupar la cosa (en casillas del mundo); dibuja(c): la pinta en c, en (x, y)
+  conBorde(ctx, x, y, tam, dibuja) {
+    const K = 3, S = Math.ceil(tam * 2 + 8), P = S * K;   // K: más resolución, para que no se vea borroso de cerca
+    if (!this._bordeA) { this._bordeA = document.createElement('canvas'); this._bordeB = document.createElement('canvas'); }
+    const A = this._bordeA, B = this._bordeB;
+    if (A.width < P) { A.width = A.height = P; B.width = B.height = P; }
+    const a = A.getContext('2d'), b = B.getContext('2d');
+    a.setTransform(1, 0, 0, 1, 0, 0); a.clearRect(0, 0, P, P);
+    a.setTransform(K, 0, 0, K, K * (S / 2 - x), K * (S / 2 - y));
+    dibuja(a);
+    a.setTransform(1, 0, 0, 1, 0, 0);
+    b.globalCompositeOperation = 'source-over'; b.clearRect(0, 0, P, P);
+    b.drawImage(A, 0, 0, P, P, 0, 0, P, P);
+    b.globalCompositeOperation = 'source-in'; b.fillStyle = '#ffffff'; b.fillRect(0, 0, P, P);
+    b.globalCompositeOperation = 'source-over';
+    const x0 = x - S / 2, y0 = y - S / 2, d = 1.4;
+    for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d], [d * 0.7, d * 0.7], [-d * 0.7, d * 0.7], [d * 0.7, -d * 0.7], [-d * 0.7, -d * 0.7]]) {
+      ctx.drawImage(B, 0, 0, P, P, x0 + dx, y0 + dy, S, S);
+    }
+    ctx.drawImage(A, 0, 0, P, P, x0, y0, S, S);
   }
 
   // ---- lo que se siente al coger algo (idea del padre de Elora): chispitas, un número que sube y un sonido que dependen
@@ -1478,6 +1755,31 @@ export class Game {
     ctx.fillStyle = light;
     ctx.shadowColor = light; ctx.shadowBlur = 10;
     ctx.fillRect(x + 12, y + 1, TILE - 24, 3);
+    ctx.shadowBlur = 0;
+  }
+
+  // Las puertas automáticas de cristal del hospital (Elora: «puertas grandes con detectores»).
+  // Dos hojas de cristal que se deslizan a los lados; arriba, el detector con su lucecita:
+  // verde mientras están abiertas y roja cuando se cierran detrás de ti.
+  drawPuertaCristal(ctx, x, y) {
+    const cerrando = this.doorClosed ? Math.min(1, (this.time - (this.doorClosedAt || 0)) / 0.7) : 0;
+    const abierta = 1 - cerrando;                 // 1 = del todo abierta, 0 = cerrada
+    ctx.fillStyle = '#8f9aa3'; ctx.fillRect(x, y, TILE, TILE);                 // marco de metal
+    ctx.fillStyle = '#0b1014'; ctx.fillRect(x + 2, y + 6, TILE - 4, TILE - 8); // lo de fuera (oscuro)
+    const hoja = (TILE - 4) / 2, corre = hoja * 0.85 * abierta;
+    for (const lado of [-1, 1]) {
+      const hx = lado < 0 ? x + 2 - corre : x + 2 + hoja + corre;
+      ctx.save(); ctx.beginPath(); ctx.rect(x + 2, y + 6, TILE - 4, TILE - 8); ctx.clip();
+      ctx.fillStyle = 'rgba(170, 220, 240, 0.55)'; ctx.fillRect(hx, y + 6, hoja, TILE - 8);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)'; ctx.fillRect(hx + 3, y + 9, 2, TILE - 16);   // brillo
+      ctx.strokeStyle = '#c9d3da'; ctx.lineWidth = 1; ctx.strokeRect(hx + 0.5, y + 6.5, hoja - 1, TILE - 9);
+      ctx.restore();
+    }
+    // el detector, arriba en el centro
+    ctx.fillStyle = '#3a4148'; ctx.fillRect(x + TILE / 2 - 6, y + 1, 12, 4);
+    const luz = abierta > 0.5 ? '#6be07a' : '#e0343d';
+    ctx.fillStyle = luz; ctx.shadowColor = luz; ctx.shadowBlur = 8;
+    ctx.fillRect(x + TILE / 2 - 1.5, y + 2, 3, 2);
     ctx.shadowBlur = 0;
   }
 
