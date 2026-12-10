@@ -1295,8 +1295,8 @@ export class Game {
   }
 
   // El Colegio (Elora):
-  //  · rojo (no se salta) = estanterías de libros vistas desde arriba: madera oscura, una tabla en medio
-  //    y filas de libros de colores a los dos lados
+  //  · rojo (no se salta) = estanterías de libros vistas desde arriba (Elora): se ve el techo del mueble,
+  //    una tabla de madera con vetas, y algún montón de libros tumbados encima
   //  · naranja (se salta) = pupitres y sillas rotos, con grietas
   drawTrastosColegio(ctx) {
     const colLibros = ['#c0392b', '#2e6fb5', '#2f9e5b', '#e0a526', '#8e44ad', '#d35400', '#16a085', '#7f5539'];
@@ -1307,29 +1307,36 @@ export class Game {
       const vertical = h >= w;
       ctx.save();
       ctx.beginPath(); for (const [cx, cy] of g.cas) ctx.rect(cx * TILE, cy * TILE, TILE, TILE); ctx.clip();
-      // sombra y mueble
-      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(x + 3, y + 4, w - 3, h - 3);
-      ctx.fillStyle = '#5a3a22'; ctx.fillRect(x + 1, y + 1, w - 3, h - 3);
-      ctx.fillStyle = '#7a5032'; ctx.fillRect(x + 3, y + 3, w - 7, h - 7);
-      // los libros, de canto, a los dos lados de la tabla del medio
-      const largo = vertical ? h - 10 : w - 10, ancho = (vertical ? w : h) - 10;
-      const fila = (ancho - 3) / 2;
-      for (const lado of [0, 1]) {
-        let p = 0;
-        while (p < largo - 2) {
-          const grosor = 3 + Math.floor(r() * 4), alto = fila * (0.7 + r() * 0.3);
-          if (r() < 0.12) { p += grosor + 2; continue; }   // un hueco: falta un libro
-          ctx.fillStyle = colLibros[Math.floor(r() * colLibros.length)];
-          const a = 5 + p, b = 5 + lado * (fila + 3) + (lado ? 0 : fila - alto);
-          if (vertical) ctx.fillRect(x + b, y + a, alto, grosor); else ctx.fillRect(x + a, y + b, grosor, alto);
-          ctx.fillStyle = 'rgba(255,255,255,0.25)';
-          if (vertical) ctx.fillRect(x + b, y + a, alto, 1); else ctx.fillRect(x + a, y + b, 1, alto);
-          p += grosor + 0.6;
+      // vista desde arriba: la sombra en el suelo y el techo del mueble, una tabla de madera con vetas
+      ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(x + 5, y + 6, w - 5, h - 5);
+      ctx.fillStyle = '#4a2e1a'; ctx.fillRect(x + 1, y + 1, w - 4, h - 4);              // el canto
+      ctx.fillStyle = '#8a5a36'; ctx.fillRect(x + 3, y + 3, w - 8, h - 8);              // la tabla de encima
+      ctx.strokeStyle = 'rgba(60,35,18,0.45)'; ctx.lineWidth = 0.8; ctx.beginPath();    // las vetas, a lo largo
+      const largo = vertical ? h - 8 : w - 8, ancho = (vertical ? w : h) - 8;
+      for (let k = 3; k < ancho; k += 3 + r() * 3) {
+        const ondula = (r() - 0.5) * 3;
+        if (vertical) { ctx.moveTo(x + 3 + k, y + 4); ctx.quadraticCurveTo(x + 3 + k + ondula, y + h / 2, x + 3 + k, y + h - 6); }
+        else { ctx.moveTo(x + 4, y + 3 + k); ctx.quadraticCurveTo(x + w / 2, y + 3 + k + ondula, x + w - 6, y + 3 + k); }
+      }
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';                                          // el brillo del borde
+      if (vertical) ctx.fillRect(x + 3, y + 3, 2, h - 8); else ctx.fillRect(x + 3, y + 3, w - 8, 2);
+      // encima, algún montón de libros tumbados (uno cada dos casillas, más o menos)
+      const montones = Math.max(1, Math.round(g.cas.length / 2));
+      for (let i = 0; i < montones; i++) {
+        if (r() < 0.25) continue;
+        const pos = (i + 0.3 + r() * 0.4) / montones * largo;
+        const mx = vertical ? x + w / 2 : x + 4 + pos, my = vertical ? y + 4 + pos : y + h / 2;
+        const n = 1 + Math.floor(r() * 3);
+        for (let j = 0; j < n; j++) {
+          ctx.save(); ctx.translate(mx + (r() - 0.5) * 3, my + (r() - 0.5) * 3); ctx.rotate((r() - 0.5) * 0.7 + (vertical ? 0 : Math.PI / 2));
+          ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(-5, -6.5, 11, 14);
+          ctx.fillStyle = colLibros[Math.floor(r() * colLibros.length)]; ctx.fillRect(-6, -7, 11, 14);
+          ctx.fillStyle = '#f4efe2'; ctx.fillRect(4, -6, 1.2, 12);
+          ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(-4, -4, 6, 1.6);
+          ctx.restore();
         }
       }
-      // la tabla del medio
-      ctx.fillStyle = '#4a2e1a';
-      if (vertical) ctx.fillRect(x + w / 2 - 1.5, y + 3, 3, h - 7); else ctx.fillRect(x + 3, y + h / 2 - 1.5, w - 7, 3);
       ctx.restore();
     }
     for (const g of this.gruposDe(T.OBSTACLE)) {
