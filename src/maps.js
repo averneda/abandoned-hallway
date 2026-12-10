@@ -113,7 +113,9 @@ export const MAPS = {
   1: {
     name: { es: 'El Colegio', en: 'The School' },
     // Suelo beige y paredes verdes, como pidió Elora.
-    theme: { floor: [206, 190, 156], wall: [46, 82, 48], grout: 'rgba(0,0,0,0.22)' },
+    theme: { floor: [206, 190, 156], wall: [46, 82, 48], grout: 'rgba(0,0,0,0.22)', trastos: 'colegio' },
+    // el gimnasio de baloncesto (Elora): la habitación de arriba a la izquierda, con su cancha, canastas y cajas de pelotas
+    gimnasio: { x0: 5, y0: 5, x1: 12, y1: 12 },
     rows: [
       '########################################',
       '#.......t.e..................t.........#',
