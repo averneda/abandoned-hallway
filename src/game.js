@@ -1491,8 +1491,7 @@ export class Game {
       if (r() > 0.07) continue;
       const n = 1 + Math.floor(r() * 3);
       for (let i = 0; i < n; i++) {
-        // más clarito y medio transparente, para que se note que son del suelo y no cosas que se cogen (Elora)
-        ctx.save(); ctx.globalAlpha = 0.45; ctx.translate(tx * TILE + 8 + r() * 16, ty * TILE + 8 + r() * 16); ctx.rotate(r() * Math.PI * 2);
+        ctx.save(); ctx.translate(tx * TILE + 8 + r() * 16, ty * TILE + 8 + r() * 16); ctx.rotate(r() * Math.PI * 2);
         const c = colLibros[Math.floor(r() * colLibros.length)];
         if (r() < 0.4) {
           // abierto: dos páginas blancas con rayitas
@@ -1600,6 +1599,8 @@ export class Game {
       if (it.x < cam.x - 20 || it.x > cam.x + this.vw + 20 || it.y < cam.y - 20 || it.y > cam.y + this.vh + 20) continue;
       if (it.taken) continue;
       const bob = Math.sin(this.time * 3 + it.x) * 2;
+      // repasado en blanco: así se nota lo que se puede coger y no se confunde con los adornos del suelo (Elora)
+      if (it.type !== 'coin') this.repaso(ctx, it, bob);
       if (it.type === 'tape') { if (this.chispitas) this.brillo(ctx, it.x, it.y + bob, 18, RAREZA[2].brillo, 0.45 + Math.sin(this.time * 4 + it.x) * 0.2); this.drawTape(ctx, it.x, it.y + bob); }
       else if (it.type === 'adorno') {
         this.brillo(ctx, it.x, it.y + bob, 16, '#fff0b0', 0.55);
@@ -1640,10 +1641,21 @@ export class Game {
         if (it.ttl != null) this.brillo(ctx, it.x, it.y + bob, 16 * escala, '#ffe36b', 0.7);
         // las monedas raras brillan en el suelo: la de metal, azul; la de oro, dorada (y más) [PROVISIONAL]
         else if (this.chispitas && it.kind !== 'bronce') { const r = RAREZA[it.kind === 'oro' ? 2 : 1]; this.brillo(ctx, it.x, it.y + bob, it.kind === 'oro' ? 17 : 14, r.brillo, 0.35 + Math.sin(this.time * 4 + it.x) * 0.15); }
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(it.x, it.y + bob, w + 2.2, h + 2.2, 0, 0, Math.PI * 2); ctx.fill();
         drawCoinFast(ctx, it.x, it.y + bob, it.kind, w, h);
         ctx.restore();
       }
     }
+  }
+
+  // el borde blanco de lo que se coge: una silueta blanca un poco más grande, debajo del objeto
+  repaso(ctx, it, bob) {
+    const x = it.x, y = it.y + bob;
+    ctx.save(); ctx.fillStyle = '#ffffff'; ctx.shadowColor = 'rgba(255,255,255,0.8)'; ctx.shadowBlur = 4;
+    if (it.type === 'tape') ctx.fillRect(x - 12.2, y - 8.2, 24.4, 17.4);
+    else if (it.type === 'heart') this.heart(ctx, x, y, 9.4);
+    else { ctx.beginPath(); ctx.arc(x, y, it.type === 'adorno' ? 13 : 9.4, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
   }
 
   // ---- lo que se siente al coger algo (idea del padre de Elora): chispitas, un número que sube y un sonido que dependen
