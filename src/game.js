@@ -1599,33 +1599,38 @@ export class Game {
       if (it.x < cam.x - 20 || it.x > cam.x + this.vw + 20 || it.y < cam.y - 20 || it.y > cam.y + this.vh + 20) continue;
       if (it.taken) continue;
       const bob = Math.sin(this.time * 3 + it.x) * 2;
-      // repasado en blanco: así se nota lo que se puede coger y no se confunde con los adornos del suelo (Elora)
-      if (it.type !== 'coin') this.repaso(ctx, it, bob);
-      if (it.type === 'tape') { if (this.chispitas) this.brillo(ctx, it.x, it.y + bob, 18, RAREZA[2].brillo, 0.45 + Math.sin(this.time * 4 + it.x) * 0.2); this.drawTape(ctx, it.x, it.y + bob); }
-      else if (it.type === 'adorno') {
-        this.brillo(ctx, it.x, it.y + bob, 16, '#fff0b0', 0.55);
-        drawAdorno(ctx, it.adorno, it.x, it.y + bob, adorno(it.adorno).sec === 'grandes' ? 26 : adorno(it.adorno).pj ? 22 : 16, this.time);
+      const x = it.x, y = it.y + bob;
+      // Todo lo que se coge va repasado en blanco por el borde, siguiendo su forma (Elora): así no se
+      // confunde con los adornos del suelo. Los brillos van aparte, sin repasar.
+      if (it.type === 'tape') {
+        if (this.chispitas) this.brillo(ctx, x, y, 18, RAREZA[2].brillo, 0.45 + Math.sin(this.time * 4 + it.x) * 0.2);
+        this.conBorde(ctx, x, y, 14, (c) => this.drawTape(c, x, y));
+      } else if (it.type === 'adorno') {
+        this.brillo(ctx, x, y, 16, '#fff0b0', 0.55);
+        const tam = adorno(it.adorno).sec === 'grandes' ? 26 : adorno(it.adorno).pj ? 22 : 16;
+        this.conBorde(ctx, x, y, tam, (c) => drawAdorno(c, it.adorno, x, y, tam, this.time));
       } else if (it.type === 'food') {
-        ctx.fillStyle = '#d9a04b'; ctx.beginPath(); ctx.arc(it.x, it.y + bob, 7, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#f3c477'; ctx.beginPath(); ctx.arc(it.x - 2, it.y - 2 + bob, 3, 0, Math.PI * 2); ctx.fill();
+        this.conBorde(ctx, x, y, 10, (c) => {
+          c.fillStyle = '#d9a04b'; c.beginPath(); c.arc(x, y, 7, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#f3c477'; c.beginPath(); c.arc(x - 2, y - 2, 3, 0, Math.PI * 2); c.fill();
+        });
       } else if (it.type === 'heart') {
-        this.brillo(ctx, it.x, it.y + bob, 14, '#ff3b47', 0.55);
-        ctx.fillStyle = '#ff3b47';
-        this.heart(ctx, it.x, it.y + bob, 7);
+        this.brillo(ctx, x, y, 14, '#ff3b47', 0.55);
+        this.conBorde(ctx, x, y, 11, (c) => { c.fillStyle = '#ff3b47'; this.heart(c, x, y, 7); });
       } else if (it.type === 'stamina') {
         // bolita de estamina: una bola verde-turquesa con un rayito dentro
         const pulso = 1 + Math.sin(this.time * 5 + it.x) * 0.08;
-        ctx.save();
-        this.brillo(ctx, it.x, it.y + bob, 16, ESTAMINA, 0.6);
-        ctx.fillStyle = ESTAMINA;
-        ctx.beginPath(); ctx.arc(it.x, it.y + bob, 7 * pulso, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#eafff6';
-        ctx.beginPath();
-        ctx.moveTo(it.x + 1.5, it.y + bob - 5); ctx.lineTo(it.x - 2.5, it.y + bob + 0.5);
-        ctx.lineTo(it.x - 0.2, it.y + bob + 0.5); ctx.lineTo(it.x - 1.5, it.y + bob + 5);
-        ctx.lineTo(it.x + 2.5, it.y + bob - 0.5); ctx.lineTo(it.x + 0.2, it.y + bob - 0.5);
-        ctx.closePath(); ctx.fill();
-        ctx.restore();
+        this.brillo(ctx, x, y, 16, ESTAMINA, 0.6);
+        this.conBorde(ctx, x, y, 10, (c) => {
+          c.fillStyle = ESTAMINA;
+          c.beginPath(); c.arc(x, y, 7 * pulso, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#eafff6';
+          c.beginPath();
+          c.moveTo(x + 1.5, y - 5); c.lineTo(x - 2.5, y + 0.5);
+          c.lineTo(x - 0.2, y + 0.5); c.lineTo(x - 1.5, y + 5);
+          c.lineTo(x + 2.5, y - 0.5); c.lineTo(x + 0.2, y - 0.5);
+          c.closePath(); c.fill();
+        });
       } else if (it.type === 'coin') {
         let escala = 1, alfa = 1;
         if (it.ttl != null) {
@@ -1638,24 +1643,37 @@ export class Game {
         ctx.globalAlpha = alfa;
         const w = (Math.abs(Math.cos(this.time * 4 + it.x)) * 7 + 1) * escala;
         const h = 7 * escala;
-        if (it.ttl != null) this.brillo(ctx, it.x, it.y + bob, 16 * escala, '#ffe36b', 0.7);
+        if (it.ttl != null) this.brillo(ctx, x, y, 16 * escala, '#ffe36b', 0.7);
         // las monedas raras brillan en el suelo: la de metal, azul; la de oro, dorada (y más) [PROVISIONAL]
-        else if (this.chispitas && it.kind !== 'bronce') { const r = RAREZA[it.kind === 'oro' ? 2 : 1]; this.brillo(ctx, it.x, it.y + bob, it.kind === 'oro' ? 17 : 14, r.brillo, 0.35 + Math.sin(this.time * 4 + it.x) * 0.15); }
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(it.x, it.y + bob, w + 2.2, h + 2.2, 0, 0, Math.PI * 2); ctx.fill();
-        drawCoinFast(ctx, it.x, it.y + bob, it.kind, w, h);
+        else if (this.chispitas && it.kind !== 'bronce') { const r = RAREZA[it.kind === 'oro' ? 2 : 1]; this.brillo(ctx, x, y, it.kind === 'oro' ? 17 : 14, r.brillo, 0.35 + Math.sin(this.time * 4 + it.x) * 0.15); }
+        this.conBorde(ctx, x, y, 10, (c) => drawCoinFast(c, x, y, it.kind, w, h));
         ctx.restore();
       }
     }
   }
 
-  // el borde blanco de lo que se coge: una silueta blanca un poco más grande, debajo del objeto
-  repaso(ctx, it, bob) {
-    const x = it.x, y = it.y + bob;
-    ctx.save(); ctx.fillStyle = '#ffffff'; ctx.shadowColor = 'rgba(255,255,255,0.8)'; ctx.shadowBlur = 4;
-    if (it.type === 'tape') ctx.fillRect(x - 12.2, y - 8.2, 24.4, 17.4);
-    else if (it.type === 'heart') this.heart(ctx, x, y, 9.4);
-    else { ctx.beginPath(); ctx.arc(x, y, it.type === 'adorno' ? 13 : 9.4, 0, Math.PI * 2); ctx.fill(); }
-    ctx.restore();
+  // El borde blanco de lo que se coge (Elora): se dibuja la cosa aparte, se saca su silueta en blanco
+  // y se pone un poquito movida hacia todos los lados, por debajo. Así el borde sigue la forma exacta.
+  //   tam: medio ancho que puede ocupar la cosa (en casillas del mundo); dibuja(c): la pinta en c, en (x, y)
+  conBorde(ctx, x, y, tam, dibuja) {
+    const K = 3, S = Math.ceil(tam * 2 + 8), P = S * K;   // K: más resolución, para que no se vea borroso de cerca
+    if (!this._bordeA) { this._bordeA = document.createElement('canvas'); this._bordeB = document.createElement('canvas'); }
+    const A = this._bordeA, B = this._bordeB;
+    if (A.width < P) { A.width = A.height = P; B.width = B.height = P; }
+    const a = A.getContext('2d'), b = B.getContext('2d');
+    a.setTransform(1, 0, 0, 1, 0, 0); a.clearRect(0, 0, P, P);
+    a.setTransform(K, 0, 0, K, K * (S / 2 - x), K * (S / 2 - y));
+    dibuja(a);
+    a.setTransform(1, 0, 0, 1, 0, 0);
+    b.globalCompositeOperation = 'source-over'; b.clearRect(0, 0, P, P);
+    b.drawImage(A, 0, 0, P, P, 0, 0, P, P);
+    b.globalCompositeOperation = 'source-in'; b.fillStyle = '#ffffff'; b.fillRect(0, 0, P, P);
+    b.globalCompositeOperation = 'source-over';
+    const x0 = x - S / 2, y0 = y - S / 2, d = 1.4;
+    for (const [dx, dy] of [[d, 0], [-d, 0], [0, d], [0, -d], [d * 0.7, d * 0.7], [-d * 0.7, d * 0.7], [d * 0.7, -d * 0.7], [-d * 0.7, -d * 0.7]]) {
+      ctx.drawImage(B, 0, 0, P, P, x0 + dx, y0 + dy, S, S);
+    }
+    ctx.drawImage(A, 0, 0, P, P, x0, y0, S, S);
   }
 
   // ---- lo que se siente al coger algo (idea del padre de Elora): chispitas, un número que sube y un sonido que dependen
