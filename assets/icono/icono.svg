@@ -54,11 +54,10 @@
     <!-- cabeza -->
     <path d="M200 538 C 214 480, 226 440, 258 382 C 300 300, 390 236, 520 214
              C 600 202, 680 220, 708 268 C 735 320, 732 470, 715 545
-             C 705 580, 640 600, 540 606 C 460 610, 420 590, 335 548
-             C 300 572, 258 596, 198 614 L 200 538 Z" fill="url(#hueso)"/>
+             C 705 580, 640 600, 540 608 C 460 614, 380 616, 330 616 L 198 616 L 200 538 Z" fill="url(#hueso)"/>
     <!-- boca -->
-    <path d="M234 548 L228 596" fill="none" stroke-width="10"/>
-    <path d="M276 540 L270 582" fill="none" stroke-width="10"/>
+    <path d="M240 616 L242 570" fill="none" stroke-width="10"/>
+    <path d="M284 616 L286 570" fill="none" stroke-width="10"/>
   </g>
 
   <!-- nariz -->
