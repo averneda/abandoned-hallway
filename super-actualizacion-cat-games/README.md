@@ -18,11 +18,13 @@ Cuando el juego **suba de fase** (idea de Elora). El orden normal de las fases e
 | Parte | Cómo va | Qué falta |
 |---|---|---|
 | 🎒 **Trinkets** | ✅ Hechos y escondidos (`TRINKETS.abierto: false` en `src/config.js`). Ahora solo se ven con el código secreto. | Probarlos bien y decidir qué hace cada uno (algunos números son provisionales). |
-| 🗺️ **Mapas nuevos** | ✅ Nivel 3: **El Hospital** (con puertas de cristal). ✅ **Colegio decorado** (estanterías, pupitres rotos, libros, gimnasio). | Más mapas: Elora trae los dibujos. |
+| 🗺️ **Mapas nuevos** | ✅ Nivel 3: **El Hospital** (con puertas de cristal): **sale ya para todos**. ✅ **Colegio decorado** (estanterías, pupitres rotos, libros, gimnasio): **escondido**, solo con el código. | Más mapas: Elora trae los dibujos. |
 | 🧍 **Personajes nuevos** | ⏳ Por empezar. | Dibujos de Elora: cómo es, cómo se llama, qué hace, cómo es de Bloodie. |
 | 👕 **Skins nuevas** | ⏳ Por empezar. | Dibujos de Elora: de qué personaje es cada skin y cuánto cuesta. |
 
 ## Cómo se esconde hasta el día
+
+🔑 **El código secreto es: `super actualizacion cat games`** (da igual con tildes, con mayúsculas o junto). Se pone en «Introducir código». Por ahora enseña el Colegio decorado.
 
 Igual que los trinkets: cada cosa nueva tiene un interruptor `abierto: false`.
 - Mientras está en `false`, nadie la ve (solo con el código secreto, para probar).

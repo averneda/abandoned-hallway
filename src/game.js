@@ -221,6 +221,7 @@ export class Game {
     this.doorClosed = false;
     this.messages = []; // {text, ttl}
     this.flash = 0;
+    this.decoraciones = !!(callbacks && callbacks.decoraciones);   // la Súper actualización Cat Games (Elora)
     this.chispitas = !!(callbacks && callbacks.chispitas);   // solo con el código de Elora, hasta que se abra
     this.efectos = [];   // las chispitas y los números que salen al coger algo (idea del padre de Elora)
     this.destello = 0;   // destello blanco de la pantalla al coger algo súper raro
@@ -1233,7 +1234,8 @@ export class Game {
     if (this.nieve) this.drawNieve(ctx);
 
     // El Colegio (Elora): libros tirados por el suelo (se pisan sin problema), y los trastos dibujados como lo que son
-    const colegio = theme.trastos === 'colegio';
+    // la decoración del Colegio sale en la Súper actualización Cat Games (Elora); hasta entonces, solo con su código
+    const colegio = theme.trastos === 'colegio' && this.decoraciones;
     if (colegio) { if (L.gimnasio) this.drawCancha(ctx); this.drawLibrosSuelo(ctx); this.drawTrastosColegio(ctx); }
 
     // trastos

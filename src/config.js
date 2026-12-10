@@ -213,6 +213,10 @@ export function huecosTrinkets(puestos, nivelMochila = 1) { return puestos.inclu
 // todavía no se publica: hasta abierto = true, solo con su código secreto.
 export const CHISPITAS = { abierto: false };
 
+// La Súper actualización Cat Games (Elora; plan en super-actualizacion-cat-games/). Por ahora lleva la decoración del
+// Colegio. Hasta abierto = true, solo con su código secreto. El Hospital ya está para todos.
+export const SUPER = { abierto: false };
+
 export const LEVEL = {
   bloodDecals: 14,    // manchas de sangre (dibujada) por el suelo de cada pasillo
 };
