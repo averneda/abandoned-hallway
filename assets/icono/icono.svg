@@ -52,16 +52,16 @@
     <!-- oreja de la derecha -->
     <path d="M700 268 L895 245 L730 425 Z" fill="url(#hueso)"/>
     <!-- cabeza -->
-    <path d="M200 538 C 214 480, 226 440, 258 382 C 300 300, 390 236, 520 214
+    <path d="M180 532 C 200 476, 224 436, 258 382 C 300 300, 390 236, 520 214
              C 600 202, 680 220, 708 268 C 735 320, 732 470, 715 545
-             C 705 580, 640 600, 540 608 C 460 614, 380 616, 330 616 L 198 616 L 200 538 Z" fill="url(#hueso)"/>
+             C 705 580, 640 600, 540 608 C 460 614, 380 616, 330 616 L 180 616 L 180 532 Z" fill="url(#hueso)"/>
     <!-- boca -->
-    <path d="M240 616 L242 570" fill="none" stroke-width="10"/>
-    <path d="M284 616 L286 570" fill="none" stroke-width="10"/>
+    <path d="M222 616 L222 572" fill="none" stroke-width="10"/>
+    <path d="M264 616 L264 572" fill="none" stroke-width="10"/>
   </g>
 
   <!-- nariz -->
-  <circle cx="264" cy="496" r="15" fill="#140d0f"/>
+  <circle cx="243" cy="512" r="15" fill="#140d0f"/>
 
   <!-- sangre -->
   <g fill="url(#sangre)" stroke="#5a050b" stroke-width="4">
