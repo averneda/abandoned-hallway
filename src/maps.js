@@ -142,6 +142,40 @@ export const MAPS = {
       '########################################',
     ],
   },
+  3: {
+    // Nivel 3 — El Hospital. Hecho a partir del dibujo de Elora (assets/referencias/escenarios/nivel-3-el-hospital.jpg).
+    // Una fila de puertas de entrada arriba, una sala con columnas rojas, la sala grande del medio y un pasillo
+    // largo abajo en zigzag. Colores de hospital: suelo blanco azulado y paredes verde quirófano [PROVISIONAL]
+    name: { es: 'El Hospital', en: 'The Hospital' },
+    theme: { floor: [214, 222, 226], wall: [70, 112, 108], grout: 'rgba(0,0,0,0.14)' },
+    rows: [
+      '########################################',
+      '############XEEEEEEEEEEEEEE#############',
+      '##.f.#.f.###...............###.f.#.f.###',
+      '##.O.#.O.###RcRcRcRPRcRcRcR###.O.#.O.###',
+      '##.O.#.O.###R.R.R.R.R.R.R.R###.O.#.O.###',
+      '##...#..c###R.R.R.R.R.R.R.R###...#...###',
+      '#tOc......................c.......c.Ot##',
+      '#.O.RRR.....c....RR.RR.........RRR..O.##',
+      '#.O.RRR...s.....cRRhRRc....s...RRR..O.##',
+      '#tO....c......................c.....Ot##',
+      '##...#...##..###########c.####...#..####',
+      '##.O.#.O.##c.###########..####O..#.O####',
+      '##cO.#.O.##OO###########OO####O..#.O####',
+      '##..f#.f.##OO###########OO####f..#.f####',
+      '###..........###########..###X##########',
+      '###.Oc.Rc.R.c.R.c.R.c.Rc..RO..##########',
+      '###.OR.c.R.cR.c.R.c.R.c.R.cO..##########',
+      '###X#########################.##########',
+      '########################################',
+      '########################################',
+      '########################################',
+      '########################################',
+      '########################################',
+      '########################################',
+      '########################################',
+    ],
+  },
 };
 
 // El taller de Papá Noel (Elora, noviembre 2026; foto en assets/referencias/escenarios/taller-papa-noel.webp).
