@@ -1340,6 +1340,8 @@ export class Game {
       ctx.restore();
     }
     for (const g of this.gruposDe(T.OBSTACLE)) {
+      // en el gimnasio: el naranja que toca la pared de abajo es el palo de la canasta caída (Elora); los otros, bancos
+      if (g.cas.every(([cx, cy]) => this.enGimnasio(cx, cy)) && g.y1 === this.level.gimnasio.y1) { this.drawCanastaCaida(ctx, g); continue; }
       for (const [tx, ty] of g.cas) {
         if (this.enGimnasio(tx, ty)) { this.drawBanco(ctx, tx, ty, g); continue; }
         const r = rng(tx * 977 + ty * 389 + 11), x = tx * TILE, y = ty * TILE;
@@ -1411,8 +1413,7 @@ export class Game {
       if (rota) { ctx.strokeStyle = '#3a2a1e'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-10, -4); ctx.lineTo(-4, 0); ctx.lineTo(-8, 3); ctx.stroke(); }
       ctx.restore();
     };
-    canasta(cx, y0 + 6, 0, false);
-    canasta(cx - TILE * 1.8, y0 + h - TILE * 1.1, 2.4, true);
+    canasta(cx, y0 + 6, 0, false);   // la de abajo está caída: es el palo naranja del mapa (drawCanastaCaida)
     // pelotas sueltas
     const r = rng(g.x0 * 13 + g.y0 * 7);
     for (let i = 0; i < 5; i++) {
@@ -1440,6 +1441,31 @@ export class Game {
     ctx.fillStyle = '#34404c'; ctx.fillRect(x + 4, y + 4, TILE - 8, TILE - 8);
     for (const [px, py] of [[10, 10], [21, 10], [15.5, 16], [10, 22], [21, 22]]) this.pelota(ctx, x + px, y + py, 5);
     ctx.strokeStyle = '#aab7c4'; ctx.lineWidth = 1; ctx.strokeRect(x + 2.5, y + 2.5, TILE - 5, TILE - 5);
+  }
+
+  // la canasta caída (Elora): el palo tumbado en el suelo, desde la pared de abajo hacia arriba,
+  // con el tablero y el aro en la punta, un poco torcidos (es naranja: se salta)
+  drawCanastaCaida(ctx, g) {
+    const x = (g.x0 + g.x1 + 1) / 2 * TILE, yb = (g.y1 + 1) * TILE - 2, yt = g.y0 * TILE + 12;
+    ctx.save();
+    // la base, contra la pared
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x - 9, yb - 9, 20, 10);
+    ctx.fillStyle = '#2f353c'; ctx.fillRect(x - 10, yb - 10, 20, 9);
+    // el palo
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x - 2, yt, 7, yb - yt - 6);
+    ctx.fillStyle = '#7d8790'; ctx.fillRect(x - 3.5, yt, 7, yb - yt - 8);
+    ctx.fillStyle = '#aab4bd'; ctx.fillRect(x - 3.5, yt, 2, yb - yt - 8);
+    // el tablero y el aro, en la punta, torcidos
+    ctx.translate(x, yt); ctx.rotate(-0.25);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(-14, -4, 30, 9);
+    ctx.fillStyle = '#f4f4f4'; ctx.fillRect(-15, -6, 30, 8);
+    ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 1.2; ctx.strokeRect(-6, -5, 12, 5.5);
+    ctx.strokeStyle = '#3a2a1e'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-12, -6); ctx.lineTo(-7, -2); ctx.lineTo(-10, 2); ctx.stroke();   // grieta
+    ctx.strokeStyle = '#e8641e'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(0, -12, 7, 5.5, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 0.7; ctx.beginPath();
+    for (const k of [-5, -2, 2, 5]) { ctx.moveTo(k, -14); ctx.lineTo(k * 0.6, -20); }
+    ctx.stroke();
+    ctx.restore();
   }
 
   // los bancos del gimnasio (naranja: se saltan): tabla de madera alargada con patas
