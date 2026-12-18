@@ -21,14 +21,15 @@ Cuando el juego **suba de fase** (idea de Elora). El orden normal de las fases e
 | 🗺️ **Mapas nuevos** | ✅ Nivel 3: **El Hospital** (con puertas de cristal): **sale ya para todos**. ✅ **Colegio decorado** (estanterías, pupitres rotos, libros, gimnasio): **escondido**, solo con el código. | Más mapas: Elora trae los dibujos. |
 | 🧍 **Personajes nuevos** | ⏳ Por empezar. | Dibujos de Elora: cómo es, cómo se llama, qué hace, cómo es de Bloodie. |
 | 👕 **Skins nuevas** | ⏳ Por empezar. | Dibujos de Elora: de qué personaje es cada skin y cuánto cuesta. |
+| 📔 **Diarios** | ✅ Hechos y escondidos. Páginas muy raras (como mucho una cada 8 a 10 pasillos) y únicas, que se leen en la tienda de Tarda. Hay 1 página: Carot, página 1. | Más páginas: las escribe Elora. |
+
+**Ya están para todos:** el Hospital, el borde blanco de lo que se coge y la tienda de Tarda nueva (estilo ONLINE).
 
 ## Cómo se esconde hasta el día
 
-🔑 Hay un **código secreto** (solo lo sabe Elora 🤫). Se pone en «Introducir código». Por ahora enseña el Colegio decorado.
+🔑 Hasta el día, cada cosa sale **con su propio código secreto** (solo los sabe Elora 🤫): uno para el Colegio decorado, otro para los diarios y otro para los trinkets. Se ponen en «Introducir código».
 
-Igual que los trinkets: cada cosa nueva tiene un interruptor `abierto: false`.
-- Mientras está en `false`, nadie la ve (solo con el código secreto, para probar).
-- El día de la súper actualización se ponen todos en `true` y ¡ya está para todos!
+El día de la súper actualización se pone **`SUPER.abierto: true`** en `src/config.js`, y salen las tres cosas para todos.
 
 ## Para mamá o papá 👀
 

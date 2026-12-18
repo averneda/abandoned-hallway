@@ -214,7 +214,8 @@ export function huecosTrinkets(puestos, nivelMochila = 1) { return puestos.inclu
 export const CHISPITAS = { abierto: false };
 
 // La Súper actualización Cat Games (Elora; plan en super-actualizacion-cat-games/). Por ahora lleva la decoración del
-// Colegio. Hasta abierto = true, solo con su código secreto. El Hospital ya está para todos.
+// Colegio, los diarios y los trinkets (cada cosa con su código hasta entonces). Con abierto = true salen las tres
+// para todos. El Hospital, el borde blanco y la tienda nueva ya están para todos.
 export const SUPER = { abierto: false };
 
 // Los diarios (Elora, 18-12-2026; van con la Súper actualización): páginas de diario que te encuentras en los

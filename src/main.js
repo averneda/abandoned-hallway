@@ -39,7 +39,7 @@ const cajaCintas = new Set();
 // modoNavidad: se puso el código del modo Navidad (Elora): lobby de Navidad y el reno gratis
 // modoBloodies: se puso el código de la actualización de los Bloodies (Elora): salen ya los Bloodies especiales
 // modoPerrita: se puso el código de la perrita (Elora): la perrita sale en la tienda, gratis
-const flags = { introSeen: false, tutorialSeen: false, lobbySeen: false, drakeEnTienda: false, modoPijama: false, modoNavidad: false, modoBloodies: false, modoPerrita: false, modoTrinkets: false, modoRaro: false, modoSuper: false };
+const flags = { introSeen: false, tutorialSeen: false, lobbySeen: false, drakeEnTienda: false, modoPijama: false, modoNavidad: false, modoBloodies: false, modoPerrita: false, modoTrinkets: false, modoRaro: false, modoSuper: false, modoDiarios: false };
 // La skin que lleva puesta cada personaje (id del personaje → skin). Se ven en el modo pijama o, desde que
 // salen las skins (Elora: martes 10 a las 16:00), si la has comprado.
 const skinsElegidas = {};
@@ -64,14 +64,16 @@ const adornosInv = {};
 // Los diarios (Elora): las páginas que ya tienes, cuántos pasillos llevas desde la última y a cuántos toca la siguiente
 const diarioCada = () => DIARIOS.cada[0] + Math.floor(Math.random() * (DIARIOS.cada[1] - DIARIOS.cada[0] + 1));
 const diarios = { tienes: [], cuenta: 0, toca: diarioCada() };
-const superAbierta = () => SUPER.abierto || flags.modoSuper;   // la Súper actualización Cat Games (Elora)
+// la Súper actualización Cat Games (Elora): el Colegio decorado (con su código), los diarios (con el suyo) y los trinkets
+const superAbierta = () => SUPER.abierto || flags.modoSuper;
+const diariosAbiertos = () => SUPER.abierto || flags.modoDiarios;
 let arbol = arbolVacio();
 const puntasTuyas = new Set(['estrella']);
 const macetasTuyas = new Set([MACETA_GRATIS]);
 // los trinkets (Elora): los que has comprado y los que llevas puestos (3, o 6 con la Mochila grande)
 const trinketsTuyos = new Set();
-// los trinkets son una actualización futura (Elora): hasta que se abra (TRINKETS.abierto), solo con su código
-const trinketsAbiertos = () => TRINKETS.abierto || flags.modoTrinkets;
+// los trinkets van con la Súper actualización Cat Games (Elora, 18-12-2026): hasta que se abra, solo con su código
+const trinketsAbiertos = () => TRINKETS.abierto || SUPER.abierto || flags.modoTrinkets;
 let trinketsPuestos = [];
 // el nivel y la barrita de cada trinket (Elora): { id: { nivel, barra } }
 const trinketsNivel = {};
@@ -113,6 +115,7 @@ try {
   flags.modoTrinkets = localStorage.getItem('holeway.modoTrinkets') === '1';
   flags.modoRaro = localStorage.getItem('holeway.modoRaro') === '1';
   flags.modoSuper = localStorage.getItem('holeway.modoSuper') === '1';
+  flags.modoDiarios = localStorage.getItem('holeway.modoDiarios') === '1';
   Object.assign(skinsElegidas, JSON.parse(localStorage.getItem('holeway.skins') || '{}'));
   Object.assign(skinsCompradas, JSON.parse(localStorage.getItem('holeway.skinsCompradas') || '{}'));
   // el calendario de este año (los de antes de 2027 no guardaban el año: eran de 2026)
@@ -152,6 +155,7 @@ function save() {
     localStorage.setItem('holeway.modoTrinkets', flags.modoTrinkets ? '1' : '0');
     localStorage.setItem('holeway.modoRaro', flags.modoRaro ? '1' : '0');
     localStorage.setItem('holeway.modoSuper', flags.modoSuper ? '1' : '0');
+    localStorage.setItem('holeway.modoDiarios', flags.modoDiarios ? '1' : '0');
     localStorage.setItem('holeway.skins', JSON.stringify(skinsElegidas));
     localStorage.setItem('holeway.skinsCompradas', JSON.stringify(skinsCompradas));
     localStorage.setItem('holeway.adviento', JSON.stringify(adviento));
@@ -225,6 +229,8 @@ function gotoMenu() {
     raro: { activo: () => flags.modoRaro, cambiar: (on) => { flags.modoRaro = on; save(); } },
     // la Súper actualización Cat Games (Elora): hasta que se abra, solo con su código
     superAct: { activo: () => flags.modoSuper, cambiar: (on) => { flags.modoSuper = on; save(); } },
+    // los diarios (Elora): van con la Súper actualización; hasta entonces, solo con su código
+    diariosAct: { activo: () => flags.modoDiarios, cambiar: (on) => { flags.modoDiarios = on; save(); } },
     // la perrita (Elora): con su código sale en la tienda, gratis; al quitarlo, si la llevabas, vuelves a Carot
     perrita: {
       activo: () => flags.modoPerrita,
@@ -271,7 +277,7 @@ function gotoLobby(abrir) {
       const close = () => { ui.clear(); lobby.paused = false; input.clear(); };
       // la tienda de Tarda (dibujo de Elora): Depositar cintas o Cambiar personaje
       const menu = () => ui.showTarda({ onDeposit: depositar, onCharacters: () => open(), onTrinkets: trinketsAbiertos() ? () => trinkets() : null, onPuntas: esNavidad() ? puntas : null,
-        onDiarios: superAbierta() ? () => ui.showDiarios({ tienes: diarios.tienes, onBack: menu }) : null, onClose: close });
+        onDiarios: diariosAbiertos() ? () => ui.showDiarios({ tienes: diarios.tienes, onBack: menu }) : null, onClose: close });
       // los trinkets (Elora): se compran aquí y se ponen o se quitan tocándolos
       const trinkets = (focoId) => ui.showTrinkets({
         tienes: trinketsTuyos, puestos: trinketsPuestos, monedas: () => wallet.coins, focoId,
@@ -494,7 +500,7 @@ function startLevel(n, reintento = false) {
   if (n === 1 && !reintento) run.hearts = null;
   // ¿toca una página de diario? (Elora: como mucho una cada 8 a 10 pasillos; la siguiente que no tengas)
   let diario = null;
-  if (superAbierta()) {
+  if (diariosAbiertos()) {
     if (!reintento) { diarios.cuenta++; save(); }
     const falta = DIARIOS.paginas.find((p) => !diarios.tienes.includes(p.id));
     if (falta && diarios.cuenta >= diarios.toca) diario = falta.id;
