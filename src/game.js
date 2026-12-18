@@ -10,7 +10,7 @@ import { t, getLang } from './i18n.js';
 import { sfx } from './sound.js';
 import { music } from './music.js';
 import { poseAndando } from './andares.js';
-import { decidirEspecial, soloEspecial, drawBloodieEspecial, hacerBocas, drawBoca, drawMediaCaty, drawBrazosCaty, moverBoca, drawZarpazos, hacerGirasoles, drawGirasol, drawGirasolGarra, nuevaPecera, updatePecera, drawPecera, entre, enteroEntre } from './especiales.js';
+import { decidirEspecial, soloEspecial, drawLirioPisado, drawBloodieEspecial, hacerBocas, drawBoca, drawMediaCaty, drawBrazosCaty, moverBoca, drawZarpazos, hacerGirasoles, drawGirasol, drawGirasolGarra, nuevaPecera, updatePecera, drawPecera, entre, enteroEntre } from './especiales.js';
 import { sortearAdorno, drawAdorno, adorno, drawArbolCompleto } from './adornos.js';
 import { drawCoinFast, glowSprite, pickCoinKind, coinValue } from './coins.js';
 
@@ -207,6 +207,11 @@ export class Game {
       if (tipo === 'caty') this.bocas = hacerBocas(L, this.player, T, TILE);
       if (tipo === 'oct') this.proximaPecera = entre(BE.minijuego);
       if (tipo === 'hoppy') this.girasoles = hacerGirasoles(L, this.player, T, TILE);
+      // en el pasillo de la Bloodie Dogy, su lirio tirado en el suelo y pisado (Elora)
+      if (tipo === 'dogy') {
+        const suelo = this.sueloLibre(L, 6);
+        if (suelo.length) { const [tx, ty] = suelo[Math.floor(this.rand() * suelo.length)]; this.lirioPisado = { x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE, giro: this.rand() * Math.PI * 2 }; }
+      }
       if (soloEspecial()) this.enemies = this.enemies.filter((e) => e.especial);   // ?solo=1: solo el Bloodie especial (Elora)
     }
     // El pasillo de Drake (Elora): el fuego del Drake Sangriento, las T y Tarda explicándolo
@@ -921,6 +926,8 @@ export class Game {
     if (this.zarpazos) drawZarpazos(ctx, this.zarpazos);
     // los girasoles con ojo de Hoppy Bloody
     if (this.girasoles) for (const g of this.girasoles) drawGirasol(ctx, g, this.time, p.x, p.y);
+    // el lirio de Dogy, tirado y pisado
+    if (this.lirioPisado) drawLirioPisado(ctx, this.lirioPisado);
 
     // la cola de las Bloodies Carot y Dogy: dónde va a caer
     this.drawGolpesCola(ctx);

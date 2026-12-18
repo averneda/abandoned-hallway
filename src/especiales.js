@@ -571,6 +571,37 @@ function brazosBloody(ctx, piel, walk, chasing) {
     for (const o of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(side * 7.2 + o, hy + 1.6); ctx.lineTo(side * 7.2 + o * 1.4, hy + 3); ctx.stroke(); }
   }
 }
+// El lirio de Dogy, tirado en el suelo y pisado (Elora: el lirio es la mentira, y Dogy ya no lo lleva porque lo que
+// sentía por Carot era de verdad). Sale en el pasillo de la Bloodie Dogy. l: { x, y, giro }
+export function drawLirioPisado(ctx, l) {
+  ctx.save(); ctx.translate(l.x, l.y); ctx.rotate(l.giro); ctx.scale(1.5, 1.5);
+  // el tallo, doblado y roto
+  ctx.strokeStyle = '#4f8a3a'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(2, 2); ctx.lineTo(11, 5); ctx.lineTo(13, 11); ctx.stroke();
+  ctx.fillStyle = '#5f9a48'; ctx.beginPath(); ctx.ellipse(9, 8, 4, 1.6, 0.9, 0, Math.PI * 2); ctx.fill();
+  // la flor aplastada: los pétalos aplanados, uno arrancado un poco más allá
+  ctx.save(); ctx.scale(1, 0.6);
+  for (let i = 0; i < 6; i++) {
+    if (i === 4) continue;
+    ctx.save(); ctx.rotate(i * Math.PI / 3 - Math.PI / 2 + (i % 2 ? 0.15 : -0.1));
+    const largo = i === 1 ? 9 : 12;
+    ctx.fillStyle = '#f48fb8'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(4.5, 5.5, largo, 0.8); ctx.quadraticCurveTo(4.5, -5, 0, 0); ctx.fill();
+    ctx.fillStyle = '#e0457f'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(2.8, 2, 6.6, 0.4); ctx.quadraticCurveTo(2.8, -2, 0, 0); ctx.fill();
+    ctx.strokeStyle = 'rgba(90,30,50,0.5)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(3, -1.5); ctx.lineTo(5, 1.2); ctx.stroke();   // arrugado
+    ctx.restore();
+  }
+  ctx.restore();
+  ctx.fillStyle = '#ffc21a'; for (const [x, y] of [[-1, -1], [1.5, 0.5], [-0.5, 1.6], [4, 3], [-5, 2.4]]) { ctx.beginPath(); ctx.arc(x, y, 0.9, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = '#f48fb8'; ctx.save(); ctx.translate(-17, 8); ctx.rotate(0.7); ctx.beginPath(); ctx.ellipse(0, 0, 4.4, 1.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  // la huella de un pie descalzo lleno de sangre, encima
+  ctx.fillStyle = 'rgba(122,11,18,0.5)';
+  ctx.save(); ctx.translate(3, 1); ctx.rotate(-0.35); ctx.scale(0.8, 0.8);
+  ctx.beginPath(); ctx.ellipse(0, 2, 4.2, 6.4, 0, 0, Math.PI * 2); ctx.fill();
+  for (const [x, y, r] of [[-3.4, -6, 1.5], [-1, -7.4, 1.4], [1.5, -7.4, 1.3], [3.6, -6.2, 1.2]]) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+  ctx.restore();
+}
+
 const CUERPO_GRANDE = 1.3;   // Elora: «que la cola sea grande no significa que el cuerpo sea pequeño»
 function ladoCola(facing, porDefecto) { return facing === 'right' ? -1 : facing === 'left' ? 1 : porDefecto; }
 
