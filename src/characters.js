@@ -63,11 +63,11 @@ export const CHARACTERS = [
   { id: 'reno', name: 'Chop', species: { es: 'Reno', en: 'Reindeer' }, color: '#c49a70', dark: '#94704c', shape: 'reindeer', price: null, secreto: true, navidad: true, ability: 'chop',
     stats: { velocidad: 75, cordura: 50, sigilo: 51, resistencia: 40 }, corazones: 3, ficha: 'assets/sprites/fichas/reno.webp',
     fichaCuadro: { left: 65, top: 22, right: 3, bottom: 5 } },
-  // La perrita (Elora, 9-11-2026): la mejor amiga de Carot… o eso parece (es una amistad tóxica; el lirio de su
+  // La perrita, Dogy (Elora, 9-11-2026; su nombre, el 18-12-2026): la mejor amiga de Carot… o eso parece (es una amistad tóxica; el lirio de su
   // oreja es venenoso y es la pista). Todavía no tiene nombre, ficha ni habilidad (Elora los pensará). De momento
   // solo sale con su código secreto (modo perrita, holeway.modoPerrita), gratis. soloCodigo: no sale de Bloodie.
   // Sus números los eligió Elora en su menú de números (9-11-2026).
-  { id: 'perrita', name: 'La perrita', species: { es: 'Perra', en: 'Dog' }, color: '#e6cba0', dark: '#c9a574', shape: 'perrita', price: null, secreto: true, soloCodigo: true, ability: null,
+  { id: 'perrita', name: 'Dogy', species: { es: 'Perra', en: 'Dog' }, color: '#e6cba0', dark: '#c9a574', shape: 'perrita', price: null, secreto: true, soloCodigo: true, ability: null,
     stats: { velocidad: 60, cordura: 40, sigilo: 40, resistencia: 85 }, corazones: 3 },
 ];
 
@@ -260,21 +260,21 @@ export function drawCharacter(ctx, ch, x, y, facing = 'down', walk = 0, jumpH = 
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
   ctx.beginPath(); ctx.ellipse(x, y + 10, 12 * s, 5 * s, 0, 0, Math.PI * 2); ctx.fill();
 
+  // charco de los Bloodies: quieto en el suelo (Elora: el charco no se mueve al andar; lo que deja es el rastro)
+  if (opts.bloody) {
+    ctx.fillStyle = '#7a0b12';
+    ctx.beginPath(); ctx.ellipse(x, y + 11, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
+    for (let i = -1; i <= 1; i++) {
+      const drip = 2 + (i + 1) * 1.4;
+      ctx.beginPath(); ctx.ellipse(x + i * 7, y + 8 + drip, 2.5, 4 + drip * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
   if (blink) ctx.globalAlpha = 0.45;
   ctx.translate(x, y - jumpH + bob);
   // inclinar todo el cuerpo (pose), desde los pies
   if (conPose && opts.pose.cuerpo) { ctx.translate(0, 11); ctx.rotate(opts.pose.cuerpo * Math.PI / 180); ctx.translate(0, -11); }
   if (chasing) ctx.translate(Math.sin(walk * 3) * 1.2, 0); // temblor de rabia
 
-  // charco y goteo de los Bloodies
-  if (opts.bloody) {
-    ctx.fillStyle = '#7a0b12';
-    ctx.beginPath(); ctx.ellipse(0, 11, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
-    for (let i = -1; i <= 1; i++) {
-      const drip = (Math.sin(walk * 0.3 + i * 2) + 1) * 3;
-      ctx.beginPath(); ctx.ellipse(i * 7, 8 + drip, 2.5, 4 + drip * 0.5, 0, 0, Math.PI * 2); ctx.fill();
-    }
-  }
 
   // Caty y Hoppy son más pequeñas que los demás (7 u 8 años, Elora): se dibujan un poco más bajitas
   if (ch.pequena) { ctx.translate(0, 11); ctx.scale(0.86, 0.86); ctx.translate(0, -11); }

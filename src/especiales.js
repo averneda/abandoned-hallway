@@ -15,9 +15,9 @@
 
 import { BLOODIES_ESPECIALES as BE } from './config.js';
 
-export const ESPECIALES = ['caty', 'oct', 'tarda', 'gecdraila', 'hoppy'];
+export const ESPECIALES = ['caty', 'oct', 'tarda', 'gecdraila', 'hoppy', 'carot', 'dogy'];
 // los que pueden salir al azar con el código de los Bloodies (Elora: Hoppy Bloody también, 11-11-2026)
-const AL_AZAR = ['caty', 'oct', 'tarda', 'gecdraila', 'hoppy'];
+const AL_AZAR = ['caty', 'oct', 'tarda', 'gecdraila', 'hoppy', 'carot', 'dogy'];
 
 const dot = (ctx, x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); };
 function rr(ctx, x, y, w, h, r) {
@@ -76,17 +76,20 @@ export function drawBloodieEspecial(ctx, tipo, x, y, facing, walk, opts = {}) {
   ctx.save();
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
   ctx.beginPath(); ctx.ellipse(x, y + 10 - alto, (tipo === 'tarda' ? 20 : 13) * (1 - sube * 0.25), 5, 0, 0, Math.PI * 2); ctx.fill();
+  // el charco de sangre y los goterones de siempre: quietos en el suelo (Elora: el charco no se mueve al andar; lo
+  // que deja es el rastro)
+  ctx.fillStyle = SANGRE;
+  ctx.beginPath(); ctx.ellipse(x, y + 11, tipo === 'tarda' ? 19 : 13, 4, 0, 0, Math.PI * 2); ctx.fill();
+  for (let i = -1; i <= 1; i++) { const g = 2 + (i + 1) * 1.4; ctx.beginPath(); ctx.ellipse(x + i * 7, y + 8 + g, 2.5, 4 + g * 0.5, 0, 0, Math.PI * 2); ctx.fill(); }
   ctx.translate(x, y - alto + Math.sin(walk) * (chasing ? 2.2 : 1.2));
   // mientras trepa (a medio subir o bajar), se inclina hacia donde va
   if (sube > 0.02 && sube < 0.98) ctx.rotate(-0.45 * Math.sin(Math.PI * sube) * (facing === 'left' ? -1 : 1));
   if (chasing) ctx.translate(Math.sin(walk * 3) * 1.2, 0);
-  // el charco de sangre y los goterones de siempre
-  ctx.fillStyle = SANGRE;
-  ctx.beginPath(); ctx.ellipse(0, 11, tipo === 'tarda' ? 19 : 13, 4, 0, 0, Math.PI * 2); ctx.fill();
-  for (let i = -1; i <= 1; i++) { const g = (Math.sin(walk * 0.3 + i * 2) + 1) * 3; ctx.beginPath(); ctx.ellipse(i * 7, 8 + g, 2.5, 4 + g * 0.5, 0, 0, Math.PI * 2); ctx.fill(); }
   if (tipo === 'caty') drawCatyB(ctx, facing, walk, chasing);
   else if (tipo === 'oct') drawOctB(ctx, facing, walk, chasing);
   else if (tipo === 'hoppy') drawHoppyB(ctx, facing, walk, chasing);
+  else if (tipo === 'carot') drawCarotB(ctx, facing, walk, chasing, opts.mira ?? Math.PI, opts.cola || 0);
+  else if (tipo === 'dogy') drawDogyB(ctx, facing, walk, chasing, opts.mira ?? 0, opts.cola || 0);
   else if (tipo === 'tarda') {
     drawTardaB(ctx, facing, walk, chasing);
     if (sube > 0.3) {   // las garras rojas agarradas al borde del trasto
@@ -182,11 +185,15 @@ function drawGecDraila(ctx, facing, walk, chasing, modo) {
 function drawOctB(ctx, facing, walk, chasing) {
   const morado = '#a99bd8', moradoOsc = '#7b6cb3', gris = '#b6b8c2', back = facing === 'up';
   const paso = Math.sin(walk) * 2;
-  // el cable hasta la caja negra del suelo
+  // el cable con la caja negra en la punta, como una cola (Elora): va un poco hacia arriba y se mueve al andar
+  const cola = Math.sin(walk * 1.1) * 2.2, colaY = Math.cos(walk * 1.1) * 1.2;
+  const px = 17 + cola * 0.6, py = -9 + colaY;
   ctx.strokeStyle = '#3a3a42'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(5, -2); ctx.bezierCurveTo(16, -6, 22, 2, 18, 8); ctx.stroke();
-  ctx.fillStyle = '#26232c'; ctx.fillRect(14, 5, 8, 7);
-  ctx.strokeStyle = '#8a8a96'; ctx.lineWidth = 0.6; ctx.strokeRect(15.2, 6.2, 5.6, 4.6);
+  ctx.beginPath(); ctx.moveTo(5, -2); ctx.bezierCurveTo(13, -1 + colaY * 0.5, 19 + cola * 0.4, -3, px, py + 3); ctx.stroke();
+  ctx.save(); ctx.translate(px, py); ctx.rotate(cola * 0.06);
+  ctx.fillStyle = '#26232c'; ctx.fillRect(-4, -3.5, 8, 7);
+  ctx.strokeStyle = '#8a8a96'; ctx.lineWidth = 0.6; ctx.strokeRect(-2.8, -2.3, 5.6, 4.6);
+  ctx.restore();
   // las piernas de robot con los pies rojos
   for (const side of [-1, 1]) {
     const lift = side * paso > 0 ? -side * paso * 0.6 : 0;
@@ -197,18 +204,41 @@ function drawOctB(ctx, facing, walk, chasing) {
   // los brazos de robot con las pinzas rojas
   for (const side of [-1, 1]) {
     const sw = Math.sin(walk * (chasing ? 2 : 0.7) + side) * (chasing ? 4 : 1.5);
-    const fin = chasing ? [side * 15, -16 + Math.abs(sw)] : [side * 14 + sw * 0.3, 2];
+    const fin = chasing ? [side * 13, -16 + Math.abs(sw)] : [side * 11.6 + sw * 0.3, 1];   // más cerca del cuerpo (Elora)
     ctx.strokeStyle = gris; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.moveTo(side * 8, -6); ctx.lineTo(side * 12, -4); ctx.lineTo(fin[0], fin[1]); ctx.stroke();
-    ctx.strokeStyle = ROJO; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.arc(fin[0], fin[1] + 1.5, 2.6, side < 0 ? Math.PI * 0.2 : Math.PI * -0.2, side < 0 ? Math.PI * 1.6 : Math.PI * 1.2, side > 0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(side * 8, -6); ctx.lineTo(side * 10.4, -4); ctx.lineTo(fin[0], fin[1]); ctx.stroke();
+    // la pinza: las dos iguales, de tamaño intermedio (Elora), abiertas hacia fuera
+    // la mano: como el gancho de una máquina de peluches, pero con dos patitas (Elora: por eso tiene un punto de
+    // cangrejo), rojas, que bajan y se curvan hacia dentro, como dedos
+    ctx.save(); ctx.translate(fin[0], fin[1] + 1.2);
+    ctx.fillStyle = '#8a8c96'; rr(ctx, -1.8, -0.6, 3.6, 2, 0.8); ctx.fill();
+    ctx.strokeStyle = ROJO; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+    for (const k of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(k * 1.2, 1.2);   // los dedos, un poco separados (Elora)
+      ctx.quadraticCurveTo(k * 4.6, 2.6, k * 4, 5.8); ctx.quadraticCurveTo(k * 3.6, 7, k * 2.2, 7.2);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
   // el cuerpo morado con el mando
   ctx.fillStyle = morado; rr(ctx, -9, -11, 18, 16, 3); ctx.fill();
   ctx.save(); ctx.globalAlpha *= 0.35; ctx.fillStyle = moradoOsc; ctx.fillRect(5, -10, 3, 14); ctx.restore();
   if (!back) {
-    ctx.fillStyle = '#3d8fd6'; rr(ctx, -5.5, -7, 11, 7, 2); ctx.fill();
-    ctx.fillStyle = ROJO; ctx.fillRect(-4, -5.4, 2.4, 1); ctx.fillRect(-3.3, -6.1, 1, 2.4); dot(ctx, 2.4, -4.8, 1); dot(ctx, 3.8, -2.8, 0.9);
+    // la tapa (Elora: no es un mando; es una tapa con mecanismos dentro y los tornillos por fuera). Está un poco
+    // abierta por un lado y asoma una rueda dentada
+    ctx.fillStyle = '#2c2838'; rr(ctx, -5.8, -8, 11.6, 9, 1.6); ctx.fill();
+    ctx.save(); ctx.translate(3.6, -3.4); ctx.rotate(walk * 0.4);
+    ctx.fillStyle = '#c9a23a'; dot(ctx, 0, 0, 2.2);
+    for (let k = 0; k < 8; k++) { ctx.save(); ctx.rotate(k * Math.PI / 4); ctx.fillRect(-0.5, -3, 1, 1.2); ctx.restore(); }
+    ctx.fillStyle = '#2c2838'; dot(ctx, 0, 0, 0.7); ctx.restore();
+    ctx.save(); ctx.translate(-5.6, -3.5); ctx.rotate(-0.12);
+    ctx.fillStyle = '#8f84c4'; rr(ctx, 0, -4.6, 9.4, 9.2, 1.4); ctx.fill();
+    ctx.strokeStyle = '#5d5096'; ctx.lineWidth = 0.4; rr(ctx, 0, -4.6, 9.4, 9.2, 1.4); ctx.stroke();
+    for (const [x, y] of [[1.4, -3.2], [8, -3.2], [1.4, 3.2], [8, 3.2]]) {
+      ctx.fillStyle = '#c4c6ce'; dot(ctx, x, y, 0.85);
+      ctx.strokeStyle = '#5a5a66'; ctx.lineWidth = 0.3; ctx.beginPath(); ctx.moveTo(x - 0.5, y); ctx.lineTo(x + 0.5, y); ctx.moveTo(x, y - 0.5); ctx.lineTo(x, y + 0.5); ctx.stroke();
+    }
+    ctx.restore();
   }
   // el cuello y la tele
   ctx.fillStyle = gris; ctx.fillRect(-1.6, -14, 3.2, 3.5);
@@ -223,17 +253,44 @@ function drawOctB(ctx, facing, walk, chasing) {
   ctx.strokeStyle = 'rgba(80,80,90,0.25)'; ctx.lineWidth = 0.4; ctx.beginPath();
   for (let yy = -27; yy < -15; yy += 1.6) { ctx.moveTo(-9, yy); ctx.lineTo(9, yy); }
   ctx.stroke();
+  // la cara de Oct dentro de la tele (Elora): su cabeza azul clarito, las gafas redondas con un cristal roto, los
+  // tentáculos de la cara, el coloretito y las lágrimas de sangre
   const parpadeo = chasing && Math.floor(walk * 2) % 2;
-  ctx.fillStyle = parpadeo ? '#c81e2b' : '#3f9fe0'; ctx.beginPath(); ctx.ellipse(0, -20.5, 5.4, 5, 0, 0, Math.PI * 2); ctx.fill();
-  for (const s of [-1, 1]) {
-    ctx.fillStyle = '#fff'; dot(ctx, s * 2.2, -21.5, 1.6);
-    ctx.fillStyle = '#1a1a1a'; dot(ctx, s * 2.2, -21.2, 0.7);
-  }
-  // las lágrimas (azules y amarillas, como en el dibujo)
+  ctx.save(); ctx.beginPath(); ctx.rect(-9, -28, 18, 13); ctx.clip();
+  if (parpadeo) { ctx.fillStyle = 'rgba(200,30,43,0.35)'; ctx.fillRect(-9, -28, 18, 13); }
+  // como el Oct jugable: la cabeza redonda, las gafas gordas arriba a la izquierda con los ojos grandes, la ceja
+  // preocupada, el coloretito abajo a la derecha y los tentáculos de la cara a la izquierda (sin boca)
+  // Oct, un poco más lejos dentro de la pantalla, y se le ve un poco del cuerpo (Elora: no es su cabeza, es Oct)
+  ctx.translate(0, -22.6); ctx.scale(0.66, 0.66); ctx.translate(0, 21.4);
+  // los hombros y la camiseta morada, con los tentáculos-brazo a los lados
+  ctx.strokeStyle = '#7fd0ec'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+  for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 5.6, -12); ctx.quadraticCurveTo(sx * 9.4, -10, sx * 9, -5.5); ctx.stroke(); }
+  ctx.fillStyle = '#9a6bd0'; rr(ctx, -6.6, -14.4, 13.2, 10, 2.4); ctx.fill();
+  ctx.fillStyle = '#7e52b6'; ctx.fillRect(3.4, -13.6, 2.4, 9.6);
+  ctx.fillStyle = '#f3f4f8'; rr(ctx, -2.8, -10.6, 5.6, 2.6, 1.2); ctx.fill();
+  ctx.fillStyle = '#1f2a33'; dot(ctx, -1.5, -9.3, 0.45); dot(ctx, 1.2, -9.7, 0.35); dot(ctx, 1.7, -9, 0.35);
+  ctx.fillStyle = '#7fd0ec'; dot(ctx, 0.6, -20.2, 6.4);
+  // los tentáculos de la cara, a la izquierda, con las ventosas amarillas
+  ctx.strokeStyle = '#7fd0ec'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-3.4, -19.6); ctx.quadraticCurveTo(-6.8, -18.6, -6.2, -16); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-2.6, -18.6); ctx.quadraticCurveTo(-4.6, -17.6, -3.8, -15.8); ctx.stroke();
+  ctx.fillStyle = '#ffd84a'; for (const [x, y] of [[-5.8, -18.4], [-6.3, -16.8], [-4.4, -17]]) dot(ctx, x, y, 0.35);
+  ctx.fillStyle = '#e7a3c0'; ctx.globalAlpha *= 0.8; dot(ctx, 3.8, -17.6, 1.1); ctx.globalAlpha /= 0.8;
+  // los ojos grandes y blancos, con la pupila
+  for (const ex of [-2.4, 1.6]) { ctx.fillStyle = '#fff'; dot(ctx, ex, -21.8, 1.5); ctx.fillStyle = '#1f2a33'; dot(ctx, ex + 0.2, -21.7, 0.85); }
+  // las gafas gordas; la de la izquierda, con el cristal rajado
+  ctx.strokeStyle = '#1f2a33'; ctx.lineWidth = 0.75;
+  for (const ex of [-2.4, 1.6]) { ctx.beginPath(); ctx.arc(ex, -21.8, 1.9, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(-0.5, -21.9); ctx.lineTo(-0.3, -21.9); ctx.stroke();
+  ctx.strokeStyle = '#eef6ff'; ctx.lineWidth = 0.28;
+  ctx.beginPath(); ctx.moveTo(-2.6, -22.4); ctx.lineTo(-3.8, -23.2); ctx.moveTo(-2.6, -22.4); ctx.lineTo(-1.2, -23.1);
+  ctx.moveTo(-2.6, -22.4); ctx.lineTo(-2.1, -20.3); ctx.moveTo(-2.6, -22.4); ctx.lineTo(-4, -21.3); ctx.stroke();
+  // la ceja preocupada, encima del ojo de la derecha
+  ctx.strokeStyle = '#1f2a33'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(0.6, -24.6); ctx.lineTo(3, -24); ctx.stroke();
+  // las lágrimas de sangre (Elora: las dos rojas)
   const caer = (walk * 0.6) % 1;
-  ctx.fillStyle = '#ffe36b'; ctx.fillRect(-2.6, -19.6, 0.7, 4 + caer * 2);
-  ctx.fillStyle = '#9fd8ff'; ctx.fillRect(1.9, -19.6, 0.7, 3 + caer * 3);
-  ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.arc(0, -16.8, 1.4, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+  ctx.fillStyle = '#d42a36'; ctx.fillRect(-2.6, -20, 0.7, 3.2 + caer * 2.6); ctx.fillRect(1.6, -20, 0.7, 2.6 + ((caer + 0.4) % 1) * 3);
+  ctx.restore();
 }
 
 // Caty (dibujo de Elora): gata amarilla con los ojos azules de gato, la mancha de pintura roja en el ojo, la boca
@@ -455,6 +512,218 @@ function drawHoppyB(ctx, facing, walk, chasing) {
   ctx.beginPath(); ctx.moveTo(hx - 5.4, hy + 3.6); ctx.quadraticCurveTo(hx, hy + 8.4, hx + 5.4, hy + 3.6); ctx.stroke();
   ctx.fillStyle = '#c4303a'; ctx.fillRect(hx + 2.2, hy + 6.4, 0.8, 1.6 + (walk * 0.5) % 2);   // la sangre que le cae
 }
+
+// ---------------- Las Bloodies Carot y Dogy (dibujos de Elora, 18-12-2026; assets/referencias/bloodies/carot-bloody.jpg
+// y dogy-bloody.jpg). Las dos van descalzas y tienen una cola grande con una calavera vieja (amarillenta): la de Dogy
+// con orejas de conejo y la de Carot con orejas de perrito, porque están conectadas. En los huecos de los ojos de la
+// calavera hay una pupila amarilla que siempre mira a la otra (opts.mira: el ángulo hacia ella).
+const CALAVERA = '#e6dcae', CALAVERA_OSC = '#b9ab78', TINTA = '#2a1a14';
+function colaCalavera(ctx, lado, orejas, mira, walk, color, oscuro, pompon, sube = 0) {
+  const mueve = Math.sin(walk * 0.8) * 0.06 + (sube > 0 ? Math.sin(sube * 40) * 0.04 * sube : 0);
+  // al cargar el golpe, la cola se levanta y tiembla
+  ctx.save(); ctx.translate(lado * 8, 2 - sube * 8); ctx.rotate(lado * (0.12 + mueve - sube * 0.5)); ctx.scale(1 + sube * 0.2, 1 + sube * 0.2);
+  // la cola: grande, del color del cuerpo y esponjosa, con manchas de sangre. La de Carot es un pompón (Elora):
+  // redonda, con el borde de pelito
+  const forma = pompon ? () => {
+    ctx.beginPath();
+    for (let k = 0; k <= 22; k++) {
+      const a = (k / 22) * Math.PI * 2, r = 12 + (k % 2 ? 1.3 : 0);
+      const x = lado * 9 + Math.cos(a) * r, y = -5 + Math.sin(a) * r * 1.05;
+      if (k === 0) ctx.moveTo(x, y); else ctx.quadraticCurveTo(lado * 9 + Math.cos(a - 0.14) * (r + 1.6), -5 + Math.sin(a - 0.14) * (r + 1.6) * 1.05, x, y);
+    }
+    ctx.closePath();
+  } : () => {
+    ctx.beginPath(); ctx.moveTo(0, 6);
+    ctx.bezierCurveTo(lado * 14, 8, lado * 17, -6, lado * 12, -18);
+    ctx.bezierCurveTo(lado * 9, -25, lado * 1, -24, lado * 0.5, -16);
+    ctx.bezierCurveTo(lado * 1.5, -8, lado * -2, 0, 0, 6); ctx.closePath();
+  };
+  ctx.fillStyle = color; forma(); ctx.fill();
+  ctx.save(); forma(); ctx.clip();
+  ctx.fillStyle = oscuro; ctx.globalAlpha *= 0.35; ctx.beginPath(); ctx.ellipse(lado * 15, -4, 9, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha /= 0.35;
+  ctx.strokeStyle = oscuro; ctx.lineWidth = 0.5; ctx.globalAlpha *= 0.6;
+  if (pompon) for (let k = 0; k < 14; k++) { const a = k * 0.45, r = 4 + (k % 3) * 2.6; ctx.beginPath(); ctx.arc(lado * 9 + Math.cos(a) * r, -5 + Math.sin(a) * r, 1.4, a, a + 2.2); ctx.stroke(); }
+  else for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.moveTo(lado * (2 + k * 2), 4); ctx.quadraticCurveTo(lado * (6 + k * 2), -8, lado * (4 + k * 1.5), -20); ctx.stroke(); }
+  ctx.globalAlpha /= 0.6;
+  ctx.fillStyle = ROJO;
+  for (const [x, y, r] of [[9, -2, 1.8], [4, 2, 1.3], [12, -14, 1.5], [6, -20, 1.1]]) { ctx.beginPath(); ctx.ellipse(lado * x, y, r * 1.3, r, 0.4, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+  ctx.strokeStyle = TINTA; ctx.lineWidth = 0.6; forma(); ctx.stroke();
+  // la calavera, encima de la cola
+  if (pompon) ctx.translate(lado * 9, -5); else ctx.translate(lado * 8.5, -10);
+  ctx.fillStyle = CALAVERA; ctx.strokeStyle = TINTA; ctx.lineWidth = 0.45;
+  if (orejas === 'conejo') {
+    for (const sx of [-1.6, 1.6]) { ctx.beginPath(); ctx.ellipse(sx, -6.4, 1.1, 3.4, sx * 0.12, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  } else {
+    for (const sx of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sx * 4, -1.2, 1.4, 2.8, sx * -0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  }
+  ctx.beginPath(); ctx.arc(0, -1.6, 3.6, Math.PI * 0.85, Math.PI * 2.15); ctx.lineTo(2.4, 2.4); ctx.lineTo(-2.4, 2.4); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = CALAVERA_OSC; ctx.globalAlpha *= 0.5; ctx.beginPath(); ctx.arc(1.2, -0.8, 2.4, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha /= 0.5;
+  // los dientes
+  ctx.strokeStyle = TINTA; ctx.lineWidth = 0.3;
+  for (const x of [-1.2, 0, 1.2]) { ctx.beginPath(); ctx.moveTo(x, 1.2); ctx.lineTo(x, 2.4); ctx.stroke(); }
+  // los huecos de los ojos, con la pupila amarilla que mira a la otra, y la sangre que cae
+  const mx = Math.cos(mira) * 0.45, my = Math.sin(mira) * 0.35;
+  for (const sx of [-1.4, 1.4]) {
+    ctx.fillStyle = '#1a0a08'; ctx.beginPath(); ctx.ellipse(sx, -1.6, 1.15, 1.25, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffd23f'; dot(ctx, sx + mx, -1.6 + my, 0.42);
+    ctx.fillStyle = ROJO; ctx.fillRect(sx - 0.25, -0.5, 0.5, 1.4 + ((walk * 0.4 + sx) % 1.2 + 1.2) % 1.2);
+  }
+  ctx.restore();
+}
+// los ojos amarillos con la pupila roja y lágrimas de sangre (enfadados: con las cejas en pico)
+function ojosBloody(ctx, hx, hy, enfadada, walk) {
+  for (const s of [-1, 1]) {
+    const ex = hx + s * 3.2;
+    ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = TINTA; ctx.lineWidth = 0.4;
+    ctx.beginPath(); ctx.ellipse(ex, hy - 1.6, 2.2, enfadada ? 1.7 : 2.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#b3101c'; dot(ctx, ex, hy - 1.5, 0.8);
+    if (enfadada) { ctx.strokeStyle = TINTA; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(ex - s * 2.4, hy - 4.6); ctx.lineTo(ex + s * 1.8, hy - 3.2); ctx.stroke(); }
+    ctx.fillStyle = ROJO; ctx.fillRect(ex - s * 1.2 - 0.35, hy, 0.7, 2 + (walk * 0.5 + s) % 1.5 + 1);
+  }
+}
+// la boca con los dientes en punta
+function bocaDientes(ctx, hx, y, ancho) {
+  ctx.fillStyle = '#3a1418';
+  ctx.beginPath(); ctx.moveTo(hx - ancho, y); ctx.quadraticCurveTo(hx, y + 3.4, hx + ancho, y); ctx.quadraticCurveTo(hx, y + 1, hx - ancho, y); ctx.fill();
+  ctx.fillStyle = '#f7f2e6';
+  ctx.beginPath(); ctx.moveTo(hx - ancho * 0.85, y + 0.3);
+  for (let k = 0; k <= 6; k++) ctx.lineTo(hx - ancho * 0.85 + k * ancho * 0.28, y + (k % 2 ? 2 : 0.4));
+  ctx.closePath(); ctx.fill();
+}
+// las piernas descalzas, con los pies llenos de sangre
+function piesDescalzos(ctx, piel, walk) {
+  const step = Math.sin(walk) * 1.6;
+  for (const side of [-1, 1]) {
+    const lift = side * step > 0 ? -side * step * 0.6 : 0;
+    ctx.fillStyle = piel; ctx.fillRect(side * 3.5 - 1.4, 3, 2.8, 6 + lift);
+    ctx.fillStyle = ROJO; ctx.beginPath(); ctx.ellipse(side * 3.8, 9 + lift, 2.6, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = SANGRE; dot(ctx, side * 4.4, 10 + lift, 0.8);
+  }
+}
+// el vestido o camisón, roto por abajo (dientes de sierra), con manchas de sangre
+function vestidoRoto(ctx, color, oscuro, bajo, bajoOsc, flores) {
+  const forma = () => { ctx.beginPath(); ctx.moveTo(-4.4, -7); ctx.lineTo(4.4, -7); ctx.lineTo(7, 6); for (let k = 0; k <= 7; k++) ctx.lineTo(7 - k * 2, k % 2 ? 8.4 : 5.6); ctx.closePath(); };
+  ctx.fillStyle = color; forma(); ctx.fill();
+  ctx.save(); forma(); ctx.clip();
+  ctx.fillStyle = oscuro; ctx.globalAlpha *= 0.45; ctx.fillRect(2.5, -8, 6, 18); ctx.globalAlpha /= 0.45;
+  if (bajo) { ctx.fillStyle = bajo; ctx.fillRect(-8, 2.2, 16, 8); ctx.fillStyle = bajoOsc; for (let x = -6; x <= 6; x += 3) { ctx.beginPath(); ctx.moveTo(x, 2.2); ctx.lineTo(x + 1.4, 5); ctx.lineTo(x + 2.8, 2.2); ctx.fill(); } }
+  if (flores) { ctx.fillStyle = flores; for (const [x, y] of [[-4.5, 4.2], [-1.2, 5], [2.2, 4.4], [5, 5.2]]) for (let k = 0; k < 4; k++) dot(ctx, x + Math.cos(k * 1.57) * 0.7, y + Math.sin(k * 1.57) * 0.7, 0.6); }
+  ctx.fillStyle = ROJO;
+  for (const [x, y, r] of [[2.6, -3, 1.3], [-2.8, 0, 1.1], [0.5, 3.4, 0.9]]) { ctx.beginPath(); ctx.ellipse(x, y, r * 1.3, r, 0.3, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+  ctx.strokeStyle = TINTA; ctx.lineWidth = 0.55; forma(); ctx.stroke();
+}
+// los bracitos con las manos llenas de sangre (como garritas)
+function brazosBloody(ctx, piel, walk, chasing) {
+  const sw = Math.sin(walk) * 1.4;
+  for (const side of [-1, 1]) {
+    const hy = (chasing ? -5 : -1) + side * sw * 0.5;
+    ctx.strokeStyle = piel; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(side * 4.2, -5.6); ctx.lineTo(side * 7, hy); ctx.stroke();
+    ctx.fillStyle = ROJO; dot(ctx, side * 7.2, hy + 0.6, 1.7);
+    ctx.strokeStyle = '#a3141c'; ctx.lineWidth = 0.6;
+    for (const o of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(side * 7.2 + o, hy + 1.6); ctx.lineTo(side * 7.2 + o * 1.4, hy + 3); ctx.stroke(); }
+  }
+}
+// El lirio de Dogy, tirado en el suelo y pisado (Elora: el lirio es la mentira, y Dogy ya no lo lleva porque lo que
+// sentía por Carot era de verdad). Sale en el pasillo de la Bloodie Dogy. l: { x, y, giro }
+export function drawLirioPisado(ctx, l) {
+  ctx.save(); ctx.translate(l.x, l.y); ctx.rotate(l.giro); ctx.scale(1.5, 1.5);
+  // el tallo, doblado y roto
+  ctx.strokeStyle = '#4f8a3a'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(2, 2); ctx.lineTo(11, 5); ctx.lineTo(13, 11); ctx.stroke();
+  ctx.fillStyle = '#5f9a48'; ctx.beginPath(); ctx.ellipse(9, 8, 4, 1.6, 0.9, 0, Math.PI * 2); ctx.fill();
+  // la flor aplastada: los pétalos aplanados, uno arrancado un poco más allá
+  ctx.save(); ctx.scale(1, 0.6);
+  for (let i = 0; i < 6; i++) {
+    if (i === 4) continue;
+    ctx.save(); ctx.rotate(i * Math.PI / 3 - Math.PI / 2 + (i % 2 ? 0.15 : -0.1));
+    const largo = i === 1 ? 9 : 12;
+    ctx.fillStyle = '#f48fb8'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(4.5, 5.5, largo, 0.8); ctx.quadraticCurveTo(4.5, -5, 0, 0); ctx.fill();
+    ctx.fillStyle = '#e0457f'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(2.8, 2, 6.6, 0.4); ctx.quadraticCurveTo(2.8, -2, 0, 0); ctx.fill();
+    ctx.strokeStyle = 'rgba(90,30,50,0.5)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(3, -1.5); ctx.lineTo(5, 1.2); ctx.stroke();   // arrugado
+    ctx.restore();
+  }
+  ctx.restore();
+  ctx.fillStyle = '#ffc21a'; for (const [x, y] of [[-1, -1], [1.5, 0.5], [-0.5, 1.6], [4, 3], [-5, 2.4]]) { ctx.beginPath(); ctx.arc(x, y, 0.9, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = '#f48fb8'; ctx.save(); ctx.translate(-17, 8); ctx.rotate(0.7); ctx.beginPath(); ctx.ellipse(0, 0, 4.4, 1.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  // la huella de un pie descalzo lleno de sangre, encima
+  ctx.fillStyle = 'rgba(122,11,18,0.5)';
+  ctx.save(); ctx.translate(3, 1); ctx.rotate(-0.35); ctx.scale(0.8, 0.8);
+  ctx.beginPath(); ctx.ellipse(0, 2, 4.2, 6.4, 0, 0, Math.PI * 2); ctx.fill();
+  for (const [x, y, r] of [[-3.4, -6, 1.5], [-1, -7.4, 1.4], [1.5, -7.4, 1.3], [3.6, -6.2, 1.2]]) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+  ctx.restore();
+}
+
+const CUERPO_GRANDE = 1.3;   // Elora: «que la cola sea grande no significa que el cuerpo sea pequeño»
+function ladoCola(facing, porDefecto) { return facing === 'right' ? -1 : facing === 'left' ? 1 : porDefecto; }
+
+function drawCarotB(ctx, facing, walk, chasing, mira, sube) {
+  const back = facing === 'up', piel = '#f2b38e', pielOsc = '#c47d5a', lado = ladoCola(facing, 1);
+  const hx = facing === 'left' ? -1.5 : facing === 'right' ? 1.5 : 0, hy = -14;
+  if (!back) colaCalavera(ctx, lado, 'perro', mira, walk, piel, pielOsc, true, sube);
+  ctx.save(); ctx.translate(0, 9); ctx.scale(CUERPO_GRANDE, CUERPO_GRANDE); ctx.translate(0, -9);   // el cuerpo, más grande (Elora)
+  piesDescalzos(ctx, piel, walk);
+  brazosBloody(ctx, piel, walk, chasing);
+  vestidoRoto(ctx, '#ef9cc0', '#c4587f', '#9a6ad0', '#6f44a8', null);
+  // las orejas: una tiesa y otra caída, con las puntas manchadas de sangre
+  ctx.fillStyle = piel; ctx.strokeStyle = TINTA; ctx.lineWidth = 0.5;
+  ctx.save(); ctx.translate(hx - 3.4, hy - 6); ctx.rotate(-0.15);
+  ctx.beginPath(); ctx.ellipse(0, -6, 2.4, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = ROJO; ctx.beginPath(); ctx.ellipse(0, -11, 2.2, 2.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(hx + 4, hy - 6); ctx.rotate(1.1);
+  ctx.fillStyle = piel; ctx.beginPath(); ctx.ellipse(0, -5, 2.3, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = ROJO; ctx.beginPath(); ctx.ellipse(0, -9.4, 2.1, 2.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  // la cabeza
+  ctx.fillStyle = piel; dot(ctx, hx, hy, 8.6);
+  ctx.strokeStyle = TINTA; ctx.lineWidth = 0.55; ctx.beginPath(); ctx.arc(hx, hy, 8.6, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = pielOsc; ctx.globalAlpha *= 0.35; ctx.beginPath(); ctx.arc(hx + 3, hy + 1, 6, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha /= 0.35;
+  // el lazo rosa, despeinado
+  ctx.fillStyle = '#d63a7a';
+  ctx.beginPath(); ctx.moveTo(hx - 1, hy - 8); ctx.lineTo(hx - 6, hy - 10.5); ctx.lineTo(hx - 5.6, hy - 5.6); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(hx - 1, hy - 8); ctx.lineTo(hx + 3.6, hy - 11); ctx.lineTo(hx + 3.4, hy - 5.8); ctx.closePath(); ctx.fill();
+  dot(ctx, hx - 1, hy - 8, 1.3);
+  if (back) { ctx.restore(); colaCalavera(ctx, 1, 'perro', mira, walk, piel, pielOsc, true, sube); return; }
+  ojosBloody(ctx, hx, hy, false, walk);
+  ctx.fillStyle = '#f07a9a'; dot(ctx, hx, hy + 1.8, 0.7);
+  bocaDientes(ctx, hx, hy + 3.2, 3.6);
+  ctx.fillStyle = ROJO; dot(ctx, hx - 5, hy + 3.4, 1.1);
+  ctx.restore();
+}
+
+function drawDogyB(ctx, facing, walk, chasing, mira, sube) {
+  const back = facing === 'up', piel = '#e6cba0', pielOsc = '#c9a574', lado = ladoCola(facing, 1);
+  const hx = facing === 'left' ? -1.5 : facing === 'right' ? 1.5 : 0, hy = -14;
+  if (!back) colaCalavera(ctx, lado, 'conejo', mira, walk, piel, pielOsc, false, sube);
+  ctx.save(); ctx.translate(0, 9); ctx.scale(CUERPO_GRANDE, CUERPO_GRANDE); ctx.translate(0, -9);   // el cuerpo, más grande (Elora)
+  piesDescalzos(ctx, piel, walk);
+  brazosBloody(ctx, piel, walk, chasing);
+  // el camisón azul clarito con florecitas azules (sin el lirio: ya no lo lleva)
+  vestidoRoto(ctx, '#b9d6f2', '#7fa9d8', null, null, '#3f78c4');
+  // el cuello del camisón con sus florecitas
+  ctx.fillStyle = '#9cc3ec'; ctx.fillRect(-4.6, -8, 9.2, 2);
+  ctx.fillStyle = '#3f78c4'; for (const x of [-3, 0, 3]) dot(ctx, x, -7, 0.6);
+  // la cabeza
+  ctx.fillStyle = piel; dot(ctx, hx, hy, 8.6);
+  ctx.strokeStyle = TINTA; ctx.lineWidth = 0.55; ctx.beginPath(); ctx.arc(hx, hy, 8.6, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = pielOsc; ctx.globalAlpha *= 0.3; ctx.beginPath(); ctx.arc(hx + 3, hy + 1, 6, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha /= 0.3;
+  // las orejas caídas, largas, con las puntas llenas de sangre
+  for (const s of [-1, 1]) {
+    ctx.save(); ctx.translate(hx + s * 7.4, hy - 3); ctx.rotate(s * -0.35);
+    ctx.fillStyle = piel; ctx.strokeStyle = TINTA; ctx.lineWidth = 0.5;
+    ctx.beginPath(); ctx.ellipse(0, 5, 2.8, 6.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#a3141c'; ctx.beginPath(); ctx.ellipse(0, 8.4, 2.6, 3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  if (back) { ctx.restore(); colaCalavera(ctx, 1, 'conejo', mira, walk, piel, pielOsc, false, sube); return; }
+  ojosBloody(ctx, hx, hy, true, walk);
+  ctx.fillStyle = '#7a0b12'; dot(ctx, hx, hy + 1.8, 1);
+  bocaDientes(ctx, hx, hy + 3.4, 3.8);
+  ctx.restore();
+}
+
 function rrectB(ctx, x, y, w, h, r) {
   ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); ctx.fill();

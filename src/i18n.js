@@ -28,7 +28,7 @@ const dict = {
     'code.superOn': '🐱 ¡Súper actualización Cat Games! Mira el Colegio…', 'code.superOff': '🐱 Quitar la súper actualización', 'code.superOffDone': 'Súper actualización quitada',
     'code.raroOn': '✨ ¡Chispitas activadas! Coge cosas en los pasillos…', 'code.raroOff': '✨ Quitar las chispitas', 'code.raroOffDone': 'Chispitas quitadas',
     'code.trinketsOn': '🎒 ¡Trinkets abiertos! Búscalos en la tienda de Tarda…', 'code.trinketsOff': '🎒 Quitar los trinkets', 'code.trinketsOffDone': 'Trinkets quitados',
-    'code.perritaOn': '🐶 ¡La perrita ha llegado! Búscala en la tienda de Tarda…', 'code.perritaOff': '🐶 Quitar la perrita', 'code.perritaOffDone': 'Perrita quitada',
+    'code.perritaOn': '🐶 ¡Dogy ha llegado! Búscala en la tienda de Tarda…', 'code.perritaOff': '🐶 Quitar a Dogy', 'code.perritaOffDone': 'Dogy quitada',
     'code.bloodiesOn': '🩸 ¡Actualización de los Bloodies! Ya pueden salir los Bloodies especiales…', 'code.bloodiesOff': '🩸 Quitar los Bloodies especiales', 'code.bloodiesOffDone': 'Bloodies especiales quitados', 'menu.bloodies': '🩸 Bloodies especiales',
     'code.pijamaOn': '🛌 ¡Modo pijama! Las skins de pijama ya están en la tienda de Tarda, gratis.',
     'code.pijamaOff': '🛌 Quitar el modo pijama', 'code.pijamaOffDone': 'Modo pijama quitado.',
@@ -209,6 +209,7 @@ const dict = {
     // la guerra de almohadas (Elora)
     'lobby.almohadas': "E: ¡guerra de almohadas!",
     'esp.msg.caty': '😹 Se oyen risas por todo el pasillo…', 'esp.msg.oct': '📺 Se oye una tele encendida a lo lejos…',
+    'esp.msg.carot': '🥕 Algo esponjoso se arrastra por los pasillos…', 'esp.msg.dogy': '🐶 Se oye una cola golpeando el suelo…',
     'esp.msg.hoppy': '🌻 Los girasoles te están mirando…', 'esp.girasol': '🌻 ¡Has pisado un girasol! El girasol garra te ha cogido. −1 ❤',
     'esp.msg.tarda': '🐛 Algo trepa por los trastos…', 'esp.msg.gecdraila': '🦎🐊 Se oyen dos voces discutiendo…',
     'esp.boca': '😼 ¡La boca del gato te ha cogido! −2 ❤', 'esp.pecera.titulo': '🐙 ¡Ayuda al pulpito a salir de la pecera!',
@@ -526,7 +527,7 @@ const dict = {
     'code.superOn': '🐱 Cat Games Super Update! Check out the School…', 'code.superOff': '🐱 Remove the super update', 'code.superOffDone': 'Super update removed',
     'code.raroOn': '✨ Sparkles on! Pick things up in the hallways…', 'code.raroOff': '✨ Remove the sparkles', 'code.raroOffDone': 'Sparkles removed',
     'code.trinketsOn': '🎒 Trinkets unlocked! Look for them in Tarda\'s shop…', 'code.trinketsOff': '🎒 Remove the trinkets', 'code.trinketsOffDone': 'Trinkets removed',
-    'code.perritaOn': '🐶 The puppy is here! Look for her in Tarda\'s shop…', 'code.perritaOff': '🐶 Remove the puppy', 'code.perritaOffDone': 'Puppy removed',
+    'code.perritaOn': '🐶 Dogy is here! Look for her in Tarda\'s shop…', 'code.perritaOff': '🐶 Remove Dogy', 'code.perritaOffDone': 'Dogy removed',
     'code.bloodiesOn': '🩸 Bloodie update! The special Bloodies can show up now…', 'code.bloodiesOff': '🩸 Remove the special Bloodies', 'code.bloodiesOffDone': 'Special Bloodies removed', 'menu.bloodies': '🩸 Special Bloodies',
     'code.pijamaOn': '🛌 Pyjama mode! The pyjama skins are in Tarda\'s shop now, for free.',
     'code.pijamaOff': '🛌 Turn off pyjama mode', 'code.pijamaOffDone': 'Pyjama mode turned off.',
@@ -707,6 +708,7 @@ const dict = {
     // the pillow fight
     'lobby.almohadas': "E: pillow fight!",
     'esp.msg.caty': '😹 You can hear laughing all over the hallway…', 'esp.msg.oct': '📺 A TV is on somewhere…',
+    'esp.msg.carot': '🥕 Something fluffy is dragging itself through the hallways…', 'esp.msg.dogy': '🐶 You can hear a tail thumping on the floor…',
     'esp.msg.hoppy': '🌻 The sunflowers are watching you…', 'esp.girasol': '🌻 You stepped on a sunflower! The claw sunflower got you. −1 ❤',
     'esp.msg.tarda': '🐛 Something is climbing over the junk…', 'esp.msg.gecdraila': '🦎🐊 Two voices are arguing…',
     'esp.boca': '😼 The cat mouth got you! −2 ❤', 'esp.pecera.titulo': '🐙 Help the little octopus out of the tank!',
