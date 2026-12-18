@@ -465,7 +465,7 @@ function drawHoppyB(ctx, facing, walk, chasing) {
 const CALAVERA = '#e6dcae', CALAVERA_OSC = '#b9ab78', TINTA = '#2a1a14';
 function colaCalavera(ctx, lado, orejas, mira, walk, color, oscuro, pompon) {
   const mueve = Math.sin(walk * 0.8) * 0.06;
-  ctx.save(); ctx.translate(lado * 11, 2); ctx.rotate(lado * (0.12 + mueve));
+  ctx.save(); ctx.translate(lado * 6, 2); ctx.rotate(lado * (0.12 + mueve));
   // la cola: grande, del color del cuerpo y esponjosa, con manchas de sangre. La de Carot es un pompón (Elora):
   // redonda, con el borde de pelito
   const forma = pompon ? () => {
