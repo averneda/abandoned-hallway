@@ -209,8 +209,8 @@ function drawOctB(ctx, facing, walk, chasing) {
     ctx.fillStyle = '#8a8c96'; rr(ctx, -1.8, -0.6, 3.6, 2, 0.8); ctx.fill();
     ctx.strokeStyle = ROJO; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
     for (const k of [-1, 1]) {
-      ctx.beginPath(); ctx.moveTo(k * 1, 1.2);
-      ctx.quadraticCurveTo(k * 3.8, 2.6, k * 3, 5.6); ctx.quadraticCurveTo(k * 2.4, 6.8, k * 0.9, 6.9);
+      ctx.beginPath(); ctx.moveTo(k * 1.2, 1.2);   // los dedos, un poco separados (Elora)
+      ctx.quadraticCurveTo(k * 4.6, 2.6, k * 4, 5.8); ctx.quadraticCurveTo(k * 3.6, 7, k * 2.2, 7.2);
       ctx.stroke();
     }
     ctx.restore();
