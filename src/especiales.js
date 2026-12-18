@@ -248,6 +248,15 @@ function drawOctB(ctx, facing, walk, chasing) {
   if (parpadeo) { ctx.fillStyle = 'rgba(200,30,43,0.35)'; ctx.fillRect(-9, -28, 18, 13); }
   // como el Oct jugable: la cabeza redonda, las gafas gordas arriba a la izquierda con los ojos grandes, la ceja
   // preocupada, el coloretito abajo a la derecha y los tentáculos de la cara a la izquierda (sin boca)
+  // Oct, un poco más lejos dentro de la pantalla, y se le ve un poco del cuerpo (Elora: no es su cabeza, es Oct)
+  ctx.translate(0, -22.6); ctx.scale(0.66, 0.66); ctx.translate(0, 21.4);
+  // los hombros y la camiseta morada, con los tentáculos-brazo a los lados
+  ctx.strokeStyle = '#7fd0ec'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+  for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 5.6, -12); ctx.quadraticCurveTo(sx * 9.4, -10, sx * 9, -5.5); ctx.stroke(); }
+  ctx.fillStyle = '#9a6bd0'; rr(ctx, -6.6, -14.4, 13.2, 10, 2.4); ctx.fill();
+  ctx.fillStyle = '#7e52b6'; ctx.fillRect(3.4, -13.6, 2.4, 9.6);
+  ctx.fillStyle = '#f3f4f8'; rr(ctx, -2.8, -10.6, 5.6, 2.6, 1.2); ctx.fill();
+  ctx.fillStyle = '#1f2a33'; dot(ctx, -1.5, -9.3, 0.45); dot(ctx, 1.2, -9.7, 0.35); dot(ctx, 1.7, -9, 0.35);
   ctx.fillStyle = '#7fd0ec'; dot(ctx, 0.6, -20.2, 6.4);
   // los tentáculos de la cara, a la izquierda, con las ventosas amarillas
   ctx.strokeStyle = '#7fd0ec'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
