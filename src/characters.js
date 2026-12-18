@@ -260,21 +260,21 @@ export function drawCharacter(ctx, ch, x, y, facing = 'down', walk = 0, jumpH = 
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
   ctx.beginPath(); ctx.ellipse(x, y + 10, 12 * s, 5 * s, 0, 0, Math.PI * 2); ctx.fill();
 
+  // charco de los Bloodies: quieto en el suelo (Elora: el charco no se mueve al andar; lo que deja es el rastro)
+  if (opts.bloody) {
+    ctx.fillStyle = '#7a0b12';
+    ctx.beginPath(); ctx.ellipse(x, y + 11, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
+    for (let i = -1; i <= 1; i++) {
+      const drip = 2 + (i + 1) * 1.4;
+      ctx.beginPath(); ctx.ellipse(x + i * 7, y + 8 + drip, 2.5, 4 + drip * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
   if (blink) ctx.globalAlpha = 0.45;
   ctx.translate(x, y - jumpH + bob);
   // inclinar todo el cuerpo (pose), desde los pies
   if (conPose && opts.pose.cuerpo) { ctx.translate(0, 11); ctx.rotate(opts.pose.cuerpo * Math.PI / 180); ctx.translate(0, -11); }
   if (chasing) ctx.translate(Math.sin(walk * 3) * 1.2, 0); // temblor de rabia
 
-  // charco y goteo de los Bloodies
-  if (opts.bloody) {
-    ctx.fillStyle = '#7a0b12';
-    ctx.beginPath(); ctx.ellipse(0, 11, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
-    for (let i = -1; i <= 1; i++) {
-      const drip = (Math.sin(walk * 0.3 + i * 2) + 1) * 3;
-      ctx.beginPath(); ctx.ellipse(i * 7, 8 + drip, 2.5, 4 + drip * 0.5, 0, 0, Math.PI * 2); ctx.fill();
-    }
-  }
 
   // Caty y Hoppy son más pequeñas que los demás (7 u 8 años, Elora): se dibujan un poco más bajitas
   if (ch.pequena) { ctx.translate(0, 11); ctx.scale(0.86, 0.86); ctx.translate(0, -11); }
