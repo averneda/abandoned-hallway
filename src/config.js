@@ -225,8 +225,8 @@ export const DIARIOS = {
   cada: [8, 10],
   paginas: [
     { id: 'carot-1', quien: 'Carot', pagina: 1, texto: {
-      es: 'Siempre me ha parecido muy bonita la flor que lleva la perrita, pero nunca me deja tocarla. ¿Será porque no quiere que se estropee?',
-      en: "I've always thought the flower the little dog wears is really pretty, but she never lets me touch it. Maybe she doesn't want it to get ruined?" } },
+      es: 'Siempre me ha parecido muy bonita la flor que lleva Dogy, pero nunca me deja tocarla. ¿Será porque no quiere que se estropee?',
+      en: "I've always thought the flower Dogy wears is really pretty, but she never lets me touch it. Maybe she doesn't want it to get ruined?" } },
   ],
 };
 export function paginaDiario(id) { return DIARIOS.paginas.find((p) => p.id === id) || null; }

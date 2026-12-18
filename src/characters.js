@@ -63,11 +63,11 @@ export const CHARACTERS = [
   { id: 'reno', name: 'Chop', species: { es: 'Reno', en: 'Reindeer' }, color: '#c49a70', dark: '#94704c', shape: 'reindeer', price: null, secreto: true, navidad: true, ability: 'chop',
     stats: { velocidad: 75, cordura: 50, sigilo: 51, resistencia: 40 }, corazones: 3, ficha: 'assets/sprites/fichas/reno.webp',
     fichaCuadro: { left: 65, top: 22, right: 3, bottom: 5 } },
-  // La perrita (Elora, 9-11-2026): la mejor amiga de Carot… o eso parece (es una amistad tóxica; el lirio de su
+  // La perrita, Dogy (Elora, 9-11-2026; su nombre, el 18-12-2026): la mejor amiga de Carot… o eso parece (es una amistad tóxica; el lirio de su
   // oreja es venenoso y es la pista). Todavía no tiene nombre, ficha ni habilidad (Elora los pensará). De momento
   // solo sale con su código secreto (modo perrita, holeway.modoPerrita), gratis. soloCodigo: no sale de Bloodie.
   // Sus números los eligió Elora en su menú de números (9-11-2026).
-  { id: 'perrita', name: 'La perrita', species: { es: 'Perra', en: 'Dog' }, color: '#e6cba0', dark: '#c9a574', shape: 'perrita', price: null, secreto: true, soloCodigo: true, ability: null,
+  { id: 'perrita', name: 'Dogy', species: { es: 'Perra', en: 'Dog' }, color: '#e6cba0', dark: '#c9a574', shape: 'perrita', price: null, secreto: true, soloCodigo: true, ability: null,
     stats: { velocidad: 60, cordura: 40, sigilo: 40, resistencia: 85 }, corazones: 3 },
 ];
 
