@@ -203,14 +203,14 @@ function drawOctB(ctx, facing, walk, chasing) {
     ctx.strokeStyle = gris; ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.moveTo(side * 8, -6); ctx.lineTo(side * 10.4, -4); ctx.lineTo(fin[0], fin[1]); ctx.stroke();
     // la pinza: las dos iguales, de tamaño intermedio (Elora), abiertas hacia fuera
-    // la mano: como el gancho de una máquina de peluches (Elora), con tres patitas rojas que bajan y se curvan
-    // hacia dentro, como dedos
+    // la mano: como el gancho de una máquina de peluches, pero con dos patitas (Elora: por eso tiene un punto de
+    // cangrejo), rojas, que bajan y se curvan hacia dentro, como dedos
     ctx.save(); ctx.translate(fin[0], fin[1] + 1.2);
     ctx.fillStyle = '#8a8c96'; rr(ctx, -1.8, -0.6, 3.6, 2, 0.8); ctx.fill();
-    ctx.strokeStyle = ROJO; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
-    for (const k of [-1, 0, 1]) {
-      ctx.beginPath(); ctx.moveTo(k * 1.2, 1.2);
-      ctx.quadraticCurveTo(k * 3.4, 2.8, k * 2.6, 5.6); ctx.quadraticCurveTo(k * 2.2, 6.6, k * 1.2, 6.8);
+    ctx.strokeStyle = ROJO; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+    for (const k of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(k * 1, 1.2);
+      ctx.quadraticCurveTo(k * 3.8, 2.6, k * 3, 5.6); ctx.quadraticCurveTo(k * 2.4, 6.8, k * 0.9, 6.9);
       ctx.stroke();
     }
     ctx.restore();
