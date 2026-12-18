@@ -202,15 +202,31 @@ function drawOctB(ctx, facing, walk, chasing) {
     const fin = chasing ? [side * 15, -16 + Math.abs(sw)] : [side * 14 + sw * 0.3, 2];
     ctx.strokeStyle = gris; ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.moveTo(side * 8, -6); ctx.lineTo(side * 12, -4); ctx.lineTo(fin[0], fin[1]); ctx.stroke();
+    // la pinza: las dos iguales, de tamaño intermedio (Elora), abiertas hacia fuera
+    ctx.save(); ctx.translate(fin[0], fin[1] + 1.8); ctx.scale(side, 1);
     ctx.strokeStyle = ROJO; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.arc(fin[0], fin[1] + 1.5, 2.6, side < 0 ? Math.PI * 0.2 : Math.PI * -0.2, side < 0 ? Math.PI * 1.6 : Math.PI * 1.2, side > 0); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 3.2, Math.PI * 0.28, Math.PI * 1.72, true); ctx.stroke();
+    ctx.restore();
   }
   // el cuerpo morado con el mando
   ctx.fillStyle = morado; rr(ctx, -9, -11, 18, 16, 3); ctx.fill();
   ctx.save(); ctx.globalAlpha *= 0.35; ctx.fillStyle = moradoOsc; ctx.fillRect(5, -10, 3, 14); ctx.restore();
   if (!back) {
-    ctx.fillStyle = '#3d8fd6'; rr(ctx, -5.5, -7, 11, 7, 2); ctx.fill();
-    ctx.fillStyle = ROJO; ctx.fillRect(-4, -5.4, 2.4, 1); ctx.fillRect(-3.3, -6.1, 1, 2.4); dot(ctx, 2.4, -4.8, 1); dot(ctx, 3.8, -2.8, 0.9);
+    // la tapa (Elora: no es un mando; es una tapa con mecanismos dentro y los tornillos por fuera). Está un poco
+    // abierta por un lado y asoma una rueda dentada
+    ctx.fillStyle = '#2c2838'; rr(ctx, -5.8, -8, 11.6, 9, 1.6); ctx.fill();
+    ctx.save(); ctx.translate(3.6, -3.4); ctx.rotate(walk * 0.4);
+    ctx.fillStyle = '#c9a23a'; dot(ctx, 0, 0, 2.2);
+    for (let k = 0; k < 8; k++) { ctx.save(); ctx.rotate(k * Math.PI / 4); ctx.fillRect(-0.5, -3, 1, 1.2); ctx.restore(); }
+    ctx.fillStyle = '#2c2838'; dot(ctx, 0, 0, 0.7); ctx.restore();
+    ctx.save(); ctx.translate(-5.6, -3.5); ctx.rotate(-0.12);
+    ctx.fillStyle = '#8f84c4'; rr(ctx, 0, -4.6, 9.4, 9.2, 1.4); ctx.fill();
+    ctx.strokeStyle = '#5d5096'; ctx.lineWidth = 0.4; rr(ctx, 0, -4.6, 9.4, 9.2, 1.4); ctx.stroke();
+    for (const [x, y] of [[1.4, -3.2], [8, -3.2], [1.4, 3.2], [8, 3.2]]) {
+      ctx.fillStyle = '#c4c6ce'; dot(ctx, x, y, 0.85);
+      ctx.strokeStyle = '#5a5a66'; ctx.lineWidth = 0.3; ctx.beginPath(); ctx.moveTo(x - 0.5, y); ctx.lineTo(x + 0.5, y); ctx.moveTo(x, y - 0.5); ctx.lineTo(x, y + 0.5); ctx.stroke();
+    }
+    ctx.restore();
   }
   // el cuello y la tele
   ctx.fillStyle = gris; ctx.fillRect(-1.6, -14, 3.2, 3.5);
@@ -225,17 +241,34 @@ function drawOctB(ctx, facing, walk, chasing) {
   ctx.strokeStyle = 'rgba(80,80,90,0.25)'; ctx.lineWidth = 0.4; ctx.beginPath();
   for (let yy = -27; yy < -15; yy += 1.6) { ctx.moveTo(-9, yy); ctx.lineTo(9, yy); }
   ctx.stroke();
+  // la cara de Oct dentro de la tele (Elora): su cabeza azul clarito, las gafas redondas con un cristal roto, los
+  // tentáculos de la cara, el coloretito y las lágrimas de sangre
   const parpadeo = chasing && Math.floor(walk * 2) % 2;
-  ctx.fillStyle = parpadeo ? '#c81e2b' : '#3f9fe0'; ctx.beginPath(); ctx.ellipse(0, -20.5, 5.4, 5, 0, 0, Math.PI * 2); ctx.fill();
-  for (const s of [-1, 1]) {
-    ctx.fillStyle = '#fff'; dot(ctx, s * 2.2, -21.5, 1.6);
-    ctx.fillStyle = '#1a1a1a'; dot(ctx, s * 2.2, -21.2, 0.7);
-  }
-  // las lágrimas (azules y amarillas, como en el dibujo)
+  ctx.save(); ctx.beginPath(); ctx.rect(-9, -28, 18, 13); ctx.clip();
+  if (parpadeo) { ctx.fillStyle = 'rgba(200,30,43,0.35)'; ctx.fillRect(-9, -28, 18, 13); }
+  ctx.fillStyle = '#7fd0ec'; ctx.beginPath(); ctx.ellipse(0, -20.4, 6, 5.6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#3d8db3'; ctx.lineWidth = 0.4; ctx.stroke();
+  // los tentáculos de la cara
+  ctx.strokeStyle = '#5fb6d8'; ctx.lineWidth = 0.9; ctx.lineCap = 'round';
+  for (const k of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(k * 1.4, -16.6); ctx.quadraticCurveTo(k * 2.2, -14.8, k * 1.6 - 0.8, -14); ctx.stroke(); }
+  ctx.fillStyle = '#f39bb0'; ctx.globalAlpha *= 0.7; dot(ctx, 3.8, -18.6, 1); ctx.globalAlpha /= 0.7;
+  // los ojos tristes detrás de las gafas
+  for (const sx of [-1, 1]) { ctx.fillStyle = '#1a1a1a'; dot(ctx, sx * 2.3, -21, 0.8); ctx.fillStyle = '#fff'; dot(ctx, sx * 2.3 - 0.3, -21.3, 0.3); }
+  ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 0.35;
+  for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 3.6, -22.8); ctx.lineTo(sx * 1.2, -23.8); ctx.stroke(); }   // cejas tristes
+  // las gafas: la de la izquierda, con el cristal roto (rajas)
+  ctx.strokeStyle = '#2a2a33'; ctx.lineWidth = 0.55;
+  for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(sx * 2.3, -21, 1.9, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(-0.4, -21.2); ctx.lineTo(0.4, -21.2); ctx.stroke();
+  ctx.fillStyle = 'rgba(220,240,255,0.35)'; dot(ctx, 2.3, -21, 1.6);
+  ctx.strokeStyle = '#f4f8ff'; ctx.lineWidth = 0.3;
+  ctx.beginPath(); ctx.moveTo(-2.6, -21.6); ctx.lineTo(-3.8, -22.6); ctx.moveTo(-2.6, -21.6); ctx.lineTo(-1.2, -22.2); ctx.moveTo(-2.6, -21.6); ctx.lineTo(-2.2, -19.4); ctx.moveTo(-2.6, -21.6); ctx.lineTo(-3.9, -20.4); ctx.stroke();
+  // las lágrimas de sangre (Elora: las dos rojas)
   const caer = (walk * 0.6) % 1;
-  ctx.fillStyle = '#ffe36b'; ctx.fillRect(-2.6, -19.6, 0.7, 4 + caer * 2);
-  ctx.fillStyle = '#9fd8ff'; ctx.fillRect(1.9, -19.6, 0.7, 3 + caer * 3);
-  ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.arc(0, -16.8, 1.4, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+  ctx.fillStyle = '#d42a36'; ctx.fillRect(-2.7, -19.4, 0.7, 3.4 + caer * 2.6); ctx.fillRect(2, -19.4, 0.7, 2.8 + ((caer + 0.4) % 1) * 3);
+  // la boca triste
+  ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 0.45; ctx.beginPath(); ctx.arc(0, -16.9, 1.3, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+  ctx.restore();
 }
 
 // Caty (dibujo de Elora): gata amarilla con los ojos azules de gato, la mancha de pintura roja en el ojo, la boca

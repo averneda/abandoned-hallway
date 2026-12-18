@@ -710,7 +710,7 @@ export class Game {
       e.trailDist += moved;
       if (e.trailDist >= TILE) {
         e.trailDist = 0;
-        e.trail.push({ x: e.x + (this.rand() - 0.5) * 10, y: e.y + 6 + (this.rand() - 0.5) * 8, r: 3 + this.rand() * 4, age: 0, seed: this.rand() });
+        e.trail.push({ x: e.x + (this.rand() - 0.5) * 3, y: e.y + 6 + (this.rand() - 0.5) * 3, r: 3 + this.rand() * 4, age: 0, seed: this.rand() });
         if (e.trail.length > ENEMY.trail) e.trail.shift();
       }
 
@@ -931,12 +931,22 @@ export class Game {
 
     // la cola de las Bloodies Carot y Dogy: dónde va a caer
     this.drawGolpesCola(ctx);
-    // rastros de sangre de los Bloodies
-    for (const e of this.enemies) for (const tr of e.trail) {
-      ctx.fillStyle = `rgba(143,17,25,${Math.max(0.25, 1 - tr.age / 12)})`;
-      ctx.beginPath(); ctx.ellipse(tr.x, tr.y, tr.r, tr.r * 0.6, tr.seed * 3, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(tr.x + tr.r * 0.8, tr.y + tr.r * 0.3, tr.r * 0.3, 0, Math.PI * 2); ctx.fill();
+    // rastros de sangre de los Bloodies (Elora: una línea ancha, para ver por dónde han pasado y no darte de boca
+    // contra ellos). Une las últimas gotas con su sitio de ahora, de un solo trazo
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const e of this.enemies) {
+      const pts = [...e.trail, { x: e.x, y: e.y + 6 }];
+      if (pts.length < 2) continue;
+      ctx.strokeStyle = 'rgba(143,17,25,0.7)'; ctx.lineWidth = 9;
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i];
+        if (Math.hypot(b.x - a.x, b.y - a.y) > TILE * 2.5) ctx.moveTo(b.x, b.y);   // un salto (teletransporte, empujón): no se une
+        else ctx.lineTo(b.x, b.y);
+      }
+      ctx.stroke();
     }
+    ctx.restore();
 
     // Bloodies y jugador (ordenados por altura para que se tapen bien)
     const frozen = this.freeze > 0;
