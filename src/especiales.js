@@ -246,28 +246,29 @@ function drawOctB(ctx, facing, walk, chasing) {
   const parpadeo = chasing && Math.floor(walk * 2) % 2;
   ctx.save(); ctx.beginPath(); ctx.rect(-9, -28, 18, 13); ctx.clip();
   if (parpadeo) { ctx.fillStyle = 'rgba(200,30,43,0.35)'; ctx.fillRect(-9, -28, 18, 13); }
-  ctx.fillStyle = '#7fd0ec'; ctx.beginPath(); ctx.ellipse(0, -20.4, 6, 5.6, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#3d8db3'; ctx.lineWidth = 0.4; ctx.stroke();
-  // los tentáculos de la cara
-  ctx.strokeStyle = '#5fb6d8'; ctx.lineWidth = 0.9; ctx.lineCap = 'round';
-  for (const k of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(k * 1.4, -16.6); ctx.quadraticCurveTo(k * 2.2, -14.8, k * 1.6 - 0.8, -14); ctx.stroke(); }
-  ctx.fillStyle = '#f39bb0'; ctx.globalAlpha *= 0.7; dot(ctx, 3.8, -18.6, 1); ctx.globalAlpha /= 0.7;
-  // los ojos tristes detrás de las gafas
-  for (const sx of [-1, 1]) { ctx.fillStyle = '#1a1a1a'; dot(ctx, sx * 2.3, -21, 0.8); ctx.fillStyle = '#fff'; dot(ctx, sx * 2.3 - 0.3, -21.3, 0.3); }
-  ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 0.35;
-  for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 3.6, -22.8); ctx.lineTo(sx * 1.2, -23.8); ctx.stroke(); }   // cejas tristes
-  // las gafas: la de la izquierda, con el cristal roto (rajas)
-  ctx.strokeStyle = '#2a2a33'; ctx.lineWidth = 0.55;
-  for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(sx * 2.3, -21, 1.9, 0, Math.PI * 2); ctx.stroke(); }
-  ctx.beginPath(); ctx.moveTo(-0.4, -21.2); ctx.lineTo(0.4, -21.2); ctx.stroke();
-  ctx.fillStyle = 'rgba(220,240,255,0.35)'; dot(ctx, 2.3, -21, 1.6);
-  ctx.strokeStyle = '#f4f8ff'; ctx.lineWidth = 0.3;
-  ctx.beginPath(); ctx.moveTo(-2.6, -21.6); ctx.lineTo(-3.8, -22.6); ctx.moveTo(-2.6, -21.6); ctx.lineTo(-1.2, -22.2); ctx.moveTo(-2.6, -21.6); ctx.lineTo(-2.2, -19.4); ctx.moveTo(-2.6, -21.6); ctx.lineTo(-3.9, -20.4); ctx.stroke();
+  // como el Oct jugable: la cabeza redonda, las gafas gordas arriba a la izquierda con los ojos grandes, la ceja
+  // preocupada, el coloretito abajo a la derecha y los tentáculos de la cara a la izquierda (sin boca)
+  ctx.fillStyle = '#7fd0ec'; dot(ctx, 0.6, -20.2, 6.4);
+  // los tentáculos de la cara, a la izquierda, con las ventosas amarillas
+  ctx.strokeStyle = '#7fd0ec'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-3.4, -19.6); ctx.quadraticCurveTo(-6.8, -18.6, -6.2, -16); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-2.6, -18.6); ctx.quadraticCurveTo(-4.6, -17.6, -3.8, -15.8); ctx.stroke();
+  ctx.fillStyle = '#ffd84a'; for (const [x, y] of [[-5.8, -18.4], [-6.3, -16.8], [-4.4, -17]]) dot(ctx, x, y, 0.35);
+  ctx.fillStyle = '#e7a3c0'; ctx.globalAlpha *= 0.8; dot(ctx, 3.8, -17.6, 1.1); ctx.globalAlpha /= 0.8;
+  // los ojos grandes y blancos, con la pupila
+  for (const ex of [-2.4, 1.6]) { ctx.fillStyle = '#fff'; dot(ctx, ex, -21.8, 1.5); ctx.fillStyle = '#1f2a33'; dot(ctx, ex + 0.2, -21.7, 0.85); }
+  // las gafas gordas; la de la izquierda, con el cristal rajado
+  ctx.strokeStyle = '#1f2a33'; ctx.lineWidth = 0.75;
+  for (const ex of [-2.4, 1.6]) { ctx.beginPath(); ctx.arc(ex, -21.8, 1.9, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(-0.5, -21.9); ctx.lineTo(-0.3, -21.9); ctx.stroke();
+  ctx.strokeStyle = '#eef6ff'; ctx.lineWidth = 0.28;
+  ctx.beginPath(); ctx.moveTo(-2.6, -22.4); ctx.lineTo(-3.8, -23.2); ctx.moveTo(-2.6, -22.4); ctx.lineTo(-1.2, -23.1);
+  ctx.moveTo(-2.6, -22.4); ctx.lineTo(-2.1, -20.3); ctx.moveTo(-2.6, -22.4); ctx.lineTo(-4, -21.3); ctx.stroke();
+  // la ceja preocupada, encima del ojo de la derecha
+  ctx.strokeStyle = '#1f2a33'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(0.6, -24.6); ctx.lineTo(3, -24); ctx.stroke();
   // las lágrimas de sangre (Elora: las dos rojas)
   const caer = (walk * 0.6) % 1;
-  ctx.fillStyle = '#d42a36'; ctx.fillRect(-2.7, -19.4, 0.7, 3.4 + caer * 2.6); ctx.fillRect(2, -19.4, 0.7, 2.8 + ((caer + 0.4) % 1) * 3);
-  // la boca triste
-  ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 0.45; ctx.beginPath(); ctx.arc(0, -16.9, 1.3, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+  ctx.fillStyle = '#d42a36'; ctx.fillRect(-2.6, -20, 0.7, 3.2 + caer * 2.6); ctx.fillRect(1.6, -20, 0.7, 2.6 + ((caer + 0.4) % 1) * 3);
   ctx.restore();
 }
 
