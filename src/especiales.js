@@ -466,7 +466,7 @@ const CALAVERA = '#e6dcae', CALAVERA_OSC = '#b9ab78', TINTA = '#2a1a14';
 function colaCalavera(ctx, lado, orejas, mira, walk, color, oscuro, pompon, sube = 0) {
   const mueve = Math.sin(walk * 0.8) * 0.06 + (sube > 0 ? Math.sin(sube * 40) * 0.04 * sube : 0);
   // al cargar el golpe, la cola se levanta y tiembla
-  ctx.save(); ctx.translate(lado * 6, 2 - sube * 8); ctx.rotate(lado * (0.12 + mueve - sube * 0.5)); ctx.scale(1 + sube * 0.2, 1 + sube * 0.2);
+  ctx.save(); ctx.translate(lado * 8, 2 - sube * 8); ctx.rotate(lado * (0.12 + mueve - sube * 0.5)); ctx.scale(1 + sube * 0.2, 1 + sube * 0.2);
   // la cola: grande, del color del cuerpo y esponjosa, con manchas de sangre. La de Carot es un pompón (Elora):
   // redonda, con el borde de pelito
   const forma = pompon ? () => {
@@ -571,12 +571,14 @@ function brazosBloody(ctx, piel, walk, chasing) {
     for (const o of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(side * 7.2 + o, hy + 1.6); ctx.lineTo(side * 7.2 + o * 1.4, hy + 3); ctx.stroke(); }
   }
 }
+const CUERPO_GRANDE = 1.3;   // Elora: «que la cola sea grande no significa que el cuerpo sea pequeño»
 function ladoCola(facing, porDefecto) { return facing === 'right' ? -1 : facing === 'left' ? 1 : porDefecto; }
 
 function drawCarotB(ctx, facing, walk, chasing, mira, sube) {
   const back = facing === 'up', piel = '#f2b38e', pielOsc = '#c47d5a', lado = ladoCola(facing, 1);
   const hx = facing === 'left' ? -1.5 : facing === 'right' ? 1.5 : 0, hy = -14;
   if (!back) colaCalavera(ctx, lado, 'perro', mira, walk, piel, pielOsc, true, sube);
+  ctx.save(); ctx.translate(0, 9); ctx.scale(CUERPO_GRANDE, CUERPO_GRANDE); ctx.translate(0, -9);   // el cuerpo, más grande (Elora)
   piesDescalzos(ctx, piel, walk);
   brazosBloody(ctx, piel, walk, chasing);
   vestidoRoto(ctx, '#ef9cc0', '#c4587f', '#9a6ad0', '#6f44a8', null);
@@ -597,17 +599,19 @@ function drawCarotB(ctx, facing, walk, chasing, mira, sube) {
   ctx.beginPath(); ctx.moveTo(hx - 1, hy - 8); ctx.lineTo(hx - 6, hy - 10.5); ctx.lineTo(hx - 5.6, hy - 5.6); ctx.closePath(); ctx.fill();
   ctx.beginPath(); ctx.moveTo(hx - 1, hy - 8); ctx.lineTo(hx + 3.6, hy - 11); ctx.lineTo(hx + 3.4, hy - 5.8); ctx.closePath(); ctx.fill();
   dot(ctx, hx - 1, hy - 8, 1.3);
-  if (back) { colaCalavera(ctx, 1, 'perro', mira, walk, piel, pielOsc, true, sube); return; }
+  if (back) { ctx.restore(); colaCalavera(ctx, 1, 'perro', mira, walk, piel, pielOsc, true, sube); return; }
   ojosBloody(ctx, hx, hy, false, walk);
   ctx.fillStyle = '#f07a9a'; dot(ctx, hx, hy + 1.8, 0.7);
   bocaDientes(ctx, hx, hy + 3.2, 3.6);
   ctx.fillStyle = ROJO; dot(ctx, hx - 5, hy + 3.4, 1.1);
+  ctx.restore();
 }
 
 function drawDogyB(ctx, facing, walk, chasing, mira, sube) {
   const back = facing === 'up', piel = '#e6cba0', pielOsc = '#c9a574', lado = ladoCola(facing, 1);
   const hx = facing === 'left' ? -1.5 : facing === 'right' ? 1.5 : 0, hy = -14;
   if (!back) colaCalavera(ctx, lado, 'conejo', mira, walk, piel, pielOsc, false, sube);
+  ctx.save(); ctx.translate(0, 9); ctx.scale(CUERPO_GRANDE, CUERPO_GRANDE); ctx.translate(0, -9);   // el cuerpo, más grande (Elora)
   piesDescalzos(ctx, piel, walk);
   brazosBloody(ctx, piel, walk, chasing);
   // el camisón azul clarito con florecitas azules (sin el lirio: ya no lo lleva)
@@ -627,10 +631,11 @@ function drawDogyB(ctx, facing, walk, chasing, mira, sube) {
     ctx.fillStyle = '#a3141c'; ctx.beginPath(); ctx.ellipse(0, 8.4, 2.6, 3, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
-  if (back) { colaCalavera(ctx, 1, 'conejo', mira, walk, piel, pielOsc, false, sube); return; }
+  if (back) { ctx.restore(); colaCalavera(ctx, 1, 'conejo', mira, walk, piel, pielOsc, false, sube); return; }
   ojosBloody(ctx, hx, hy, true, walk);
   ctx.fillStyle = '#7a0b12'; dot(ctx, hx, hy + 1.8, 1);
   bocaDientes(ctx, hx, hy + 3.4, 3.8);
+  ctx.restore();
 }
 
 function rrectB(ctx, x, y, w, h, r) {
