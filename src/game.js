@@ -181,6 +181,8 @@ export class Game {
     this.diaNino = !!(callbacks && callbacks.diaNino);
     // y adornos para el árbol del lobby (Elora): de 5 a 10 por pasillo; no en el Bonus ni en el pasillo de Drake
     if (callbacks && callbacks.adornos && !L.noButton && !L.lobby && !L.fuego) this.ponerAdornos(L);
+    // una página de diario (Elora; muy rara: main.js decide cuándo toca). No en el Bonus ni en el pasillo de Drake
+    if (callbacks && callbacks.diario && !L.noButton && !L.lobby && !L.fuego) this.ponerDiario(L, callbacks.diario);
     this.avisoNieve = false;
 
     this.enemies = L.enemies.map((e, i) => ({
@@ -555,6 +557,10 @@ export class Game {
         this.say(t('msg.adorno', { name: t('adorno.' + it.adorno) }), 2); sfx.coin();
         if (this.cb.onAdorno) this.cb.onAdorno(it.adorno);
       }
+      else if (it.type === 'diario') {
+        this.say(t('msg.diario'), 3); sfx.tape();
+        if (this.cb.onDiario) this.cb.onDiario(it.diario);
+      }
       // Nariz brillante de Chop (Elora): cada objeto que coges (menos las monedas) le da 5 s más de luz
       if (this.ch.ability === 'chop' && it.type !== 'coin') {
         if (p.nariz <= 0) this.say(t('msg.nariz'), 1.5);
@@ -753,19 +759,32 @@ export class Game {
   // empiezas y sin pisar otros objetos. Cuantos más puntos vale, más raro es (ARBOL.rareza).
   ponerAdornos(L) {
     const [a, b] = ARBOL.porPasillo, n = a + Math.floor(Math.random() * (b - a + 1));
+    const suelo = this.sueloLibre(L, 4);
+    for (let i = 0; i < n && suelo.length; i++) {
+      const [tx, ty] = suelo.splice(Math.floor(Math.random() * suelo.length), 1)[0];
+      L.items.push({ type: 'adorno', adorno: sortearAdorno(ARBOL), x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE, taken: false });
+    }
+  }
+  // La página de diario (Elora): en un sitio al azar del suelo, bastante lejos de donde empiezas
+  ponerDiario(L, id) {
+    let suelo = this.sueloLibre(L, 12);
+    if (!suelo.length) suelo = this.sueloLibre(L, 4);
+    if (!suelo.length) return;
+    const [tx, ty] = suelo[Math.floor(Math.random() * suelo.length)];
+    L.items.push({ type: 'diario', diario: id, x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE, taken: false });
+  }
+  // las casillas de suelo libres (sin objetos, fuera de los sitios seguros) a más de `lejos` casillas de donde empiezas
+  sueloLibre(L, lejos) {
     const stx = Math.floor(L.spawn.x / TILE), sty = Math.floor(L.spawn.y / TILE);
     const ocupadas = new Set(L.items.map((it) => Math.floor(it.x / TILE) + ',' + Math.floor(it.y / TILE)));
     const suelo = [];
     for (let ty = 0; ty < L.h; ty++) for (let tx = 0; tx < L.w; tx++) {
       if (tileAt(L, tx, ty) !== T.FLOOR || ocupadas.has(tx + ',' + ty)) continue;
       if ((L.seguro && L.seguro[ty * L.w + tx]) || (L.refugio && L.refugio[ty * L.w + tx])) continue;
-      if (Math.abs(tx - stx) + Math.abs(ty - sty) <= 4) continue;
+      if (Math.abs(tx - stx) + Math.abs(ty - sty) <= lejos) continue;
       suelo.push([tx, ty]);
     }
-    for (let i = 0; i < n && suelo.length; i++) {
-      const [tx, ty] = suelo.splice(Math.floor(Math.random() * suelo.length), 1)[0];
-      L.items.push({ type: 'adorno', adorno: sortearAdorno(ARBOL), x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE, taken: false });
-    }
+    return suelo;
   }
 
   updateCoinRush(dt) {
@@ -1607,6 +1626,9 @@ export class Game {
       if (it.type === 'tape') {
         if (this.chispitas) this.brillo(ctx, x, y, 18, RAREZA[2].brillo, 0.45 + Math.sin(this.time * 4 + it.x) * 0.2);
         this.conBorde(ctx, x, y, 14, (c) => this.drawTape(c, x, y));
+      } else if (it.type === 'diario') {
+        this.brillo(ctx, x, y, 18, '#fff3d0', 0.5);
+        this.conBorde(ctx, x, y, 13, (c) => this.drawPaginaDiario(c, x, y));
       } else if (it.type === 'adorno') {
         this.brillo(ctx, x, y, 16, '#fff0b0', 0.55);
         const tam = adorno(it.adorno).sec === 'grandes' ? 26 : adorno(it.adorno).pj ? 22 : 16;
@@ -1680,9 +1702,22 @@ export class Game {
 
   // ---- lo que se siente al coger algo (idea del padre de Elora): chispitas, un número que sube y un sonido que dependen
   // de lo raro que es. 0 normal (blanco), 1 raro (azul), 2 súper raro (dorado). Qué es raro: [PROVISIONAL] (Clad)
+  // una hoja de diario arrancada, un poco torcida, con renglones y la esquina doblada
+  drawPaginaDiario(c, x, y) {
+    c.save(); c.translate(x, y); c.rotate(-0.18);
+    c.fillStyle = '#f4ead2'; c.strokeStyle = '#8a7a5c'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(-8, -10); c.lineTo(5, -10); c.lineTo(8, -7); c.lineTo(8, 10);
+    for (let i = 0; i <= 4; i++) c.lineTo(8 - i * 4, 10 + (i % 2 ? -1.5 : 0));   // el borde de abajo, arrancado
+    c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#d9caa6'; c.beginPath(); c.moveTo(5, -10); c.lineTo(5, -7); c.lineTo(8, -7); c.closePath(); c.fill();
+    c.strokeStyle = '#7f9bc4'; c.lineWidth = 0.8;
+    for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(-5.5, -5 + i * 3.2); c.lineTo(i === 4 ? 1 : 5.5, -5 + i * 3.2); c.stroke(); }
+    c.strokeStyle = '#d0566a'; c.beginPath(); c.moveTo(-6.5, -10); c.lineTo(-6.5, 10); c.stroke();
+    c.restore();
+  }
   rareza(it) {
     if (it.type === 'coin') return it.kind === 'oro' ? 2 : it.kind === 'metal' ? 1 : 0;
-    if (it.type === 'tape') return 2;
+    if (it.type === 'tape' || it.type === 'diario') return 2;
     if (it.type === 'heart') return 1;
     if (it.type === 'adorno') { const pt = (adorno(it.adorno) || {}).puntos || 1; return pt >= 10 ? 2 : pt >= 3 ? 1 : 0; }
     return 0;
@@ -1691,7 +1726,7 @@ export class Game {
     if (!this.chispitas) return;
     const r = this.rareza(it);
     const texto = it.type === 'coin' ? '+' + coinValue(it.kind)
-      : it.type === 'heart' ? '+1 ❤' : it.type === 'tape' ? '📼' : it.type === 'food' ? '😌' : it.type === 'stamina' ? '⚡'
+      : it.type === 'heart' ? '+1 ❤' : it.type === 'tape' ? '📼' : it.type === 'diario' ? '📔' : it.type === 'food' ? '😌' : it.type === 'stamina' ? '⚡'
       : it.type === 'adorno' ? '+' + ((adorno(it.adorno) || {}).puntos || 1) + ' ⭐' : '';
     const n = [8, 16, 30][r], parts = [];
     for (let i = 0; i < n; i++) {
@@ -1817,7 +1852,7 @@ export class Game {
     for (const it of L.items) {
       if (it.taken) continue;
       if (it.ttl != null) hole(it.x - cam.x, it.y - cam.y, TILE * 2.2, 0.75);
-      else if (it.type === 'adorno') hole(it.x - cam.x, it.y - cam.y, TILE * 0.9, 0.55);
+      else if (it.type === 'adorno' || it.type === 'diario') hole(it.x - cam.x, it.y - cam.y, TILE * 0.9, 0.55);
     }
     d.globalAlpha = 1;
     ctx.drawImage(this.dark, 0, 0, VIEW_W, VIEW_H);

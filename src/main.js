@@ -1,6 +1,6 @@
 // Arranque del juego y paso entre pantallas: menú → lobby → (cinemática) → pasillos.
 
-import { VIEW_W, VIEW_H, CONTINUE_EVERY, COINS, DRAKE, ADVIENTO, NAVIDAD, skinsListas, ropaLista, ARBOL, TRINKETS, trinket, huecosTrinkets, CHISPITAS, SUPER, TRINKETS_NIVEL, precioSubir, nivelMaxDe, barraDe } from './config.js';
+import { VIEW_W, VIEW_H, CONTINUE_EVERY, COINS, DRAKE, ADVIENTO, NAVIDAD, skinsListas, ropaLista, ARBOL, TRINKETS, trinket, huecosTrinkets, CHISPITAS, SUPER, DIARIOS, paginaDiario, TRINKETS_NIVEL, precioSubir, nivelMaxDe, barraDe } from './config.js';
 import { loadLang, t } from './i18n.js';
 import { Input } from './input.js';
 import { UI, tapeName } from './ui.js';
@@ -61,6 +61,10 @@ let adviento = advientoVacio();
 // El minijuego del árbol de Navidad (idea del padre de Elora): los adornos que has cogido en los pasillos, cómo
 // está el árbol del lobby y las cosas para la punta que tienes (la estrella siempre; las demás, de la tienda)
 const adornosInv = {};
+// Los diarios (Elora): las páginas que ya tienes, cuántos pasillos llevas desde la última y a cuántos toca la siguiente
+const diarioCada = () => DIARIOS.cada[0] + Math.floor(Math.random() * (DIARIOS.cada[1] - DIARIOS.cada[0] + 1));
+const diarios = { tienes: [], cuenta: 0, toca: diarioCada() };
+const superAbierta = () => SUPER.abierto || flags.modoSuper;   // la Súper actualización Cat Games (Elora)
 let arbol = arbolVacio();
 const puntasTuyas = new Set(['estrella']);
 const macetasTuyas = new Set([MACETA_GRATIS]);
@@ -122,6 +126,8 @@ try {
   for (const id of JSON.parse(localStorage.getItem('holeway.macetas') || '[]')) if (MACETAS[id]) macetasTuyas.add(id);
   if (!macetasTuyas.has(arbol.maceta)) arbol.maceta = MACETA_GRATIS;
   Object.assign(recordAlm, JSON.parse(localStorage.getItem('holeway.recordAlmohadas') || '{}'));
+  const dg = JSON.parse(localStorage.getItem('holeway.diarios') || 'null');
+  if (dg) { diarios.tienes = (dg.tienes || []).filter((id) => paginaDiario(id)); diarios.cuenta = dg.cuenta | 0; diarios.toca = dg.toca || diarios.toca; }
   for (const id of JSON.parse(localStorage.getItem('holeway.trinkets') || '[]')) if (trinket(id)) trinketsTuyos.add(id);
   trinketsPuestos = JSON.parse(localStorage.getItem('holeway.trinketsPuestos') || '[]').filter((id) => trinketsTuyos.has(id));
   for (const [id, tn] of Object.entries(JSON.parse(localStorage.getItem('holeway.trinketsNivel') || '{}'))) if (trinket(id) && tn) trinketsNivel[id] = { nivel: Math.max(1, Math.min(nivelMaxDe(id), tn.nivel | 0)), barra: Math.max(0, Math.min(barraDe(id), tn.barra | 0)) };
@@ -157,6 +163,7 @@ function save() {
     localStorage.setItem('holeway.trinkets', JSON.stringify([...trinketsTuyos]));
     localStorage.setItem('holeway.trinketsPuestos', JSON.stringify(trinketsPuestos));
     localStorage.setItem('holeway.trinketsNivel', JSON.stringify(trinketsNivel));
+    localStorage.setItem('holeway.diarios', JSON.stringify(diarios));
   } catch (e) { /* nada */ }
 }
 
@@ -171,6 +178,11 @@ const common = {
   onCoin: (k) => { wallet.coins += k; save(); },
   onTape: () => { wallet.tapes += 1; save(); },
   onAdorno: (id) => { adornosInv[id] = (adornosInv[id] || 0) + 1; save(); },   // un adorno para el árbol (Elora)
+  // una página de diario (Elora): es tuya para siempre y la cuenta vuelve a empezar
+  onDiario: (id) => {
+    if (!diarios.tienes.includes(id)) diarios.tienes.push(id);
+    diarios.cuenta = 0; diarios.toca = diarioCada(); save();
+  },
   totalCoins: () => wallet.coins,
   totalTapes: () => wallet.tapes,
   cintasEnCaja: () => cajaCintas.size,
@@ -258,7 +270,8 @@ function gotoLobby(abrir) {
       lobby.paused = true;
       const close = () => { ui.clear(); lobby.paused = false; input.clear(); };
       // la tienda de Tarda (dibujo de Elora): Depositar cintas o Cambiar personaje
-      const menu = () => ui.showTarda({ onDeposit: depositar, onCharacters: () => open(), onTrinkets: trinketsAbiertos() ? () => trinkets() : null, onPuntas: esNavidad() ? puntas : null, onClose: close });
+      const menu = () => ui.showTarda({ onDeposit: depositar, onCharacters: () => open(), onTrinkets: trinketsAbiertos() ? () => trinkets() : null, onPuntas: esNavidad() ? puntas : null,
+        onDiarios: superAbierta() ? () => ui.showDiarios({ tienes: diarios.tienes, onBack: menu }) : null, onClose: close });
       // los trinkets (Elora): se compran aquí y se ponen o se quitan tocándolos
       const trinkets = (focoId) => ui.showTrinkets({
         tienes: trinketsTuyos, puestos: trinketsPuestos, monedas: () => wallet.coins, focoId,
@@ -479,10 +492,18 @@ function startLevel(n, reintento = false) {
   // (Elora). Al empezar en el pasillo 1 (desde el lobby) se empieza con todos. Al reintentar un pasillo,
   // con los que tenías al entrar en él.
   if (n === 1 && !reintento) run.hearts = null;
+  // ¿toca una página de diario? (Elora: como mucho una cada 8 a 10 pasillos; la siguiente que no tengas)
+  let diario = null;
+  if (superAbierta()) {
+    if (!reintento) { diarios.cuenta++; save(); }
+    const falta = DIARIOS.paginas.find((p) => !diarios.tienes.includes(p.id));
+    if (falta && diarios.cuenta >= diarios.toca) diario = falta.id;
+  }
   const game = new Game(run.character, n, {
     ...common,
     startHearts: run.hearts,
-    decoraciones: SUPER.abierto || flags.modoSuper,   // la Súper actualización Cat Games (Elora)
+    decoraciones: superAbierta(),
+    diario,   // la Súper actualización Cat Games (Elora)
     chispitas: CHISPITAS.abierto || flags.modoRaro,   // chispitas y rareza al coger cosas (Elora: con su código hasta que se abra)
     trinkets: trinketsAbiertos() ? trinketsPuestos : [],
     nivelTrinket: nivelDe,

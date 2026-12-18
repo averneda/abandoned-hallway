@@ -1,4 +1,4 @@
-import { maxHearts, horaSkins, ahoraJuego, skinsListas, NAVIDAD, ADVIENTO, fechaNavidad, ARBOL, horaRopa, ropaLista, modoMovil, ponerModoMovil, TRINKETS, huecosTrinkets, precioSubir, nivelMaxDe, barraDe } from './config.js';
+import { maxHearts, horaSkins, ahoraJuego, skinsListas, NAVIDAD, ADVIENTO, fechaNavidad, ARBOL, horaRopa, ropaLista, modoMovil, ponerModoMovil, TRINKETS, huecosTrinkets, precioSubir, nivelMaxDe, barraDe, DIARIOS } from './config.js';
 // Pantallas en HTML por encima del juego: menú, personajes, diálogo, pausa, fin, continuar.
 
 import { t, getLang, setLang } from './i18n.js';
@@ -664,63 +664,89 @@ export class UI {
     this.keyHandler = (e) => { if (e.target && e.target.tagName === 'INPUT') return; if (e.code === 'Escape' || e.code === 'KeyE') onClose(); };
   }
 
-  // ---------------- la tienda de Tarda (dibujo de Elora): "Depositar cintas" y "Cambiar personaje"
-  // Se ve el dibujo entero; las dos franjas de la izquierda son los botones.
-  showTarda({ onDeposit, onCharacters, onTrinkets, onPuntas, onClose }) {
+  // ---------------- la tienda de Tarda (Elora, 18-12-2026: «que se parezca al menú ONLINE»): a la izquierda, Tarda
+  // saludando detrás de su mostrador con el papel y el boli; a la derecha, los botones. (Antes era su dibujo de la
+  // tienda con las franjas: assets/sprites/tienda/tienda.webp, que se queda guardado.)
+  // «📔 Diarios» solo sale con la Súper actualización Cat Games (onDiarios).
+  showTarda({ onDeposit, onCharacters, onTrinkets, onPuntas, onDiarios, onClose }) {
     this.clear();
-    const s = this.el('div', 'screen dim tienda');
-    const hoja = this.el('div', 'tienda-hoja');
-    // el dibujo de Elora, pero con la Tarda del juego saludando en vez de su Tarda dibujada (Elora, 11-11-2026)
-    const img = this.el('canvas', 'tienda-dibujo'); img.setAttribute('aria-label', "Tarda's shop");
-    const foto = new Image();
-    foto.onload = () => {
-      img.width = foto.naturalWidth; img.height = foto.naturalHeight;   // 1372 x 967
-      const x = img.getContext('2d');
-      x.drawImage(foto, 0, 0);
-      x.fillStyle = '#cfe8f6'; x.fillRect(915, 262, 395, 452);           // tapa su Tarda con el azul de la ventana
-      x.save(); x.translate(1100, 668); x.scale(8, 8);
-      drawCharacter(x, { ...characterById('tarda'), ...TARDA_GRIS }, 0, 0, 'down', 0, 0, false, { alta: true, saluda: true });
-      x.restore();
-      // el mostrador por delante (con su papel y su boli, como en el dibujo)
-      x.fillStyle = '#b67a45';
-      x.beginPath(); x.moveTo(848, 712); x.lineTo(1372, 704); x.lineTo(1372, 967); x.lineTo(832, 967); x.closePath(); x.fill();
-      x.strokeStyle = '#4a3a2e'; x.lineWidth = 3;
-      x.beginPath(); x.moveTo(848, 712); x.lineTo(1372, 704); x.stroke();
-      x.save(); x.translate(1068, 800); x.rotate(-0.06);
-      x.fillStyle = '#f6eed8'; x.fillRect(-80, -75, 160, 165);
-      x.strokeStyle = '#7a7068'; x.lineWidth = 2; x.strokeRect(-80, -75, 160, 165);
-      x.strokeStyle = '#9a9088'; x.lineWidth = 2;
-      for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(-60, -50 + i * 24); x.quadraticCurveTo(0, -56 + i * 24, 55, -48 + i * 24); x.stroke(); }
-      x.restore();
-      x.save(); x.translate(1170, 800); x.rotate(-0.95);
-      x.fillStyle = '#3b3b40'; x.fillRect(-55, -7, 100, 14);
-      x.fillStyle = '#c9c9cf'; x.beginPath(); x.moveTo(45, -7); x.lineTo(62, 0); x.lineTo(45, 7); x.closePath(); x.fill();
-      x.restore();
-    };
-    foto.src = 'assets/sprites/tienda/tienda.webp';
-    hoja.appendChild(img);
-    // las franjas del dibujo (en % del dibujo; están torcidas, como las dibujó Elora)
-    const op1 = this.button(t('shop.deposit'), onDeposit);
-    op1.className = 'tienda-op'; op1.style.clipPath = 'polygon(0 0, 54.5% 0, 54.5% 10.6%, 0 25.8%)';
-    const op2 = this.button(t('shop.characters'), onCharacters);
-    op2.className = 'tienda-op'; op2.style.clipPath = 'polygon(0 26.4%, 54.5% 11.2%, 54.5% 25%, 0 44.6%)';
-    hoja.append(op1, op2);
-    hoja.appendChild(this.el('div', 'tienda-ayuda', t('shop.pick')));
-    s.appendChild(hoja);
-    // en Navidad, Tarda vende las cosas para la punta del árbol (Elora)
-    const ops = [op1, op2];
-    // los trinkets (Elora): debajo del dibujo, como las cosas del árbol en Navidad
-    if (onTrinkets) { const opT = this.button(t('shop.trinkets'), onTrinkets); opT.className = 'tienda-puntas'; s.appendChild(opT); ops.push(opT); }
-    if (onPuntas) { const op3 = this.button(t('shop.puntas'), onPuntas); op3.className = 'tienda-puntas'; s.appendChild(op3); ops.push(op3); }
-    s.appendChild(this.button(t('shop.close'), onClose));
+    const s = this.el('div', 'screen opaque online tienda-menu');
+    s.appendChild(this.el('h2', 'online-titulo', t('shop.tiendaTitulo')));
+    const cuerpo = this.el('div', 'online-cuerpo');
+    const cv = document.createElement('canvas'); cv.width = 360; cv.height = 300; cv.className = 'online-dibujo';
+    this.dibujarTienda(cv.getContext('2d'));
+    const botones = this.el('div', 'online-botones');
+    const ops = [this.button('📼 ' + t('shop.deposit'), onDeposit, true), this.button('🧍 ' + t('shop.characters'), onCharacters, true)];
+    if (onTrinkets) ops.push(this.button(t('shop.trinkets'), onTrinkets, true));
+    if (onPuntas) ops.push(this.button(t('shop.puntas'), onPuntas, true));
+    if (onDiarios) ops.push(this.button('📔 ' + t('shop.diarios'), onDiarios, true));
+    botones.append(...ops);
+    cuerpo.append(cv, botones);
+    const cerrar = this.button(t('shop.close'), onClose);
+    ops.push(cerrar);
+    s.append(cuerpo, cerrar);
     this.root.appendChild(s);
-    op1.focus();
+    ops[0].focus();
     const paso = (k) => { const i = ops.indexOf(document.activeElement); ops[(i + k + ops.length) % ops.length].focus(); };
     this.keyHandler = (e) => {
       if (e.code === 'ArrowDown' || e.code === 'ArrowRight') { e.preventDefault(); paso(1); }
       else if (e.code === 'ArrowUp' || e.code === 'ArrowLeft') { e.preventDefault(); paso(-1); }
       else if (e.code === 'Escape' || e.code === 'KeyE') onClose();
     };
+  }
+
+  // Tarda saludando detrás del mostrador de madera, con su papel y su boli (como en el dibujo de la tienda de Elora)
+  dibujarTienda(x) {
+    x.clearRect(0, 0, 360, 300);
+    x.save(); x.translate(180, 150); x.scale(3.2, 3.2);
+    drawCharacter(x, { ...characterById('tarda'), ...TARDA_GRIS }, 0, 0, 'down', 0, 0, false, { alta: true, saluda: true });
+    x.restore();
+    // el mostrador
+    x.fillStyle = '#b67a45'; x.fillRect(20, 168, 320, 132);
+    x.fillStyle = '#9a6538'; x.fillRect(20, 168, 320, 10);
+    x.strokeStyle = '#4a3a2e'; x.lineWidth = 3; x.strokeRect(20, 168, 320, 132);
+    x.strokeStyle = 'rgba(74,58,46,0.35)'; x.lineWidth = 2;
+    for (const yy of [206, 240, 274]) { x.beginPath(); x.moveTo(24, yy); x.lineTo(336, yy); x.stroke(); }
+    // el papel y el boli encima
+    x.save(); x.translate(110, 172); x.rotate(-0.08);
+    x.fillStyle = '#f6eed8'; x.fillRect(-34, -18, 68, 30);
+    x.strokeStyle = '#7a7068'; x.lineWidth = 1.5; x.strokeRect(-34, -18, 68, 30);
+    x.strokeStyle = '#9a9088';
+    for (let i = 0; i < 3; i++) { x.beginPath(); x.moveTo(-26, -10 + i * 8); x.quadraticCurveTo(0, -12 + i * 8, 26, -9 + i * 8); x.stroke(); }
+    x.restore();
+    x.save(); x.translate(160, 170); x.rotate(-0.5);
+    x.fillStyle = '#3b3b40'; x.fillRect(-20, -3, 36, 6);
+    x.fillStyle = '#c9c9cf'; x.beginPath(); x.moveTo(16, -3); x.lineTo(23, 0); x.lineTo(16, 3); x.closePath(); x.fill();
+    x.restore();
+    // una caja de cintas y un cuaderno (los diarios) en el otro lado
+    x.fillStyle = '#5a4a3c'; x.fillRect(238, 146, 64, 26);
+    x.fillStyle = '#2b2b31'; for (let k = 0; k < 3; k++) x.fillRect(244 + k * 19, 140, 15, 10);
+    x.fillStyle = '#8c2f3a'; x.fillRect(206, 156, 26, 16); x.fillStyle = '#f4ead2'; x.fillRect(208, 158, 22, 3);
+  }
+
+  // ---------------- los diarios (Elora; Súper actualización): las páginas que te has encontrado en los pasillos.
+  // Las que te faltan salen como «???». tienes: los ids de las páginas que tienes.
+  showDiarios({ tienes, onBack }) {
+    this.clear();
+    const s = this.el('div', 'screen opaque diarios');
+    s.appendChild(this.el('h2', 'online-titulo', '📔 ' + t('diarios.titulo')));
+    s.appendChild(this.el('p', 'small', t('diarios.cuantas', { n: tienes.length, total: DIARIOS.paginas.length })));
+    const lista = this.el('div', 'diarios-lista');
+    for (const pg of DIARIOS.paginas) {
+      const hoja = this.el('div', 'diario-hoja');
+      if (tienes.includes(pg.id)) {
+        hoja.appendChild(this.el('p', 'diario-quien', t('diarios.pagina', { quien: pg.quien, n: pg.pagina })));
+        hoja.appendChild(this.el('p', 'diario-texto', pg.texto[getLang()] || pg.texto.es));
+      } else {
+        hoja.classList.add('falta');
+        hoja.appendChild(this.el('p', 'diario-quien', '❓ ???'));
+        hoja.appendChild(this.el('p', 'diario-texto', t('diarios.falta')));
+      }
+      lista.appendChild(hoja);
+    }
+    s.append(lista, this.button(t('code.back'), onBack, true));
+    this.root.appendChild(s);
+    this.keyHandler = (e) => { if (e.code === 'Escape' || e.code === 'KeyE') onBack(); };
   }
 
   // ---------------- depositar cintas (Elora): salen todas las del inventario en orden; se marcan las
