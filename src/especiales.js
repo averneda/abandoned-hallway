@@ -509,7 +509,7 @@ function ojosBloody(ctx, hx, hy, enfadada, walk) {
     const ex = hx + s * 3.2;
     ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = TINTA; ctx.lineWidth = 0.4;
     ctx.beginPath(); ctx.ellipse(ex, hy - 1.6, 2.2, enfadada ? 1.7 : 2.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#b3101c'; dot(ctx, ex + s * 0.3, hy - 1.4, 0.75);
+    ctx.fillStyle = '#b3101c'; dot(ctx, ex, hy - 1.5, 0.8);
     if (enfadada) { ctx.strokeStyle = TINTA; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(ex - s * 2.4, hy - 4.6); ctx.lineTo(ex + s * 1.8, hy - 3.2); ctx.stroke(); }
     ctx.fillStyle = ROJO; ctx.fillRect(ex - s * 1.2 - 0.35, hy, 0.7, 2 + (walk * 0.5 + s) % 1.5 + 1);
   }
