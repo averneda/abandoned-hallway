@@ -201,7 +201,7 @@ export class Game {
       this.enemies.push({
         x: lejos.x, y: lejos.y, r: ENEMY.radius, dir: DIRS[Math.floor(this.rand() * 4)], turn: 1, chasing: false, lostFor: 0, stuck: 0,
         recoil: 0, phase: 0, facing: 'down', walk: 0, pintado: 0, lastSeen: null, trail: [], trailDist: 0,
-        look: characterById(tipo === 'gecdraila' ? 'gek' : tipo === 'caty' ? 'katy' : tipo), especial: tipo,
+        look: characterById(tipo === 'gecdraila' ? 'gek' : tipo === 'caty' ? 'katy' : tipo === 'dogy' ? 'perrita' : tipo), especial: tipo,
         modo: 'gec', cambio: enteroEntre(BE.cambio),
       });
       if (tipo === 'caty') this.bocas = hacerBocas(L, this.player, T, TILE);
@@ -656,9 +656,13 @@ export class Game {
         e.lostFor += dt;
         if (d > ENEMY.loseTiles * TILE || e.lostFor > ENEMY.giveUpTime) { e.chasing = false; e.lastSeen = null; }
       }
+      // las Bloodies Carot y Dogy (Elora): si huyes, se paran y te aplastan con la cola
+      const parado = (e.especial === 'carot' || e.especial === 'dogy') && this.colaBloodie(e, p, d, sees, edt);
 
       const ox = e.x, oy = e.y;
-      if (e.recoil > 0) {
+      if (parado) {
+        // quieta, con la cola levantada
+      } else if (e.recoil > 0) {
         // acaba de tocarte: se aparta un momento
         e.recoil -= dt;
         const dx = e.x - p.x, dy = e.y - p.y, l = Math.hypot(dx, dy) || 1;
@@ -787,6 +791,59 @@ export class Game {
     return suelo;
   }
 
+  // La cola de las Bloodies Carot y Dogy (Elora). Si te ve, estás a su alcance y te alejas (huyes), se para, levanta la
+  // cola (en el suelo sale un círculo rojo donde va a caer) y a los colaCarga s aplasta ese sitio. Devuelve true mientras
+  // está parada.
+  colaBloodie(e, p, d, sees, dt) {
+    const huye = e.dAntes != null && d > e.dAntes + 0.05;
+    e.dAntes = d;
+    e.colaEspera = Math.max(0, (e.colaEspera || 0) - dt);
+    if (!e.cola) {
+      if (!sees || e.colaEspera > 0 || !huye || d < TILE * 1.2 || d > BE.colaAlcance[e.especial] * TILE) return false;
+      e.cola = { t: 0, x: p.x, y: p.y, golpe: false };
+      e.facing = facingOf(p.x - e.x, p.y - e.y, e.facing);
+    }
+    const c = e.cola;
+    c.t += dt;
+    if (!c.golpe && c.t >= BE.colaCarga) {
+      c.golpe = true;
+      sfx.bite();
+      const libre = p.tun > 0 || p.fly > 0 || p.seguro || (this.ch.ability === 'carot' && p.jumping);
+      if (dist(c.x, c.y, p.x, p.y) < BE.colaRadio + p.r && p.invuln <= 0 && !libre) {
+        p.hearts -= BE.colaDano;
+        p.invuln = PLAYER.invuln;
+        p.anxiety += ANXIETY.hit * this.mul('cordura');
+        this.flash = 0.6;
+        sfx.hurt();
+        const dx = p.x - c.x, dy = p.y - c.y, l = Math.hypot(dx, dy) || 1;
+        p.kx = dx / l * PLAYER.knockback; p.ky = dy / l * PLAYER.knockback;
+      }
+    }
+    if (c.t >= BE.colaCarga + 0.4) { e.cola = null; e.colaEspera = BE.colaEspera; return false; }
+    return true;
+  }
+  // el círculo rojo donde va a caer la cola, y el golpe en el suelo
+  drawGolpesCola(ctx) {
+    for (const e of this.enemies) {
+      const c = e.cola; if (!c) continue;
+      ctx.save();
+      if (!c.golpe) {
+        const k = c.t / BE.colaCarga;
+        ctx.fillStyle = `rgba(212,42,54,${0.12 + 0.25 * k})`;
+        ctx.beginPath(); ctx.ellipse(c.x, c.y + 6, BE.colaRadio * k, BE.colaRadio * k * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(212,42,54,0.85)'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.ellipse(c.x, c.y + 6, BE.colaRadio, BE.colaRadio * 0.6, 0, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        const k = (c.t - BE.colaCarga) / 0.4;
+        ctx.strokeStyle = `rgba(122,11,18,${1 - k})`; ctx.lineWidth = 4 * (1 - k) + 1;
+        ctx.beginPath(); ctx.ellipse(c.x, c.y + 6, BE.colaRadio * (1 + k * 0.6), BE.colaRadio * 0.6 * (1 + k * 0.6), 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = `rgba(122,11,18,${0.5 * (1 - k)})`;
+        ctx.beginPath(); ctx.ellipse(c.x, c.y + 6, BE.colaRadio * 0.8, BE.colaRadio * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
   updateCoinRush(dt) {
     const L = this.level, r = L.coinRush, p = this.player;
     // las que ya estaban: se les acaba el tiempo
@@ -865,6 +922,8 @@ export class Game {
     // los girasoles con ojo de Hoppy Bloody
     if (this.girasoles) for (const g of this.girasoles) drawGirasol(ctx, g, this.time, p.x, p.y);
 
+    // la cola de las Bloodies Carot y Dogy: dónde va a caer
+    this.drawGolpesCola(ctx);
     // rastros de sangre de los Bloodies
     for (const e of this.enemies) for (const tr of e.trail) {
       ctx.fillStyle = `rgba(143,17,25,${Math.max(0.25, 1 - tr.age / 12)})`;
@@ -875,7 +934,7 @@ export class Game {
     // Bloodies y jugador (ordenados por altura para que se tapen bien)
     const frozen = this.freeze > 0;
     const actors = this.enemies.map((e) => ({ y: e.y, draw: () => (e.especial
-      ? drawBloodieEspecial(ctx, e.especial, e.x, e.y, e.facing, frozen ? 0 : e.walk, { chasing: e.chasing && !frozen, frozen, modo: e.modo, sube: e.sube || 0 })
+      ? drawBloodieEspecial(ctx, e.especial, e.x, e.y, e.facing, frozen ? 0 : e.walk, { chasing: e.chasing && !frozen, frozen, modo: e.modo, sube: e.sube || 0, cola: e.cola ? Math.min(1, e.cola.t / BE.colaCarga) * (e.cola.golpe ? 0 : 1) : 0, mira: e.mira })
       : drawCharacter(ctx, e.look, e.x, e.y, e.facing, frozen ? 0 : e.walk, 0, false, { bloody: true, chasing: e.chasing && !frozen, frozen, pintado: e.pintado > 0 ? this.pintura : null, navidad: this.navidad, dormir: this.diaNino && !this.navidad })) }));
     // Tarda, en el pasillo de Drake (Elora: está ahí para explicarte cómo funciona)
     if (this.npc) actors.push({ y: this.npc.y, draw: () => drawCharacter(ctx, this.npc.look, this.npc.x, this.npc.y - 6, 'down', this.time * 2, 0, false, { alta: true }) });

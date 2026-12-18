@@ -62,6 +62,11 @@ export const BLOODIES_ESPECIALES = {
   // suelo otro girasol con forma de garra que te coge y te quita girasolDano corazón. Cuántos hay y cuánto espera cada uno
   // antes de volver a coger (girasolEspera s) [PROVISIONAL]
   girasoles: 14, girasolPisa: 13, girasolDano: 1, girasolEspera: 4,
+  // Las Bloodies Carot y Dogy (Elora): si huyes, se paran y te aplastan con su cola grande, desde lejos (Dogy llega más
+  // lejos que Carot). colaAlcance: hasta cuántas casillas; colaCarga: los segundos que levanta la cola antes del golpe
+  // (en el suelo sale un círculo rojo donde va a caer); colaRadio: cuánto aplasta (px); colaEspera: hasta la siguiente
+  // [PROVISIONAL]
+  colaAlcance: { dogy: 4.5, carot: 2.8 }, colaCarga: 0.9, colaRadio: 22, colaDano: 1, colaEspera: 4,
 };
 
 export const ENEMY = {
