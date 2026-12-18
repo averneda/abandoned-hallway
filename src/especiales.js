@@ -199,11 +199,12 @@ function drawOctB(ctx, facing, walk, chasing) {
   // los brazos de robot con las pinzas rojas
   for (const side of [-1, 1]) {
     const sw = Math.sin(walk * (chasing ? 2 : 0.7) + side) * (chasing ? 4 : 1.5);
-    const fin = chasing ? [side * 15, -16 + Math.abs(sw)] : [side * 14 + sw * 0.3, 2];
+    const fin = chasing ? [side * 13, -16 + Math.abs(sw)] : [side * 11.6 + sw * 0.3, 1];   // más cerca del cuerpo (Elora)
     ctx.strokeStyle = gris; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.moveTo(side * 8, -6); ctx.lineTo(side * 12, -4); ctx.lineTo(fin[0], fin[1]); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(side * 8, -6); ctx.lineTo(side * 10.4, -4); ctx.lineTo(fin[0], fin[1]); ctx.stroke();
     // la pinza: las dos iguales, de tamaño intermedio (Elora), abiertas hacia fuera
-    ctx.save(); ctx.translate(fin[0], fin[1] + 1.8); ctx.scale(side, 1);
+    // las puntas miran hacia abajo, como dedos (Elora)
+    ctx.save(); ctx.translate(fin[0], fin[1] + 2.6); ctx.scale(side, 1); ctx.rotate(-Math.PI / 2);
     ctx.strokeStyle = ROJO; ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.arc(0, 0, 3.2, Math.PI * 0.28, Math.PI * 1.72, true); ctx.stroke();
     ctx.restore();
