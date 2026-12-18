@@ -207,6 +207,12 @@ function drawOctB(ctx, facing, walk, chasing) {
     ctx.save(); ctx.translate(fin[0], fin[1] + 2.6); ctx.scale(side, 1); ctx.rotate(-Math.PI / 2);
     ctx.strokeStyle = ROJO; ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.arc(0, 0, 3.2, Math.PI * 0.28, Math.PI * 1.72, true); ctx.stroke();
+    // las puntas, más largas (Elora)
+    ctx.lineCap = 'round';
+    for (const a of [Math.PI * 0.28, Math.PI * 1.72]) {
+      const x = Math.cos(a) * 3.2, y = Math.sin(a) * 3.2;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 2.4, y * 0.85); ctx.stroke();
+    }
     ctx.restore();
   }
   // el cuerpo morado con el mando
