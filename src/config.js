@@ -213,6 +213,24 @@ export function huecosTrinkets(puestos, nivelMochila = 1) { return puestos.inclu
 // todavía no se publica: hasta abierto = true, solo con su código secreto.
 export const CHISPITAS = { abierto: false };
 
+// La Súper actualización Cat Games (Elora; plan en super-actualizacion-cat-games/). Por ahora lleva la decoración del
+// Colegio, los diarios y los trinkets (cada cosa con su código hasta entonces). Con abierto = true salen las tres
+// para todos. El Hospital, el borde blanco y la tienda nueva ya están para todos.
+export const SUPER = { abierto: false };
+
+// Los diarios (Elora, 18-12-2026; van con la Súper actualización): páginas de diario que te encuentras en los
+// pasillos, muy raras (como mucho una cada 8 a 10 pasillos) y únicas (cada una se coge una sola vez). Se leen en
+// la tienda de Tarda, en «📔 Diarios». Salen en el orden de la lista. Los textos los escribe Elora.
+export const DIARIOS = {
+  cada: [8, 10],
+  paginas: [
+    { id: 'carot-1', quien: 'Carot', pagina: 1, texto: {
+      es: 'Siempre me ha parecido muy bonita la flor que lleva la perrita, pero nunca me deja tocarla. ¿Será porque no quiere que se estropee?',
+      en: "I've always thought the flower the little dog wears is really pretty, but she never lets me touch it. Maybe she doesn't want it to get ruined?" } },
+  ],
+};
+export function paginaDiario(id) { return DIARIOS.paginas.find((p) => p.id === id) || null; }
+
 export const LEVEL = {
   bloodDecals: 14,    // manchas de sangre (dibujada) por el suelo de cada pasillo
 };

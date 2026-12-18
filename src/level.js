@@ -231,7 +231,7 @@ export function loadMap(n, map, seed = 0) {
 
   return { n, w: W, h: H, tiles, spawn, startDoor, exit, exits, button, buttons, items, enemies, decals, markers,
     free, coinRush: map.coinRush || null, refugio, seguro, arbolG, fuego: !!map.fuego,
-    name: map.name, theme: map.theme, lobby: !!map.lobby, noButton: !!map.noButton, seed };
+    name: map.name, theme: map.theme, gimnasio: map.gimnasio || null, lobby: !!map.lobby, noButton: !!map.noButton, seed };
 }
 
 function setTileRaw(tiles, W, H, tx, ty, v) {

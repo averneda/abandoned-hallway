@@ -1,4 +1,4 @@
-import { maxHearts, horaSkins, ahoraJuego, skinsListas, NAVIDAD, ADVIENTO, fechaNavidad, ARBOL, horaRopa, ropaLista, modoMovil, ponerModoMovil, TRINKETS, huecosTrinkets, precioSubir, nivelMaxDe, barraDe } from './config.js';
+import { maxHearts, horaSkins, ahoraJuego, skinsListas, NAVIDAD, ADVIENTO, fechaNavidad, ARBOL, horaRopa, ropaLista, modoMovil, ponerModoMovil, TRINKETS, huecosTrinkets, precioSubir, nivelMaxDe, barraDe, DIARIOS } from './config.js';
 // Pantallas en HTML por encima del juego: menú, personajes, diálogo, pausa, fin, continuar.
 
 import { t, getLang, setLang } from './i18n.js';
@@ -53,6 +53,12 @@ const CODIGO_TRINKETS = new Set(["67b916c4","6a8cd8df","adcb003e","21c19df9","5a
 // La huella del código de las chispitas (Elora): lo que se siente al coger algo (chispitas y rareza) sale más adelante;
 // hasta entonces, solo con este código. Las mayúsculas dan igual; vale con holeway/hallway/holway y «abandonned».
 const CODIGO_RARO = new Set(["3df6aa82","567b6ea3","cb7ce28c","1df8b746","3354b3c","af76241d","d9104e72","ea8d3944"]);
+// La huella del código de la Súper actualización Cat Games (Elora). Las mayúsculas
+// y las tildes dan igual; vale junto o separado, con catgames y con abandoned holeway/hallway delante.
+const CODIGO_SUPER = new Set(["a7c1d382","1d15136c","dbc197c5","66bb7217","9cc1c231","5e8dc51a","9c583514","66093ecd","93b1736f","438d9a99","6c68e333","672bdcb3","81ef1b92","aa422c12","87690db4","dc23599b","65cb6f2b","5ea86caa","50e7bb7a","c723388c","877d0f72","f72ae83c","444aa275","fd3a8c27","9c7d3081","a56f8d8a","bc1a1be4","9e3b5afd","627737f","aa6f9569","b9290ee6","61241958","b5f91d31","1136b83b","d6293c8d","af1ff89e","d07de080","bcad7fd9","f9d8edf3","bc200d15","6e1bed7b","f772290b","43f1750a","6eb9c5da","591bcc6c","b64043d3","7b22ae53","6e811cb2","2de19832","d1406e54","942c3110","28075e96","a989f4c3","e2fe1ca1","912c2c57","efd3a9ec","9bacb30a","d61a9197","4d370f7d","4d3cafb","9f7fdc71","8d79a3a5","42d47c18","d9a9e894","aa7fedc2","607503ed","2d7b4f9","f150540c","d968b6b0","4374d646","f46c7040","f800e326","7278f6b3","ae07a071","116c9de7","b868725c","1c16865a","21adadc7","7e2b400d","ad68610b","eff7913c","20b0c8ba","fa08df27","93b2f0ed","e4f77feb","d38d3498","86d48dae","1d17387b","745c0029","e08d490f","9b68d57d","d6fb3a9","ea5a76dc","4656ab20","9e68da36","5a79ecc1","ccc82755","65519ca8","b86e6404","4579cbb2","d9faad7f","63fa0a37","9540c796","8f9ecb3e","ecfacb68","349c1c71","569463a5","bef3c18","b7dc2894","3f9c2dc2","959ea71e","db8b8800","c7bb2759","dd9b5873","a29ebb95","29487110","f1221e96","72a4b4c3","c1305ca1","26486c57","66bfb88f","bef01ee7","353ebae6","b5c11ae","59bfa418","99f82f61","6e7aa275","19f673c8","afb370a4","84f80e52","2683c9b1","54bcf065","e03a2258","e4cc6154","3183db02","67fb4ad3","93beb53","fc9a59b2","175d8732","82fb7554","4070516c","99041d8a","d371fc17","4f6e8afd","5570727b","a6e71a72","db4b913c","286b4b75","c5e4df27","bbe73b81","fa2be95f","b8e41697","37788f6","8f1dc91e","d2c0748","50dab1d1","33765805","ac012df8","44149f74","5bdac322","6419c9fe","621dc960","220cc4b9","e8066d53","7119de75","83091470","604d2df6","642d1fa3","bed82b81","80090fb7","d1fe4e6f","2245d47","7872f946","7f0f558e","c4fe39f8","c9ecdac1","d6964155","6f1fb6a8","3f202204","b4ecb9b2","42236811","af8e83c5","62708638","3b561c34","4d237962","29f22cb3","ead15d33","5949c12","2398f992","44f25734","2804374c","65bc8f6a","c78dab77","5dafd5d","3d04585b","4b1905d2","2c9a51c","23aa4e55","a9026787","601926e1","a3c1d17c","808c9f7a","f58ec667","9fd8f6ad","98c1c02b","763c3290","b21e4716","33a0dd43","c29ee221","733c2dd7","479d08bd","3a3b2869","86927e1c","55895be0","4a9d0d76","818fddf1","17908c25","cceb6498","b94aae14","8c8fef42","adce68c","992d302a","ba4cc6b7","cabf511d","1fdd079b","d67c71c0","8217cba6","fc8fdf33","8da865f1","f37c9f67","ec767d88","760d63e","4bf6212b","94522ff9","d9765f9f","7a0e79bc","518e3a","d9a9a4a7","8880856d","6f0e686b","5b1a2f31","78c264e5","43f96d8","a50bead4","661a4082","257fbdfd","ed107929","c9fb3c5c","3b243fa0","287fc2b6","f09881ca","896adfa4","17e83d3d","d30cf83f","f59889a9","b2cf72","a1b6283c","eed5e275","3c8a4c27","15b2f081","ce711f8b","628ae57b","a93055a","dd019d0a","d97130dc","71719f63","14984503","7d75cc82","975a94a2","6c719784","7181695a","7a9bf1d4","ee2eb10d","e9d7bb2f","56813ed9","20f79382","c7a0536c","864cd7c5","a60b3217","15f78231","5a35386e","6a246d70","ea3e62e9","d16002a3","47351a85","f05d14f6","806dc108","f5d50881","3299ffab","ed5d103d","7418e663","62bc4203","cb99c982","a258c3a2","6f18de84","edc5a2cb","3272963b","b09b7c9a","be3ca1ca","f8c5b41c","b60dfd7f","84eb7a37","b6323796","e38d9b3e","c90e1b68","558d8c71","aa8333a5","5fde0c18","b8b41894","608d9dc2","71b1f71e","fc7cf800","e8ac9759","318a2873","7eb20b95","4a39e110","4510ee96","c69384c3","c2084ca1","4739dc57","42d3088f","dfe18ee7","56302ae6","5f4ae1ae","35d2f418","bae99f61","c2697275","6de543c8","b08b60a4","a5e97e52","477539b1","a8abc065","3428f258","e5a45154","52754b02","bbea1ad3","a13db53","fd7249b2","35dbd732","d6ea4554","6161c16c","ecf2ed8a","2760cc17","50467afd","7661e27b","fad5ea72","dc23813c","29433b75","e4632f27","fd60b81","6c92d95f","94f76697","df8ad8f6","b00f391e","7f92f748","2cee01d1","5467c805","ccf29df8","98036f74","37ee1322","d680b9fe","3e311960","fe2014b9","8f7dd53","e380ce75","5f1c6470","813e9df6","851e8fa3","12c6fb81","5c1c5fb7","44653e6f","de37ad47","54864946","a000c58e","376529f8","a6002ac1","f787b155","901126a8","930ef204","910009b2","1e36b811","d07ff3c5","8361f638","8f44ec34","2936c962","4ae39cb3","3ec02d33","59836c12","2470e992","65e3c734","417874c","86adff6a","e87f1b77","59c9cd5d","1917a85b","6c0a75d2","56b8751c","77991e55","a9da5787","810a96e1"]);
+// La huella del código de los diarios (Elora): hasta la Súper actualización, solo con él. Las mayúsculas y las tildes
+// dan igual; vale con «diario» y con abandoned holeway/hallway o cat games delante.
+const CODIGO_DIARIOS = new Set(["69732b4f","2f6034a6","d7298fd3","ee0dc33a","c3889c6d","26c73e6e","5011533f","d9fe2356","bdc7b7c3","724d3771","e5569518","602fe815","87d2a52c","f339b1d7","b9cfcab8","15273331","8f3102d8","15fdd2d5","4254edc2","c4cb7c05","2a43e0f6","72d71a47","617bc48e","a9f7ad8b","e083bed2","b06c5155","ae882c46","38fa4b5e","5ed89999","d187562a","1c031f83","1d16e022","848812ff","21da23c8","a674ca6b","f07c61fc","452922d9","f665bd10","d734b93d","e5d810c4","59b636df","5eb49b10","3c685849","341cd840","acd765ed","daa4824b","eacf1a","5df69607","56ff030a","554d7f7d","9232e73e","553a6ff7","7da366fe","de19b2fb","c79c48b7","9174a2be","65e6bdbb","bd251072","fd473d75","a47632e6","e733e967","5431ad2e","4a938dab","c030a419","7545ff50","954d977d","aa9efc94","178a3def","3c2a6b20","19e3a299","e64016d0","ef0095fd","f1bcafdc","3204ea47","4f5982a8","cb248201","1f3efae8","b68e5ca5","1e06dbcc","2cd944f7","7c431258","dbf050b0","9b2f9ae3","6313c664","63d74ad9","2c77f510","f5e2e13d","3a294fce","77be09c9","d2b65a9a"]);
 function huellaCodigo(texto, mayusculas = false) {
   let n = texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   n = (mayusculas ? n : n.toLowerCase()).replace(/[^A-Za-z0-9]+/g, ' ').trim();
@@ -135,9 +141,9 @@ export class UI {
   // El título lo dibuja la escena Title en el canvas (el cartel de Elora);
   // aquí solo van los botones, abajo del todo.
   // pijama: el modo pijama secreto (Elora) = { activo(), cambiar(on) }
-  showMenu({ onPlay, onPad, pijama, navidad, bloodies, perrita, trinkets, raro }) {
+  showMenu({ onPlay, onPad, pijama, navidad, bloodies, perrita, trinkets, raro, superAct, diariosAct }) {
     this.clear();
-    const otraVez = () => this.showMenu({ onPlay, onPad, pijama, navidad, bloodies, perrita, trinkets, raro });
+    const otraVez = () => this.showMenu({ onPlay, onPad, pijama, navidad, bloodies, perrita, trinkets, raro, superAct, diariosAct });
     const s = this.el('div', 'screen titlemenu');
     s.appendChild(this.el('p', 'subtitle', t('menu.subtitle')));
     if (pijama && pijama.activo()) s.appendChild(this.el('p', 'pijama-badge', t('menu.pijama')));
@@ -145,7 +151,7 @@ export class UI {
     if (bloodies && bloodies.activo()) s.appendChild(this.el('p', 'pijama-badge bloodies-badge', t('menu.bloodies')));
     const row = this.el('div', 'row');
     const play = this.button(t('menu.play'), onPlay, true);
-    row.append(play, this.button('⚙️ ' + t('menu.pad'), onPad), this.button('🔑 ' + t('code.button'), () => this.showCode(otraVez, pijama, navidad, bloodies, perrita, trinkets, raro)));
+    row.append(play, this.button('⚙️ ' + t('menu.pad'), onPad), this.button('🔑 ' + t('code.button'), () => this.showCode(otraVez, pijama, navidad, bloodies, perrita, trinkets, raro, superAct, diariosAct)));
     s.appendChild(row);
     s.appendChild(this.langRow(otraVez));
     this.root.appendChild(s);
@@ -160,7 +166,7 @@ export class UI {
   // Con el del pasillo 50 (Elora), vas directo al pasillo de Drake. Con el del modo pijama (Elora), las skins de pijama salen en la tienda de Tarda, gratis; se queda puesto
   // en este navegador hasta que se quita con el botón de aquí.
   // Los códigos no están escritos aquí (para que sigan siendo secretos): se compara su "huella".
-  showCode(onBack, pijama, navidad, bloodies, perrita, trinkets, raro) {
+  showCode(onBack, pijama, navidad, bloodies, perrita, trinkets, raro, superAct, diariosAct) {
     this.clear();
     const s = this.el('div', 'screen');
     s.appendChild(this.el('h2', '', '🔑 ' + t('code.title')));
@@ -188,6 +194,14 @@ export class UI {
       } else if (perrita && CODIGO_PERRITA.has(huella)) {
         perrita.cambiar(true);
         nota.textContent = t('code.perritaOn');
+        setTimeout(onBack, 1800);
+      } else if (diariosAct && CODIGO_DIARIOS.has(huella)) {
+        diariosAct.cambiar(true);
+        nota.textContent = t('code.diariosOn');
+        setTimeout(onBack, 1800);
+      } else if (superAct && CODIGO_SUPER.has(huella)) {
+        superAct.cambiar(true);
+        nota.textContent = t('code.superOn');
         setTimeout(onBack, 1800);
       } else if (raro && CODIGO_RARO.has(huella)) {
         raro.cambiar(true);
@@ -219,6 +233,12 @@ export class UI {
     }
     if (perrita && perrita.activo()) {
       s.appendChild(this.button(t('code.perritaOff'), () => { perrita.cambiar(false); this.toast(t('code.perritaOffDone')); onBack(); }));
+    }
+    if (diariosAct && diariosAct.activo()) {
+      s.appendChild(this.button(t('code.diariosOff'), () => { diariosAct.cambiar(false); this.toast(t('code.diariosOffDone')); onBack(); }));
+    }
+    if (superAct && superAct.activo()) {
+      s.appendChild(this.button(t('code.superOff'), () => { superAct.cambiar(false); this.toast(t('code.superOffDone')); onBack(); }));
     }
     if (raro && raro.activo()) {
       s.appendChild(this.button(t('code.raroOff'), () => { raro.cambiar(false); this.toast(t('code.raroOffDone')); onBack(); }));
@@ -654,63 +674,89 @@ export class UI {
     this.keyHandler = (e) => { if (e.target && e.target.tagName === 'INPUT') return; if (e.code === 'Escape' || e.code === 'KeyE') onClose(); };
   }
 
-  // ---------------- la tienda de Tarda (dibujo de Elora): "Depositar cintas" y "Cambiar personaje"
-  // Se ve el dibujo entero; las dos franjas de la izquierda son los botones.
-  showTarda({ onDeposit, onCharacters, onTrinkets, onPuntas, onClose }) {
+  // ---------------- la tienda de Tarda (Elora, 18-12-2026: «que se parezca al menú ONLINE»): a la izquierda, Tarda
+  // saludando detrás de su mostrador con el papel y el boli; a la derecha, los botones. (Antes era su dibujo de la
+  // tienda con las franjas: assets/sprites/tienda/tienda.webp, que se queda guardado.)
+  // «📔 Diarios» solo sale con la Súper actualización Cat Games (onDiarios).
+  showTarda({ onDeposit, onCharacters, onTrinkets, onPuntas, onDiarios, onClose }) {
     this.clear();
-    const s = this.el('div', 'screen dim tienda');
-    const hoja = this.el('div', 'tienda-hoja');
-    // el dibujo de Elora, pero con la Tarda del juego saludando en vez de su Tarda dibujada (Elora, 11-11-2026)
-    const img = this.el('canvas', 'tienda-dibujo'); img.setAttribute('aria-label', "Tarda's shop");
-    const foto = new Image();
-    foto.onload = () => {
-      img.width = foto.naturalWidth; img.height = foto.naturalHeight;   // 1372 x 967
-      const x = img.getContext('2d');
-      x.drawImage(foto, 0, 0);
-      x.fillStyle = '#cfe8f6'; x.fillRect(915, 262, 395, 452);           // tapa su Tarda con el azul de la ventana
-      x.save(); x.translate(1100, 668); x.scale(8, 8);
-      drawCharacter(x, { ...characterById('tarda'), ...TARDA_GRIS }, 0, 0, 'down', 0, 0, false, { alta: true, saluda: true });
-      x.restore();
-      // el mostrador por delante (con su papel y su boli, como en el dibujo)
-      x.fillStyle = '#b67a45';
-      x.beginPath(); x.moveTo(848, 712); x.lineTo(1372, 704); x.lineTo(1372, 967); x.lineTo(832, 967); x.closePath(); x.fill();
-      x.strokeStyle = '#4a3a2e'; x.lineWidth = 3;
-      x.beginPath(); x.moveTo(848, 712); x.lineTo(1372, 704); x.stroke();
-      x.save(); x.translate(1068, 800); x.rotate(-0.06);
-      x.fillStyle = '#f6eed8'; x.fillRect(-80, -75, 160, 165);
-      x.strokeStyle = '#7a7068'; x.lineWidth = 2; x.strokeRect(-80, -75, 160, 165);
-      x.strokeStyle = '#9a9088'; x.lineWidth = 2;
-      for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(-60, -50 + i * 24); x.quadraticCurveTo(0, -56 + i * 24, 55, -48 + i * 24); x.stroke(); }
-      x.restore();
-      x.save(); x.translate(1170, 800); x.rotate(-0.95);
-      x.fillStyle = '#3b3b40'; x.fillRect(-55, -7, 100, 14);
-      x.fillStyle = '#c9c9cf'; x.beginPath(); x.moveTo(45, -7); x.lineTo(62, 0); x.lineTo(45, 7); x.closePath(); x.fill();
-      x.restore();
-    };
-    foto.src = 'assets/sprites/tienda/tienda.webp';
-    hoja.appendChild(img);
-    // las franjas del dibujo (en % del dibujo; están torcidas, como las dibujó Elora)
-    const op1 = this.button(t('shop.deposit'), onDeposit);
-    op1.className = 'tienda-op'; op1.style.clipPath = 'polygon(0 0, 54.5% 0, 54.5% 10.6%, 0 25.8%)';
-    const op2 = this.button(t('shop.characters'), onCharacters);
-    op2.className = 'tienda-op'; op2.style.clipPath = 'polygon(0 26.4%, 54.5% 11.2%, 54.5% 25%, 0 44.6%)';
-    hoja.append(op1, op2);
-    hoja.appendChild(this.el('div', 'tienda-ayuda', t('shop.pick')));
-    s.appendChild(hoja);
-    // en Navidad, Tarda vende las cosas para la punta del árbol (Elora)
-    const ops = [op1, op2];
-    // los trinkets (Elora): debajo del dibujo, como las cosas del árbol en Navidad
-    if (onTrinkets) { const opT = this.button(t('shop.trinkets'), onTrinkets); opT.className = 'tienda-puntas'; s.appendChild(opT); ops.push(opT); }
-    if (onPuntas) { const op3 = this.button(t('shop.puntas'), onPuntas); op3.className = 'tienda-puntas'; s.appendChild(op3); ops.push(op3); }
-    s.appendChild(this.button(t('shop.close'), onClose));
+    const s = this.el('div', 'screen opaque online tienda-menu');
+    s.appendChild(this.el('h2', 'online-titulo', t('shop.tiendaTitulo')));
+    const cuerpo = this.el('div', 'online-cuerpo');
+    const cv = document.createElement('canvas'); cv.width = 360; cv.height = 300; cv.className = 'online-dibujo';
+    this.dibujarTienda(cv.getContext('2d'));
+    const botones = this.el('div', 'online-botones');
+    const ops = [this.button('📼 ' + t('shop.deposit'), onDeposit, true), this.button('🧍 ' + t('shop.characters'), onCharacters, true)];
+    if (onTrinkets) ops.push(this.button(t('shop.trinkets'), onTrinkets, true));
+    if (onPuntas) ops.push(this.button(t('shop.puntas'), onPuntas, true));
+    if (onDiarios) ops.push(this.button('📔 ' + t('shop.diarios'), onDiarios, true));
+    botones.append(...ops);
+    cuerpo.append(cv, botones);
+    const cerrar = this.button(t('shop.close'), onClose);
+    ops.push(cerrar);
+    s.append(cuerpo, cerrar);
     this.root.appendChild(s);
-    op1.focus();
+    ops[0].focus();
     const paso = (k) => { const i = ops.indexOf(document.activeElement); ops[(i + k + ops.length) % ops.length].focus(); };
     this.keyHandler = (e) => {
       if (e.code === 'ArrowDown' || e.code === 'ArrowRight') { e.preventDefault(); paso(1); }
       else if (e.code === 'ArrowUp' || e.code === 'ArrowLeft') { e.preventDefault(); paso(-1); }
       else if (e.code === 'Escape' || e.code === 'KeyE') onClose();
     };
+  }
+
+  // Tarda saludando detrás del mostrador de madera, con su papel y su boli (como en el dibujo de la tienda de Elora)
+  dibujarTienda(x) {
+    x.clearRect(0, 0, 360, 300);
+    x.save(); x.translate(180, 150); x.scale(3.2, 3.2);
+    drawCharacter(x, { ...characterById('tarda'), ...TARDA_GRIS }, 0, 0, 'down', 0, 0, false, { alta: true, saluda: true });
+    x.restore();
+    // el mostrador
+    x.fillStyle = '#b67a45'; x.fillRect(20, 168, 320, 132);
+    x.fillStyle = '#9a6538'; x.fillRect(20, 168, 320, 10);
+    x.strokeStyle = '#4a3a2e'; x.lineWidth = 3; x.strokeRect(20, 168, 320, 132);
+    x.strokeStyle = 'rgba(74,58,46,0.35)'; x.lineWidth = 2;
+    for (const yy of [206, 240, 274]) { x.beginPath(); x.moveTo(24, yy); x.lineTo(336, yy); x.stroke(); }
+    // el papel y el boli encima
+    x.save(); x.translate(110, 172); x.rotate(-0.08);
+    x.fillStyle = '#f6eed8'; x.fillRect(-34, -18, 68, 30);
+    x.strokeStyle = '#7a7068'; x.lineWidth = 1.5; x.strokeRect(-34, -18, 68, 30);
+    x.strokeStyle = '#9a9088';
+    for (let i = 0; i < 3; i++) { x.beginPath(); x.moveTo(-26, -10 + i * 8); x.quadraticCurveTo(0, -12 + i * 8, 26, -9 + i * 8); x.stroke(); }
+    x.restore();
+    x.save(); x.translate(160, 170); x.rotate(-0.5);
+    x.fillStyle = '#3b3b40'; x.fillRect(-20, -3, 36, 6);
+    x.fillStyle = '#c9c9cf'; x.beginPath(); x.moveTo(16, -3); x.lineTo(23, 0); x.lineTo(16, 3); x.closePath(); x.fill();
+    x.restore();
+    // una caja de cintas y un cuaderno (los diarios) en el otro lado
+    x.fillStyle = '#5a4a3c'; x.fillRect(238, 146, 64, 26);
+    x.fillStyle = '#2b2b31'; for (let k = 0; k < 3; k++) x.fillRect(244 + k * 19, 140, 15, 10);
+    x.fillStyle = '#8c2f3a'; x.fillRect(206, 156, 26, 16); x.fillStyle = '#f4ead2'; x.fillRect(208, 158, 22, 3);
+  }
+
+  // ---------------- los diarios (Elora; Súper actualización): las páginas que te has encontrado en los pasillos.
+  // Las que te faltan salen como «???». tienes: los ids de las páginas que tienes.
+  showDiarios({ tienes, onBack }) {
+    this.clear();
+    const s = this.el('div', 'screen opaque diarios');
+    s.appendChild(this.el('h2', 'online-titulo', '📔 ' + t('diarios.titulo')));
+    s.appendChild(this.el('p', 'small', t('diarios.cuantas', { n: tienes.length, total: DIARIOS.paginas.length })));
+    const lista = this.el('div', 'diarios-lista');
+    for (const pg of DIARIOS.paginas) {
+      const hoja = this.el('div', 'diario-hoja');
+      if (tienes.includes(pg.id)) {
+        hoja.appendChild(this.el('p', 'diario-quien', t('diarios.pagina', { quien: pg.quien, n: pg.pagina })));
+        hoja.appendChild(this.el('p', 'diario-texto', pg.texto[getLang()] || pg.texto.es));
+      } else {
+        hoja.classList.add('falta');
+        hoja.appendChild(this.el('p', 'diario-quien', '❓ ???'));
+        hoja.appendChild(this.el('p', 'diario-texto', t('diarios.falta')));
+      }
+      lista.appendChild(hoja);
+    }
+    s.append(lista, this.button(t('code.back'), onBack, true));
+    this.root.appendChild(s);
+    this.keyHandler = (e) => { if (e.code === 'Escape' || e.code === 'KeyE') onBack(); };
   }
 
   // ---------------- depositar cintas (Elora): salen todas las del inventario en orden; se marcan las
