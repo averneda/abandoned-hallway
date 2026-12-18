@@ -184,11 +184,15 @@ function drawGecDraila(ctx, facing, walk, chasing, modo) {
 function drawOctB(ctx, facing, walk, chasing) {
   const morado = '#a99bd8', moradoOsc = '#7b6cb3', gris = '#b6b8c2', back = facing === 'up';
   const paso = Math.sin(walk) * 2;
-  // el cable hasta la caja negra del suelo
+  // el cable con la caja negra en la punta, como una cola (Elora): va un poco hacia arriba y se mueve al andar
+  const cola = Math.sin(walk * 1.1) * 2.2, colaY = Math.cos(walk * 1.1) * 1.2;
+  const px = 17 + cola * 0.6, py = -9 + colaY;
   ctx.strokeStyle = '#3a3a42'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(5, -2); ctx.bezierCurveTo(16, -6, 22, 2, 18, 8); ctx.stroke();
-  ctx.fillStyle = '#26232c'; ctx.fillRect(14, 5, 8, 7);
-  ctx.strokeStyle = '#8a8a96'; ctx.lineWidth = 0.6; ctx.strokeRect(15.2, 6.2, 5.6, 4.6);
+  ctx.beginPath(); ctx.moveTo(5, -2); ctx.bezierCurveTo(13, -1 + colaY * 0.5, 19 + cola * 0.4, -3, px, py + 3); ctx.stroke();
+  ctx.save(); ctx.translate(px, py); ctx.rotate(cola * 0.06);
+  ctx.fillStyle = '#26232c'; ctx.fillRect(-4, -3.5, 8, 7);
+  ctx.strokeStyle = '#8a8a96'; ctx.lineWidth = 0.6; ctx.strokeRect(-2.8, -2.3, 5.6, 4.6);
+  ctx.restore();
   // las piernas de robot con los pies rojos
   for (const side of [-1, 1]) {
     const lift = side * paso > 0 ? -side * paso * 0.6 : 0;
