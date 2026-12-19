@@ -228,7 +228,7 @@ function hacerMision(id) {
   if (!mi || mi.hecha || mi.enInventario < mi.cantidad) return null;
   if (mi.tipo === 'pelos') pelos -= mi.cantidad;
   else for (const n of mi.cintas.slice(0, mi.cantidad)) cintasDadas.add(n);
-  reliquias[mi.premio] = (reliquias[mi.premio] || 0) + 1;
+  reliquias[mi.premio] = (reliquias[mi.premio] || 0) + (mi.premioN || 1);
   misionesHechas[mi.id] = finDeSemana();
   save();
   return mi.premio;

@@ -388,6 +388,7 @@ export function ponerRecordEnCabeza(si) { try { localStorage.setItem('holeway.re
 // Crowel, el cuervo de las misiones (Elora, 19-12-2026). Sus misiones duran hasta que acaba el fin de semana; cada una
 // da una reliquia. Las reliquias van a tu inventario (en una esquina de la pantalla sale cuántas tienes) y se venden en
 // la tienda de Tarda («Vender»). Unas valen más que otras.
+//   premioN: cuántas reliquias da (Elora: algunas dan más de una, pero son reliquias de poco valor). Si no, 1.
 //   tipo 'cintas': darle `cantidad` cintas con la grabación `grabacion` (2 = Hoppy y sus padres). Cuentan las que ya
 //   tienes; Crowel se las queda; las de la caja de Tarda hay que recuperarlas antes.
 export const RELIQUIAS = [
