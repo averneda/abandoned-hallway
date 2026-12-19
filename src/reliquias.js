@@ -34,10 +34,31 @@ function girasol(c) {
   c.restore();
 }
 
+// el diamante azul y rosa (Elora: los colores de Carot y Dogy): la mitad rosa y la mitad azul, con sus caras
+function diamante(c) {
+  c.save(); c.translate(0, -12);
+  const caras = [
+    // [puntos, color]: arriba (la corona) y abajo (la punta); a la izquierda rosa, a la derecha azul
+    [[[-20, -6], [-11, -16], [0, -6]], '#ff9cc6'], [[[-11, -16], [0, -16], [0, -6]], '#ffc2dc'],
+    [[[0, -16], [11, -16], [0, -6]], '#a9d8ff'], [[[11, -16], [20, -6], [0, -6]], '#7fc0f5'],
+    [[[-20, -6], [0, -6], [0, 22]], '#f26fa8'], [[[0, -6], [20, -6], [0, 22]], '#4f9fe6'],
+    [[[-20, -6], [-8, -6], [0, 22]], '#e4579a'], [[[8, -6], [20, -6], [0, 22]], '#3f86d0'],
+  ];
+  for (const [pts, col] of caras) { c.fillStyle = col; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill(); }
+  c.strokeStyle = '#2a2040'; c.lineWidth = 0.9; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(-20, -6); c.lineTo(-11, -16); c.lineTo(11, -16); c.lineTo(20, -6); c.lineTo(0, 22); c.closePath(); c.stroke();
+  c.beginPath(); c.moveTo(-20, -6); c.lineTo(20, -6); c.moveTo(0, -16); c.lineTo(0, 22); c.stroke();
+  // el brillo
+  c.fillStyle = 'rgba(255,255,255,0.85)'; c.beginPath(); c.moveTo(-9, -13); c.lineTo(-6, -13); c.lineTo(-11, -7); c.lineTo(-14, -7); c.closePath(); c.fill();
+  for (const [x, y, r] of [[15, -20, 2.2], [-19, 10, 1.6]]) { c.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = k % 2 ? r * 0.35 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.fill(); }
+  c.restore();
+}
+
 export function drawReliquia(ctx, id, cx, cy, tam) {
   ctx.save(); ctx.translate(cx, cy); const k = tam / 64; ctx.scale(k, k); ctx.translate(0, 6);
   if (id === 'girasolMaceta') { girasol(ctx); maceta(ctx); }
   else if (id === 'maceta') { ctx.translate(0, -10); maceta(ctx); }
+  else if (id === 'diamante') diamante(ctx);
   ctx.restore();
 }
 
