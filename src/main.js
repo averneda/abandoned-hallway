@@ -41,6 +41,7 @@ const cintasDadas = new Set();
 const reliquias = {};
 const misionesHechas = {};
 let pelos = 0;   // los pelos de las Bloodies Carot y Dogy que se te han pegado (para Crowel, Elora)
+let garras = 0;  // las garras de la Bloody Caty (cuando te coge te da 1, y con suerte 2; para Crowel, Elora)
 // drakeEnTienda: ya escapaste del pasillo de Drake y Drake está en la tienda (Elora)
 // modoPijama: se puso el código del modo pijama (Elora): las skins de pijama salen en la tienda, gratis
 // modoNavidad: se puso el código del modo Navidad (Elora): lobby de Navidad y el reno gratis
@@ -141,6 +142,7 @@ try {
   for (const [id, k] of Object.entries(JSON.parse(localStorage.getItem('holeway.reliquias') || '{}'))) if (reliquia(id) && k > 0) reliquias[id] = k;
   Object.assign(misionesHechas, JSON.parse(localStorage.getItem('holeway.misionesHechas') || '{}'));
   pelos = parseInt(localStorage.getItem('holeway.pelos') || '0', 10) || 0;
+  garras = parseInt(localStorage.getItem('holeway.garras') || '0', 10) || 0;
   const dg = JSON.parse(localStorage.getItem('holeway.diarios') || 'null');
   if (dg) { diarios.tienes = (dg.tienes || []).filter((id) => paginaDiario(id)); diarios.cuenta = dg.cuenta | 0; diarios.toca = dg.toca || diarios.toca; }
   for (const id of JSON.parse(localStorage.getItem('holeway.trinkets') || '[]')) if (trinket(id)) trinketsTuyos.add(id);
@@ -181,6 +183,7 @@ function save() {
     localStorage.setItem('holeway.reliquias', JSON.stringify(reliquias));
     localStorage.setItem('holeway.misionesHechas', JSON.stringify(misionesHechas));
     localStorage.setItem('holeway.pelos', String(pelos));
+    localStorage.setItem('holeway.garras', String(garras));
     localStorage.setItem('holeway.trinkets', JSON.stringify([...trinketsTuyos]));
     localStorage.setItem('holeway.trinketsPuestos', JSON.stringify(trinketsPuestos));
     localStorage.setItem('holeway.trinketsNivel', JSON.stringify(trinketsNivel));
@@ -216,6 +219,7 @@ function misionesParaCrowel() {
   const finde = finDeSemana();
   return misionesDelFinde(finde).map((mi) => {
     if (mi.tipo === 'pelos') return { ...mi, tienes: pelos, enInventario: pelos, enCaja: 0, hecha: misionesHechas[mi.id] === finde };
+    if (mi.tipo === 'garras') return { ...mi, tienes: garras, enInventario: garras, enCaja: 0, hecha: misionesHechas[mi.id] === finde };
     const tuyas = [];
     for (let i = 1; i <= wallet.tapes; i++) if (!cintasDadas.has(i) && grabacionDeCinta(i) === mi.grabacion) tuyas.push(i);
     const enInventario = tuyas.filter((n) => !cajaCintas.has(n));
@@ -227,8 +231,9 @@ function hacerMision(id) {
   const mi = misionesParaCrowel().find((x) => x.id === id);
   if (!mi || mi.hecha || mi.enInventario < mi.cantidad) return null;
   if (mi.tipo === 'pelos') pelos -= mi.cantidad;
+  else if (mi.tipo === 'garras') garras -= mi.cantidad;
   else for (const n of mi.cintas.slice(0, mi.cantidad)) cintasDadas.add(n);
-  reliquias[mi.premio] = (reliquias[mi.premio] || 0) + 1;
+  reliquias[mi.premio] = (reliquias[mi.premio] || 0) + (mi.premioN || 1);
   misionesHechas[mi.id] = finDeSemana();
   save();
   return mi.premio;
@@ -564,6 +569,7 @@ function startLevel(n, reintento = false) {
     decoraciones: superAbierta(),
     // los pelos que se te pegan cuando te da la cola de la Bloodie Carot o Dogy (para Crowel, Elora)
     onPelos: superAbierta() || flags.modoCrowel ? (n) => { pelos += n; save(); } : null,
+    onGarras: superAbierta() || flags.modoCrowel ? (n) => { garras += n; save(); } : null,   // las garras de la Bloody Caty
     diario,   // la Súper actualización Cat Games (Elora)
     chispitas: CHISPITAS.abierto || flags.modoRaro,   // chispitas y rareza al coger cosas (Elora: con su código hasta que se abra)
     trinkets: trinketsAbiertos() ? trinketsPuestos : [],

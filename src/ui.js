@@ -1073,9 +1073,9 @@ export class UI {
       const barra = this.el('div', 'mision-barra'), dentro = this.el('div', 'mision-dentro');
       dentro.style.width = Math.min(100, (mi.tienes / mi.cantidad) * 100) + '%';
       barra.appendChild(dentro);
-      card.append(barra, this.el('p', 'mision-cuenta', (mi.tipo === 'pelos' ? '🩸 ' : '🐰 ') + Math.min(mi.tienes, mi.cantidad) + ' / ' + mi.cantidad + (mi.enCaja ? '  ·  ' + t('cuervo.enCaja', { n: mi.enCaja }) : '')));
+      card.append(barra, this.el('p', 'mision-cuenta', (mi.tipo === 'pelos' ? '🩸 ' : mi.tipo === 'garras' ? '🐾 ' : '🐰 ') + Math.min(mi.tienes, mi.cantidad) + ' / ' + mi.cantidad + (mi.enCaja ? '  ·  ' + t('cuervo.enCaja', { n: mi.enCaja }) : '')));
       const premio = this.el('p', 'mision-premio', '🎁 ');
-      if (r) { const cv = lienzoReliquia(r.id, 34); cv.className = 'reliquia-mini'; premio.append(cv, ' ' + t('reliquia.' + r.id)); }
+      if (r) { const cv = lienzoReliquia(r.id, 34); cv.className = 'reliquia-mini'; premio.append(cv, ' ' + t('reliquia.' + r.id) + ((mi.premioN || 1) > 1 ? ' × ' + mi.premioN : '')); }
       card.appendChild(premio);
       if (mi.hecha) card.appendChild(this.el('p', 'mision-hecha', '✅ ' + t('cuervo.hecha')));
       else {
@@ -1083,9 +1083,9 @@ export class UI {
         const dar = this.button(t('cuervo.dar'), () => {
           if (mi.enInventario >= mi.cantidad) {
             const premio = onDar(mi.id);
-            if (premio) { this.toast('🐦‍⬛ ' + t('cuervo.gracias', { premio: t('reliquia.' + premio) })); this.showMisionesCrowel({ misiones, onDar, onBack }); }
+            if (premio) { this.toast('🐦‍⬛ ' + t('cuervo.gracias', { premio: t('reliquia.' + premio) + ((mi.premioN || 1) > 1 ? ' × ' + mi.premioN : '') })); this.showMisionesCrowel({ misiones, onDar, onBack }); }
           } else {
-            nota.textContent = mi.tienes >= mi.cantidad ? t('cuervo.recupera', { n: mi.enCaja }) : t(mi.tipo === 'pelos' ? 'cuervo.faltanPelos' : 'cuervo.faltan', { n: mi.cantidad - mi.tienes });
+            nota.textContent = mi.tienes >= mi.cantidad ? t('cuervo.recupera', { n: mi.enCaja }) : t(mi.tipo === 'pelos' ? 'cuervo.faltanPelos' : mi.tipo === 'garras' ? 'cuervo.faltanGarras' : 'cuervo.faltan', { n: mi.cantidad - mi.tienes });
             nota.classList.remove('shake'); void nota.offsetWidth; nota.classList.add('shake');
           }
         }, true);

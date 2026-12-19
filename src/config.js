@@ -388,18 +388,22 @@ export function ponerRecordEnCabeza(si) { try { localStorage.setItem('holeway.re
 // Crowel, el cuervo de las misiones (Elora, 19-12-2026). Sus misiones duran hasta que acaba el fin de semana; cada una
 // da una reliquia. Las reliquias van a tu inventario (en una esquina de la pantalla sale cuántas tienes) y se venden en
 // la tienda de Tarda («Vender»). Unas valen más que otras.
+//   premioN: cuántas reliquias da (Elora: algunas dan más de una, pero son reliquias de poco valor). Si no, 1.
 //   tipo 'cintas': darle `cantidad` cintas con la grabación `grabacion` (2 = Hoppy y sus padres). Cuentan las que ya
 //   tienes; Crowel se las queda; las de la caja de Tarda hay que recuperarlas antes.
 export const RELIQUIAS = [
   { id: 'girasolMaceta', emoji: '🌻', valor: 65 },   // Elora: un girasol en una maceta (de Hoppy)
   { id: 'maceta', emoji: '🪴', valor: 50 },          // Elora: una maceta donde se pueden plantar plantas bonitas
   { id: 'diamante', emoji: '💎', valor: 150 },       // Elora: un diamante azul y rosa, los colores de Carot y Dogy
+  { id: 'pinturaDorada', emoji: '🎨', valor: 200 },  // Elora: un bote de pintura dorado (de Caty, que le encanta pintar)
 ];
 export function reliquia(id) { return RELIQUIAS.find((r) => r.id === id) || null; }
 export const MISIONES_CROWEL = [
   { id: 'hoppy50', tipo: 'cintas', grabacion: 2, cantidad: 50, premio: 'girasolMaceta' },   // Elora (antes 100)
   // tipo 'pelos': pelos de las Bloodies Carot y Dogy; cuando su cola te da, se te pegan 3 o 4 (Elora)
   { id: 'pelos3', tipo: 'pelos', cantidad: 3, premio: 'diamante' },
+  // tipo 'garras': garras de la Bloody Caty; cuando media Caty te coge, te da 1 (y con suerte, 2) (Elora)
+  { id: 'garras2', tipo: 'garras', cantidad: 2, premio: 'pinturaDorada' },
 ];
 // Las misiones de este fin de semana (Elora): 3 al azar, distintas entre sí; en otro fin de semana pueden volver a salir.
 // Mientras haya 3 o menos, salen todas. El azar depende del fin de semana, así que es el mismo todo el fin de semana.
