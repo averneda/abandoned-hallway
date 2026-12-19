@@ -70,7 +70,9 @@ juego cambie de fase (alfa / beta).
    figura: Tarda dentro de un **círculo** que hace la Bloody Tarda, mirándola desde arriba.
 6. **Crowel, el cuervo de las misiones** (`src/cuervo.js`, idea de Elora, 19-12-2026). Hecho: su dibujo (vestido largo
    morado misterioso; abre el pico al hablar y, callado, el pico es de una pieza), su tienda morada al lado de la de
-   Tarda en el lobby **los sábados y domingos** (con su código, todos los días), y su pantalla. Siempre acaba lo que
+   Tarda en el lobby **los sábados y domingos** (con su código, todos los días), y su pantalla. **Ojo:** mientras
+   `SUPER.abierto` sea `false`, Crowel **no sale sin su código** (ni el finde): hay que meter el código de Crowel o el
+   de la Súper actualización. Siempre acaba lo que
    dice con «kre kre kre kre…». También hecho: el **menú de misiones** (`MISIONES_CROWEL` en `config.js`; duran hasta que
    acaba el fin de semana; la primera: 50 cintas donde salga Hoppy → girasol en maceta), las **reliquias** (`RELIQUIAS`:
    van al inventario, se cuentan en la esquina del lobby y se venden en la tienda de Tarda, botón «Vender»). Crowel se
