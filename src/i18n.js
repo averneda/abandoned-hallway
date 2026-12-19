@@ -144,7 +144,8 @@ const dict = {
     'shop.deposit': 'Depositar cintas',
     'shop.characters': 'Cambiar personaje',
     'shop.pick': 'Elige una opción',
-    'cuervo.hola': '¡Kraaa! Soy Crowel. Vengo los fines de semana con mis cosas brillantes… y con misiones. Tráeme lo que te pida y te daré algo a cambio.', 'cuervo.misiones': 'Misiones', 'cuervo.pronto': '¡Kraaa! Mis misiones llegarán muy pronto…',
+    // Crowel siempre acaba lo que dice con su muletilla: «kre kre kre kre…» (Elora)
+    'cuervo.hola': 'Soy Crowel. Vengo los fines de semana con mis cosas brillantes… y con misiones. Tráeme lo que te pida y te daré algo a cambio. Kre kre kre kre…', 'cuervo.misiones': 'Misiones', 'cuervo.pronto': 'Mis misiones llegarán muy pronto. Kre kre kre kre…',
     'shop.tiendaTitulo': 'TIENDA DE TARDA', 'shop.diarios': 'Diarios',
     'diarios.titulo': 'DIARIOS', 'diarios.cuantas': 'Tienes {n} de {total} páginas. Se encuentran en los pasillos… y son muy raras.',
     'diarios.pagina': 'Diario de {quien} · página {n}', 'diarios.de': 'Diario de {quien}', 'diarios.sigue': 'Aún no tienes esta página. ¡Sigue buscando!', 'diarios.numero': 'Página {n} de {total}', 'diarios.ninguna': 'Todavía no has encontrado ninguna página de este diario…', 'diarios.falta': 'Todavía no has encontrado esta página.',
@@ -644,7 +645,7 @@ const dict = {
     'shop.deposit': 'Drop off tapes',
     'shop.characters': 'Change character',
     'shop.pick': 'Pick an option',
-    'cuervo.hola': "Kraaa! I'm Crowel. I come at weekends with my shiny things… and with missions. Bring me what I ask for and I'll give you something in return.", 'cuervo.misiones': 'Missions', 'cuervo.pronto': 'Kraaa! My missions are coming very soon…',
+    'cuervo.hola': "I'm Crowel. I come at weekends with my shiny things… and with missions. Bring me what I ask for and I'll give you something in return. Kre kre kre kre…", 'cuervo.misiones': 'Missions', 'cuervo.pronto': 'My missions are coming very soon. Kre kre kre kre…',
     'shop.tiendaTitulo': "TARDA'S SHOP", 'shop.diarios': 'Diaries',
     'diarios.titulo': 'DIARIES', 'diarios.cuantas': 'You have {n} of {total} pages. They are found in the hallways… and they are very rare.',
     'diarios.pagina': "{quien}'s diary · page {n}", 'diarios.de': "{quien}'s diary", 'diarios.sigue': "You don't have this page yet. Keep looking!", 'diarios.numero': 'Page {n} of {total}', 'diarios.ninguna': "You haven't found any page of this diary yet…", 'diarios.falta': "You haven't found this page yet.",
