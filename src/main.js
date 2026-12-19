@@ -272,6 +272,11 @@ function gotoLobby(abrir) {
       lobby.paused = true;
       ui.showPause({ menuLabel: 'pause.mainMenu', onResume: () => { ui.clear(); lobby.paused = false; input.clear(); }, onMenu: gotoMenu });
     },
+    // Crowel, el cuervo de las misiones (Elora): los fines de semana, con la Súper actualización (o su código)
+    onCuervo: superAbierta() ? () => {
+      lobby.paused = true;
+      ui.showCuervo({ onClose: () => { ui.clear(); lobby.paused = false; input.clear(); } });
+    } : null,
     onShop: () => {
       lobby.paused = true;
       const close = () => { ui.clear(); lobby.paused = false; input.clear(); };

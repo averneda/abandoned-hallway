@@ -355,3 +355,6 @@ button.cartel-x:hover, button.cartel-x:focus-visible { background: #fff6dc; colo
 .screen .diario-sigue { margin: 0; font: 700 14px/20px "Comic Sans MS", "Chalkboard SE", "Segoe Print", sans-serif; color: #8c7c60; }
 .diario-flecha { font-size: 26px; padding: 10px 18px !important; min-width: 0 !important; width: auto !important; }
 .diario-flecha:disabled { opacity: 0.3; }
+/* Crowel, el cuervo de las misiones (Elora) */
+.screen .cuervo-texto { color: #f1e6ff; font-size: 18px; font-weight: 700; max-width: 320px; min-height: 120px; margin: 0; line-height: 1.4; }
+.cuervo-dibujo { width: 300px; height: 300px; }

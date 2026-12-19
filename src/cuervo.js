@@ -1,4 +1,4 @@
-// El cuervo de la tienda de los fines de semana (idea de Elora, 19-12-2026): viene los fines de semana, te da misiones
+// Crowel, el cuervo de la tienda de los fines de semana (idea de Elora, 19-12-2026): viene los fines de semana, te da misiones
 // y te intercambia sus objetos. Lleva un vestido largo y misterioso. Dibujo de Clad, para que Elora lo corrija
 // [PROVISIONAL]. Mismo tamaño que los personajes: los pies en y = 10 y la cabeza por y = -14.
 const dot = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); };

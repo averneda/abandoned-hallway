@@ -10,6 +10,7 @@ import { music } from './music.js';
 import { casillas, estadoCasilla, textoDia, hoyJuego } from './adviento.js';
 import { cancionLobby } from './lobby.js';
 import { minSeg } from './almohadas.js';
+import { drawCuervo } from './cuervo.js';
 import { ADORNOS, SECCIONES, PUNTAS, adorno, drawAdorno, drawPunta, drawArbolCompleto, puedeIr, esGrande, puntosNuevos, TAM_ADORNO, MACETAS_ORDEN, drawMaceta } from './adornos.js';
 
 // ---- nombres de las cintas (Elora): quien juega puede ponerle nombre a cada cinta; se guarda en
@@ -997,6 +998,38 @@ export class UI {
     this.root.appendChild(s);
     jugar.focus();
     this.keyHandler = (e) => { if (e.code === 'Escape') onClose(); };
+  }
+
+  // Crowel, el cuervo de las misiones (Elora): sale los fines de semana y habla abriendo el pico. Las misiones, muy pronto.
+  showCuervo({ onClose }) {
+    this.clear();
+    const s = this.el('div', 'screen opaque online cuervo-menu');
+    s.appendChild(this.el('h2', 'online-titulo', '🐦‍⬛ CROWEL'));
+    const cuerpo = this.el('div', 'online-cuerpo');
+    const cv = document.createElement('canvas'); cv.width = 300; cv.height = 300; cv.className = 'online-dibujo cuervo-dibujo';
+    const x = cv.getContext('2d');
+    const lado = this.el('div', 'online-botones');
+    const texto = this.el('p', 'cuervo-texto', '');
+    const frase = t('cuervo.hola');
+    let i = 0, t0 = performance.now();
+    const pinta = () => {
+      if (!cv.isConnected) return;
+      const ahora = (performance.now() - t0) / 1000;
+      if (i < frase.length) { i = Math.min(frase.length, Math.floor(ahora * 32)); texto.textContent = frase.slice(0, i); }
+      const habla = i < frase.length ? (Math.sin(ahora * 16) + 1) / 2 : 0;
+      x.clearRect(0, 0, 300, 300); x.save(); x.translate(150, 210); x.scale(8, 8);
+      drawCuervo(x, 0, 0, 'down', ahora * 1.2, { habla, sinSuelo: true }); x.restore();
+      requestAnimationFrame(pinta);
+    };
+    requestAnimationFrame(pinta);
+    const nota = this.el('p', 'small note-inline online-nota', '');
+    const misiones = this.button('📜 ' + t('cuervo.misiones'), () => { nota.textContent = '🐦‍⬛ ' + t('cuervo.pronto'); nota.classList.remove('shake'); void nota.offsetWidth; nota.classList.add('shake'); }, true);
+    lado.append(texto, misiones, nota);
+    cuerpo.append(cv, lado);
+    s.append(cuerpo, this.button(t('shop.close'), onClose));
+    this.root.appendChild(s);
+    misiones.focus();
+    this.keyHandler = (e) => { if (e.code === 'Escape' || e.code === 'KeyE') onClose(); };
   }
 
   showOnline(onBack, amigos = false) {
