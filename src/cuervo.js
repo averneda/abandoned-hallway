@@ -69,21 +69,26 @@ export function drawCuervo(ctx, x, y, facing = 'down', walk = 0, opts = {}) {
     ctx.fillStyle = TINTA; dot(ctx, hx + lado * 2.9, hy - 1.5, 1.05);
     ctx.fillStyle = '#fff'; dot(ctx, hx + lado * 2.5, hy - 2, 0.4);
     ctx.fillStyle = '#6e6a74';
-    // la parte de abajo del pico: al hablar baja y se ve la boca por dentro
-    if (abre > 0.05) {
-      ctx.fillStyle = '#7a1a24';
-      ctx.beginPath(); ctx.moveTo(hx + lado * 5.4, hy + 1.2); ctx.lineTo(hx + lado * 11, hy + 1.8); ctx.lineTo(hx + lado * 9.6, hy + 2 + abre * 3); ctx.lineTo(hx + lado * 5.6, hy + 2.2 + abre * 1.6); ctx.closePath(); ctx.fill();
+    if (abre <= 0.05) {
+      // callado: el pico de una sola pieza, sin raya (Elora)
+      ctx.fillStyle = '#6e6a74';
+      ctx.beginPath(); ctx.moveTo(hx + lado * 5.2, hy - 0.6);
+      ctx.quadraticCurveTo(hx + lado * 10, hy - 0.4, hx + lado * 12.4, hy + 2.4);
+      ctx.quadraticCurveTo(hx + lado * 9, hy + 3, hx + lado * 5.6, hy + 3.4); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = TINTA; ctx.lineWidth = 0.4; ctx.stroke();
+    } else {
+      // hablando: la parte de abajo del pico baja (de lado, sin lo rojo de la boca: Elora)
+      ctx.fillStyle = '#5e5a64';
+      ctx.beginPath(); ctx.moveTo(hx + lado * 5.6, hy + 1.6 + abre * 1.4);
+      ctx.quadraticCurveTo(hx + lado * 8.6, hy + 2 + abre * 2.6, hx + lado * 10.6, hy + 2.2 + abre * 3.2);
+      ctx.quadraticCurveTo(hx + lado * 8.2, hy + 3.4 + abre * 3, hx + lado * 5.6, hy + 3.4 + abre * 1.6); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = TINTA; ctx.lineWidth = 0.4; ctx.stroke();
+      ctx.fillStyle = '#6e6a74';
+      ctx.beginPath(); ctx.moveTo(hx + lado * 5.2, hy - 0.6);
+      ctx.quadraticCurveTo(hx + lado * 10, hy - 0.4, hx + lado * 12.4, hy + 2.4);
+      ctx.quadraticCurveTo(hx + lado * 9, hy + 1.6, hx + lado * 5.6, hy + 1.8); ctx.closePath(); ctx.fill();
+      ctx.stroke();
     }
-    ctx.fillStyle = '#5e5a64';
-    ctx.beginPath(); ctx.moveTo(hx + lado * 5.6, hy + 1.6 + abre * 1.4);
-    ctx.quadraticCurveTo(hx + lado * 8.6, hy + 2 + abre * 2.6, hx + lado * 10.6, hy + 2.2 + abre * 3.2);
-    ctx.quadraticCurveTo(hx + lado * 8.2, hy + 3.4 + abre * 3, hx + lado * 5.6, hy + 3.4 + abre * 1.6); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = TINTA; ctx.lineWidth = 0.4; ctx.stroke();
-    ctx.fillStyle = '#6e6a74';
-    ctx.beginPath(); ctx.moveTo(hx + lado * 5.2, hy - 0.6);
-    ctx.quadraticCurveTo(hx + lado * 10, hy - 0.4, hx + lado * 12.4, hy + 2.4);
-    ctx.quadraticCurveTo(hx + lado * 9, hy + 1.6, hx + lado * 5.6, hy + 1.8); ctx.closePath(); ctx.fill();
-    ctx.stroke();
   } else {
     // de frente: los ojos, uno brillante y listo y el otro medio cerrado (misterioso), y el pico hacia abajo
     ctx.fillStyle = '#f2e9c9'; dot(ctx, hx - 2.8, hy - 1.2, 1.8);
@@ -92,17 +97,21 @@ export function drawCuervo(ctx, x, y, facing = 'down', walk = 0, opts = {}) {
     ctx.fillStyle = '#f2e9c9'; dot(ctx, hx + 2.8, hy - 1.2, 1.8);
     ctx.fillStyle = TINTA; dot(ctx, hx + 3.1, hy - 1, 1);
     ctx.fillStyle = pluma; ctx.beginPath(); ctx.ellipse(hx + 2.8, hy - 2.3, 2.1, 1.3, 0, Math.PI, Math.PI * 2); ctx.fill();   // el párpado
-    // el pico hacia abajo; al hablar se abre y se ve la boca por dentro
-    if (abre > 0.05) {
+    // el pico hacia abajo: callado, de una sola pieza (sin raya, Elora); al hablar se abre y se ve la boca por dentro
+    if (abre <= 0.05) {
+      ctx.fillStyle = '#6e6a74';
+      ctx.beginPath(); ctx.moveTo(hx - 2.2, hy + 1); ctx.lineTo(hx + 2.2, hy + 1); ctx.quadraticCurveTo(hx + 0.9, hy + 3.4, hx, hy + 5.8); ctx.quadraticCurveTo(hx - 0.9, hy + 3.4, hx - 2.2, hy + 1); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = TINTA; ctx.lineWidth = 0.4; ctx.stroke();
+    } else {
       ctx.fillStyle = '#7a1a24';
       ctx.beginPath(); ctx.ellipse(hx, hy + 3.2, 1.5, 0.6 + abre * 1.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#5e5a64';   // la parte de abajo
+      ctx.beginPath(); ctx.moveTo(hx - 1.6, hy + 3 + abre * 1.6); ctx.lineTo(hx + 1.6, hy + 3 + abre * 1.6); ctx.lineTo(hx, hy + 5.6 + abre * 2.2); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = TINTA; ctx.lineWidth = 0.4; ctx.stroke();
+      ctx.fillStyle = '#6e6a74';   // la parte de arriba
+      ctx.beginPath(); ctx.moveTo(hx - 2.2, hy + 1); ctx.lineTo(hx + 2.2, hy + 1); ctx.quadraticCurveTo(hx + 0.8, hy + 3.2, hx, hy + 5.2 - abre * 1.4); ctx.quadraticCurveTo(hx - 0.8, hy + 3.2, hx - 2.2, hy + 1); ctx.closePath(); ctx.fill();
+      ctx.stroke();
     }
-    ctx.fillStyle = '#5e5a64';   // la parte de abajo
-    ctx.beginPath(); ctx.moveTo(hx - 1.6, hy + 3 + abre * 1.6); ctx.lineTo(hx + 1.6, hy + 3 + abre * 1.6); ctx.lineTo(hx, hy + 5.6 + abre * 2.2); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = TINTA; ctx.lineWidth = 0.4; ctx.stroke();
-    ctx.fillStyle = '#6e6a74';   // la parte de arriba
-    ctx.beginPath(); ctx.moveTo(hx - 2.2, hy + 1); ctx.lineTo(hx + 2.2, hy + 1); ctx.quadraticCurveTo(hx + 0.8, hy + 3.2, hx, hy + 5.2 - abre * 1.4); ctx.quadraticCurveTo(hx - 0.8, hy + 3.2, hx - 2.2, hy + 1); ctx.closePath(); ctx.fill();
-    ctx.stroke();
   }
   // un colgante dorado con forma de luna
   ctx.fillStyle = borde; dot(ctx, 0, -6.6, 1.3); ctx.fillStyle = tela; dot(ctx, 0.6, -6.9, 1.05);
