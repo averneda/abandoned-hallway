@@ -228,8 +228,15 @@ function pezPeluche(c) {
   c.strokeStyle = '#2a1d2a'; c.lineWidth = 0.6; for (const a of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4]) { c.beginPath(); c.moveTo(-11 + Math.cos(a) * 0.9, -3 + Math.sin(a) * 0.9); c.lineTo(-11 - Math.cos(a) * 0.9, -3 - Math.sin(a) * 0.9); c.stroke(); }
   c.strokeStyle = '#a2452a'; c.lineWidth = 0.9; c.beginPath(); c.arc(-17, 3, 2, -0.6 * Math.PI, 0.4 * Math.PI); c.stroke();
   c.fillStyle = 'rgba(240,110,120,0.5)'; c.beginPath(); c.ellipse(-12, 3, 2.2, 1.3, 0, 0, Math.PI * 2); c.fill();   // mofletes
-  // la etiqueta de peluche
-  c.fillStyle = '#fff'; c.fillRect(10, 5, 5, 4); c.strokeStyle = '#d64f6a'; c.lineWidth = 0.5; c.strokeRect(10, 5, 5, 4);
+  // la etiqueta de peluche: una tira de tela cosida en la costura de abajo que cuelga, con un corazón y letritas
+  c.save(); c.translate(8, 10.5); c.rotate(0.35);
+  c.fillStyle = '#fdfbf5'; c.beginPath(); c.moveTo(-2.6, 0); c.lineTo(2.6, 0); c.lineTo(2.9, 11); c.lineTo(0, 12.4); c.lineTo(-2.9, 11); c.closePath(); c.fill();
+  c.strokeStyle = '#b9b2a4'; c.lineWidth = 0.4; c.stroke();
+  c.fillStyle = 'rgba(0,0,0,0.12)'; c.fillRect(-2.6, 0, 5.2, 1.3);   // el pliegue donde está cosida
+  c.fillStyle = '#d64f6a'; c.beginPath(); c.moveTo(0, 5.2); c.bezierCurveTo(-2.2, 3.4, -1.2, 1.9, 0, 3.1); c.bezierCurveTo(1.2, 1.9, 2.2, 3.4, 0, 5.2); c.fill();   // corazón
+  c.fillStyle = '#8b8577'; for (const y of [6.8, 8.2, 9.6]) c.fillRect(-1.8, y, 3.6 - (y > 9 ? 1.2 : 0), 0.45);   // letritas
+  c.restore();
+  c.strokeStyle = '#c47a26'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(5.5, 10.8); c.lineTo(10.5, 12.6); c.stroke();   // la puntada que la sujeta
   c.restore();
 }
 
