@@ -243,49 +243,48 @@ function pezPeluche(c) {
 
 // el cargador de móvil con pegatinas de lagarto y cocodrilo (Elora)
 function cargadorPegatinas(c) {
-  c.save(); c.translate(0, 2);
-  // el cable: curva suave hacia abajo
-  c.strokeStyle = '#555'; c.lineWidth = 2; c.lineCap = 'round';
-  c.beginPath(); c.moveTo(0, 14); c.quadraticCurveTo(14, 22, 10, 30); c.stroke();
-  // el conector del cable (USB-C)
-  c.fillStyle = '#888'; c.beginPath(); rr(c, 7, 28, 6, 4, 1); c.fill();
-  // el cuerpo del cargador: rectángulo redondeado blanco
-  c.fillStyle = '#f4f4f4'; c.beginPath(); rr(c, -12, -16, 24, 32, 4); c.fill();
-  c.strokeStyle = TINTA; c.lineWidth = 0.8; c.beginPath(); rr(c, -12, -16, 24, 32, 4); c.stroke();
-  // el borde brillante
-  c.fillStyle = 'rgba(255,255,255,0.6)'; c.fillRect(-10, -14, 5, 28);
-  // pegatina de lagarto (verde, arriba a la izquierda)
-  c.save(); c.translate(-3, -6); c.rotate(-0.2);
-  c.fillStyle = '#5cb85c';
-  c.beginPath(); c.ellipse(0, 0, 5, 3.2, 0, 0, Math.PI * 2); c.fill(); // cuerpo
-  c.beginPath(); c.ellipse(-5.5, -1, 2.2, 1.8, 0, 0, Math.PI * 2); c.fill(); // cabeza
-  c.fillStyle = '#3a8a3a'; c.beginPath(); c.arc(-6.5, -1.5, 0.6, 0, Math.PI * 2); c.fill(); // ojo
-  c.strokeStyle = '#3a8a3a'; c.lineWidth = 0.8;
-  c.beginPath(); c.moveTo(5, 0); c.quadraticCurveTo(9, -2, 10, 1); c.stroke(); // cola
-  for (const [x, y, a] of [[-3, 3, 0.4], [2, 3, -0.3], [-3, -3, -0.4], [2, -3, 0.3]]) {
-    c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 3, y + Math.sin(a) * 3); c.stroke(); // patas
+  c.save(); c.translate(0, -2);
+  // el cable que sale por abajo, con curva
+  c.strokeStyle = '#666'; c.lineWidth = 2.2; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(0, 18); c.quadraticCurveTo(8, 28, 16, 32); c.stroke();
+  // el conector USB al final del cable
+  c.fillStyle = '#999'; c.beginPath(); rr(c, 14, 30, 5, 3, 1); c.fill();
+  c.strokeStyle = '#666'; c.lineWidth = 0.6; c.beginPath(); rr(c, 14, 30, 5, 3, 1); c.stroke();
+  // el bloque del cargador: forma de cubo con perspectiva (el típico cuadrado gordito)
+  c.fillStyle = '#f0f0f0'; c.beginPath(); rr(c, -15, -18, 30, 36, 5); c.fill();
+  c.strokeStyle = TINTA; c.lineWidth = 0.9; c.beginPath(); rr(c, -15, -18, 30, 36, 5); c.stroke();
+  // las clavijas arriba (las patitas del enchufe)
+  c.fillStyle = '#aaa'; c.strokeStyle = '#777'; c.lineWidth = 0.7;
+  c.fillRect(-7, -24, 3, 8); c.strokeRect(-7, -24, 3, 8);
+  c.fillRect(4, -24, 3, 8); c.strokeRect(4, -24, 3, 8);
+  // brillo lateral
+  c.fillStyle = 'rgba(255,255,255,0.5)'; c.fillRect(-13, -15, 4, 30);
+  // pegatina de lagarto (verde clarito, arriba)
+  c.save(); c.translate(-2, -5); c.rotate(-0.15);
+  c.fillStyle = '#6dcf6d';
+  c.beginPath(); c.ellipse(0, 0, 6, 3.5, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(-6.5, -0.8, 2.6, 2, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#222'; c.beginPath(); c.arc(-7.6, -1.5, 0.7, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = '#3a9a3a'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(6, 0); c.quadraticCurveTo(11, -3, 12, 0); c.stroke();
+  for (const [x, y, a] of [[-3, 3.5, 0.5], [3, 3.5, -0.4], [-3, -3.5, -0.5], [3, -3.5, 0.4]]) {
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 3.5, y + Math.sin(a) * 3.5); c.stroke();
   }
   c.restore();
-  // pegatina de cocodrilo (más oscuro, abajo a la derecha)
-  c.save(); c.translate(3, 6); c.rotate(0.15);
-  c.fillStyle = '#3d7a3d';
-  c.beginPath(); c.ellipse(0, 0, 6, 2.8, 0, 0, Math.PI * 2); c.fill(); // cuerpo
-  // hocico largo
-  c.beginPath(); c.moveTo(-6, -1.5); c.lineTo(-11, -0.8); c.lineTo(-11, 0.8); c.lineTo(-6, 1.5); c.closePath(); c.fill();
-  c.fillStyle = '#2a5a2a'; c.beginPath(); c.arc(-9, -0.8, 0.5, 0, Math.PI * 2); c.fill(); // ojo
-  // dientes
+  // pegatina de cocodrilo (más oscuro, abajo)
+  c.save(); c.translate(1, 9); c.rotate(0.1);
+  c.fillStyle = '#3d8a3d';
+  c.beginPath(); c.ellipse(0, 0, 7, 3, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.moveTo(-7, -1.8); c.lineTo(-13, -1); c.lineTo(-13, 1); c.lineTo(-7, 1.8); c.closePath(); c.fill();
+  c.fillStyle = '#222'; c.beginPath(); c.arc(-10.5, -1.2, 0.6, 0, Math.PI * 2); c.fill();
   c.fillStyle = '#fff';
-  for (let x = -10; x < -6; x += 1.5) { c.beginPath(); c.moveTo(x, 0.8); c.lineTo(x + 0.5, 2); c.lineTo(x + 1, 0.8); c.fill(); }
-  c.strokeStyle = '#2a5a2a'; c.lineWidth = 0.7;
-  c.beginPath(); c.moveTo(6, 0); c.quadraticCurveTo(10, 1, 11, -1); c.stroke(); // cola
-  for (const [x, y, a] of [[-3, 2.8, 0.5], [3, 2.8, -0.3], [-3, -2.8, -0.5], [3, -2.8, 0.3]]) {
-    c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 2.5, y + Math.sin(a) * 2.5); c.stroke(); // patas
+  for (let x = -12; x < -7; x += 1.8) { c.beginPath(); c.moveTo(x, 1); c.lineTo(x + 0.6, 2.4); c.lineTo(x + 1.2, 1); c.fill(); }
+  c.strokeStyle = '#2a6a2a'; c.lineWidth = 0.9;
+  c.beginPath(); c.moveTo(7, 0); c.quadraticCurveTo(12, 1.5, 13, -1); c.stroke();
+  for (const [x, y, a] of [[-4, 3, 0.5], [4, 3, -0.4], [-4, -3, -0.5], [4, -3, 0.4]]) {
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 3, y + Math.sin(a) * 3); c.stroke();
   }
   c.restore();
-  // el rayo de electricidad en el centro
-  c.fillStyle = '#ffd84a'; c.strokeStyle = '#c9a010'; c.lineWidth = 0.6;
-  c.beginPath(); c.moveTo(-1.5, -14); c.lineTo(2, -8); c.lineTo(-0.5, -8); c.lineTo(1.5, -2); c.lineTo(-2, -8); c.lineTo(0.5, -8); c.closePath();
-  c.fill(); c.stroke();
   c.restore();
 }
 
