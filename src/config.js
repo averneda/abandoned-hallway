@@ -403,6 +403,8 @@ export const RELIQUIAS = [
   { id: 'regaloCuidado', emoji: '🎁', valor: 10 }, { id: 'regaloFlor', emoji: '🎁', valor: 30 }, { id: 'regaloOro', emoji: '🎁', valor: 50 },
   { id: 'bolitasPulpo', emoji: '🍢', valor: 50 },   // Elora: un plato de takoyakis (bolitas de pulpo en un pinchito) [PROVISIONAL: el premio y el valor]
   { id: 'pezPeluche', emoji: '🐟', valor: 40 },   // Elora: un pececito de peluche (vale 40, lo decidió ella)
+  { id: 'cargadorPegatinas', emoji: '🔌', valor: 30 },   // Elora: un cargador con pegatinas de lagarto y cocodrilo
+  { id: 'cuadernoInstituto', emoji: '📓', valor: 20 },    // Elora: un cuaderno del instituto (se dan 2)
 ];
 // el regalo que da Crowel por un adorno, según sus puntos (Elora)
 export function regaloPorAdorno(puntos) {
@@ -424,6 +426,8 @@ export const MISIONES_CROWEL = [
   // tipo 'alguitas': alguitas digitales, el dinero del minijuego de la pecera de Oct; al pasarlo te da 5 (no son reales) (Elora)
   { id: 'alguitas5', tipo: 'alguitas', cantidad: 5, premio: 'pezPeluche' },
   { id: 'gec30', tipo: 'cintas', grabacion: 1, cantidad: 30, premio: 'ruedaSkate', premioN: 3 },   // 30 cintas de Gec (y Draila) → 3 ruedas (Elora)
+  { id: 'draila20cargador', tipo: 'cintas', grabacion: 1, cantidad: 20, premio: 'cargadorPegatinas' },   // 20 cintas de Draila → cargador con pegatinas (Elora)
+  { id: 'draila20cuadernos', tipo: 'cintas', grabacion: 1, cantidad: 20, premio: 'cuadernoInstituto', premioN: 2 },   // 20 cintas de Draila → 2 cuadernos del instituto (Elora)
 ];
 // Las misiones de este fin de semana (Elora): 3 al azar, distintas entre sí; en otro fin de semana pueden volver a salir.
 // Mientras haya 3 o menos, salen todas. El azar depende del fin de semana, así que es el mismo todo el fin de semana.

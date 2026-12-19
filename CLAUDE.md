@@ -84,7 +84,8 @@ juego cambie de fase (alfa / beta).
    que elijas → un regalo según sus puntos (medio roto 1, manchado 3, bien cuidado 10, con florecita 30, de oro 50).
    Séptima: 2 engranajes de la Bloody Oct (cuando te atrapa se le cae 1; con mucha suerte, 2) → plato de takoyakis
    (50) [PROVISIONAL]. Octava: 5 alguitas digitales (el dinero del minijuego de la pecera de Oct: te da 5 al pasarlo)
-   → pececito de peluche (40). Falta una misión más (la novena): Elora la contará otro día.
+   → pececito de peluche (40). Novena: 20 cintas de Draila (grabación 1, la de Gec y Draila) → cargador con
+   pegatinas de lagarto y cocodrilo (30). Décima: 20 cintas de Draila → 2 cuadernos del instituto (20 cada uno).
    Las reliquias se dibujan en `src/reliquias.js`.
 
 ## Cosas del juego que conviene saber

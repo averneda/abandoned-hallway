@@ -1,6 +1,7 @@
 // Los dibujos de las reliquias de Crowel (Elora: en vez del emoji, un girasol en una maceta de verdad).
 // drawReliquia(ctx, id, cx, cy, tam): dibuja la reliquia centrada en (cx, cy), de unos `tam` px de alto.
 const TINTA = '#3a2418';
+function rr(c, x, y, w, h, r) { c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
 function maceta(c) {
   // la maceta de barro, como la de Hoppy: más ancha arriba, con el borde
@@ -240,6 +241,82 @@ function pezPeluche(c) {
   c.restore();
 }
 
+// el cargador de móvil con pegatinas de lagarto y cocodrilo (Elora)
+function cargadorPegatinas(c) {
+  c.save(); c.translate(0, 2);
+  // el cable: curva suave hacia abajo
+  c.strokeStyle = '#555'; c.lineWidth = 2; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(0, 14); c.quadraticCurveTo(14, 22, 10, 30); c.stroke();
+  // el conector del cable (USB-C)
+  c.fillStyle = '#888'; c.beginPath(); rr(c, 7, 28, 6, 4, 1); c.fill();
+  // el cuerpo del cargador: rectángulo redondeado blanco
+  c.fillStyle = '#f4f4f4'; c.beginPath(); rr(c, -12, -16, 24, 32, 4); c.fill();
+  c.strokeStyle = TINTA; c.lineWidth = 0.8; c.beginPath(); rr(c, -12, -16, 24, 32, 4); c.stroke();
+  // el borde brillante
+  c.fillStyle = 'rgba(255,255,255,0.6)'; c.fillRect(-10, -14, 5, 28);
+  // pegatina de lagarto (verde, arriba a la izquierda)
+  c.save(); c.translate(-3, -6); c.rotate(-0.2);
+  c.fillStyle = '#5cb85c';
+  c.beginPath(); c.ellipse(0, 0, 5, 3.2, 0, 0, Math.PI * 2); c.fill(); // cuerpo
+  c.beginPath(); c.ellipse(-5.5, -1, 2.2, 1.8, 0, 0, Math.PI * 2); c.fill(); // cabeza
+  c.fillStyle = '#3a8a3a'; c.beginPath(); c.arc(-6.5, -1.5, 0.6, 0, Math.PI * 2); c.fill(); // ojo
+  c.strokeStyle = '#3a8a3a'; c.lineWidth = 0.8;
+  c.beginPath(); c.moveTo(5, 0); c.quadraticCurveTo(9, -2, 10, 1); c.stroke(); // cola
+  for (const [x, y, a] of [[-3, 3, 0.4], [2, 3, -0.3], [-3, -3, -0.4], [2, -3, 0.3]]) {
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 3, y + Math.sin(a) * 3); c.stroke(); // patas
+  }
+  c.restore();
+  // pegatina de cocodrilo (más oscuro, abajo a la derecha)
+  c.save(); c.translate(3, 6); c.rotate(0.15);
+  c.fillStyle = '#3d7a3d';
+  c.beginPath(); c.ellipse(0, 0, 6, 2.8, 0, 0, Math.PI * 2); c.fill(); // cuerpo
+  // hocico largo
+  c.beginPath(); c.moveTo(-6, -1.5); c.lineTo(-11, -0.8); c.lineTo(-11, 0.8); c.lineTo(-6, 1.5); c.closePath(); c.fill();
+  c.fillStyle = '#2a5a2a'; c.beginPath(); c.arc(-9, -0.8, 0.5, 0, Math.PI * 2); c.fill(); // ojo
+  // dientes
+  c.fillStyle = '#fff';
+  for (let x = -10; x < -6; x += 1.5) { c.beginPath(); c.moveTo(x, 0.8); c.lineTo(x + 0.5, 2); c.lineTo(x + 1, 0.8); c.fill(); }
+  c.strokeStyle = '#2a5a2a'; c.lineWidth = 0.7;
+  c.beginPath(); c.moveTo(6, 0); c.quadraticCurveTo(10, 1, 11, -1); c.stroke(); // cola
+  for (const [x, y, a] of [[-3, 2.8, 0.5], [3, 2.8, -0.3], [-3, -2.8, -0.5], [3, -2.8, 0.3]]) {
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 2.5, y + Math.sin(a) * 2.5); c.stroke(); // patas
+  }
+  c.restore();
+  // el rayo de electricidad en el centro
+  c.fillStyle = '#ffd84a'; c.strokeStyle = '#c9a010'; c.lineWidth = 0.6;
+  c.beginPath(); c.moveTo(-1.5, -14); c.lineTo(2, -8); c.lineTo(-0.5, -8); c.lineTo(1.5, -2); c.lineTo(-2, -8); c.lineTo(0.5, -8); c.closePath();
+  c.fill(); c.stroke();
+  c.restore();
+}
+
+// un cuaderno del instituto con espiral y portada de colores (Elora)
+function cuadernoInstituto(c) {
+  c.save(); c.translate(0, 0);
+  // la portada: un rectángulo de color con esquinas redondeadas
+  c.fillStyle = '#5b8dd9'; c.beginPath(); rr(c, -14, -18, 28, 36, 3); c.fill();
+  c.strokeStyle = TINTA; c.lineWidth = 0.8; c.beginPath(); rr(c, -14, -18, 28, 36, 3); c.stroke();
+  // franja de color más oscura arriba
+  c.fillStyle = '#3a6bb5'; c.beginPath(); rr(c, -14, -18, 28, 10, 3); c.fill();
+  c.fillStyle = '#3a6bb5'; c.fillRect(-14, -12, 28, 4);
+  // etiqueta blanca para el nombre
+  c.fillStyle = '#fff'; c.beginPath(); rr(c, -9, -4, 18, 12, 2); c.fill();
+  c.strokeStyle = '#aaa'; c.lineWidth = 0.4; c.beginPath(); rr(c, -9, -4, 18, 12, 2); c.stroke();
+  // rayitas en la etiqueta (simulan texto)
+  c.fillStyle = '#bbb';
+  c.fillRect(-6, -1, 12, 0.8); c.fillRect(-6, 1.5, 9, 0.8); c.fillRect(-6, 4, 10, 0.8);
+  // la espiral a la izquierda
+  c.strokeStyle = '#888'; c.lineWidth = 1.2;
+  for (let y = -15; y <= 14; y += 4) {
+    c.beginPath(); c.arc(-14, y, 2.5, -Math.PI * 0.5, Math.PI * 0.5); c.stroke();
+  }
+  // una estrellita decorativa en la esquina
+  c.fillStyle = '#ffd84a';
+  c.save(); c.translate(8, 13);
+  for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5 - Math.PI / 2; c.beginPath(); c.lineTo(Math.cos(a) * 3, Math.sin(a) * 3); c.lineTo(Math.cos(a + Math.PI / 5) * 1.2, Math.sin(a + Math.PI / 5) * 1.2); c.lineTo(0, 0); c.fill(); }
+  c.restore();
+  c.restore();
+}
+
 export function drawReliquia(ctx, id, cx, cy, tam) {
   ctx.save(); ctx.translate(cx, cy); const k = tam / 64; ctx.scale(k, k); ctx.translate(0, 6);
   if (id === 'girasolMaceta') { girasol(ctx); maceta(ctx); }
@@ -251,6 +328,8 @@ export function drawReliquia(ctx, id, cx, cy, tam) {
   else if (id.startsWith('regalo')) regalo(ctx, id);
   else if (id === 'bolitasPulpo') bolitasPulpo(ctx);
   else if (id === 'pezPeluche') pezPeluche(ctx);
+  else if (id === 'cargadorPegatinas') cargadorPegatinas(ctx);
+  else if (id === 'cuadernoInstituto') cuadernoInstituto(ctx);
   ctx.restore();
 }
 
