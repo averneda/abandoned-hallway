@@ -256,12 +256,14 @@ export function drawCharacter(ctx, ch, x, y, facing = 'down', walk = 0, jumpH = 
   const pal = opts.bloody && !colorNormal ? BLOODY : ch;
   const body = pal.color, dark = pal.dark;
   ctx.save();
-  // sombra
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.beginPath(); ctx.ellipse(x, y + 10, 12 * s, 5 * s, 0, 0, Math.PI * 2); ctx.fill();
+  // sombra (opts.sinSuelo: sin sombra ni charco, para dibujarlo solo, por ejemplo para las figuras 3D)
+  if (!opts.sinSuelo) {
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath(); ctx.ellipse(x, y + 10, 12 * s, 5 * s, 0, 0, Math.PI * 2); ctx.fill();
+  }
 
   // charco de los Bloodies: quieto en el suelo (Elora: el charco no se mueve al andar; lo que deja es el rastro)
-  if (opts.bloody) {
+  if (opts.bloody && !opts.sinSuelo) {
     ctx.fillStyle = '#7a0b12';
     ctx.beginPath(); ctx.ellipse(x, y + 11, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
     for (let i = -1; i <= 1; i++) {
