@@ -402,7 +402,7 @@ export const RELIQUIAS = [
   { id: 'regaloRoto', emoji: '🎁', valor: 1 }, { id: 'regaloManchado', emoji: '🎁', valor: 3 },
   { id: 'regaloCuidado', emoji: '🎁', valor: 10 }, { id: 'regaloFlor', emoji: '🎁', valor: 30 }, { id: 'regaloOro', emoji: '🎁', valor: 50 },
   { id: 'bolitasPulpo', emoji: '🍢', valor: 50 },   // Elora: un plato de takoyakis (bolitas de pulpo en un pinchito) [PROVISIONAL: el premio y el valor]
-  { id: 'pezPeluche', emoji: '🐟', valor: 40 },   // Elora: un pececito de peluche [PROVISIONAL: el valor]
+  { id: 'pezPeluche', emoji: '🐟', valor: 40 },   // Elora: un pececito de peluche (vale 40, lo decidió ella)
 ];
 // el regalo que da Crowel por un adorno, según sus puntos (Elora)
 export function regaloPorAdorno(puntos) {
