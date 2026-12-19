@@ -90,10 +90,11 @@ export class Lobby extends Game {
       for (let tx = 22; tx <= 25; tx++) setTile(this.level, tx, 4, T.WALL);
       for (let tx = 23; tx <= 24; tx++) setTile(this.level, tx, 3, T.WALL);
     }
-    // Crowel, el cuervo (Elora): los fines de semana, a la izquierda, con su puestecito de cosas brillantes. Va con la
-    // Súper actualización (main.js solo pasa onCuervo si está abierta o con su código)
-    this.cuervo = callbacks.onCuervo && esFinde() ? { x: 2 * TILE + TILE / 2, y: 6 * TILE + TILE / 2 } : null;
-    if (this.cuervo) { setTile(this.level, 2, 6, T.WALL); setTile(this.level, 3, 6, T.WALL); }
+    // Crowel, el cuervo (Elora): los fines de semana, con su puestecito de cosas brillantes al lado de la tienda de Tarda
+    // (a su izquierda, sin tapar la puerta). Va con la Súper actualización (main.js solo pasa onCuervo si está abierta o
+    // con su código)
+    this.cuervo = callbacks.onCuervo && esFinde() ? { x: 15 * TILE, y: 2 * TILE + TILE / 2 } : null;
+    if (this.cuervo) { setTile(this.level, 14, 2, T.WALL); setTile(this.level, 15, 2, T.WALL); }
     this.enemies = [];
     this.near = null;
     this.player.facing = 'up';
@@ -125,7 +126,7 @@ export class Lobby extends Game {
     // ¿cerca de Tarda o de la estantería?
     this.near = null;
     if (dist(p.x, p.y, this.npc.x, this.npc.y) < TILE * 1.9) this.near = 'tarda';
-    else if (this.cuervo && dist(p.x, p.y, this.cuervo.x + TILE / 2, this.cuervo.y) < TILE * 1.9) this.near = 'cuervo';
+    else if (this.cuervo && dist(p.x, p.y, this.cuervo.x, this.cuervo.y) < TILE * 1.9) this.near = 'cuervo';
     else if (this.shelf.some((v) => dist(p.x, p.y, v.x, v.y + TILE) < TILE * 1.3)) this.near = 'tapes';
     else if (this.calendario && dist(p.x, p.y, this.calendario.x, this.calendario.y + TILE * 1.5) < TILE * 1.4) this.near = 'adviento';
     else if (this.monton && dist(p.x, p.y, this.monton.x, this.monton.y) < TILE * 1.6) this.near = 'almohadas';
@@ -332,18 +333,25 @@ export class Lobby extends Game {
       const ax = this.arbol.tx * TILE + TILE / 2, ay = this.arbol.ty * TILE + TILE - 2;
       actors.push({ y: ay - 8, draw: () => this.drawArbol(ctx, ax, ay) });
     }
-    // Crowel y su puestecito: una caja de madera con sus cosas brillantes (cuando estás cerca, te habla y abre el pico)
+    // Crowel detrás de su mostrador (Elora: del mismo tamaño que el de Tarda, pero morado, como su vestido), con sus
+    // cosas brillantes encima. Cuando estás cerca, te habla y abre el pico
     if (this.cuervo) {
       const cx = this.cuervo.x, cy = this.cuervo.y;
       actors.push({ y: cy, draw: () => {
-        drawCuervo(ctx, cx, cy - 4, 'right', this.time * 1.5, { habla: this.near === 'cuervo' ? (Math.sin(this.time * 14) + 1) / 2 : 0, sinCinta: true });
-        const bx = cx + TILE - 12, by = cy - 4;
-        ctx.fillStyle = '#6b4a2b'; ctx.fillRect(bx, by, 26, 14); ctx.fillStyle = '#4a3220'; ctx.fillRect(bx, by + 4, 26, 2); ctx.fillRect(bx + 12, by, 2, 14);
-        ctx.fillStyle = '#3b2552'; ctx.fillRect(bx - 2, by - 3, 30, 4);   // el mantel morado, como su vestido
+        drawCuervo(ctx, cx, cy - 6, 'down', this.time * 1.5, { habla: this.near === 'cuervo' ? (Math.sin(this.time * 14) + 1) / 2 : 0, sinCinta: true, sinSuelo: true });
+        ctx.fillStyle = '#4a2e66'; ctx.fillRect(cx - 32, cy + 1, 64, 5);     // la tabla de arriba
+        ctx.fillStyle = '#3b2552'; ctx.fillRect(cx - 30, cy + 6, 60, 18);    // el frente
+        ctx.fillStyle = '#26173a'; ctx.fillRect(cx - 30, cy + 6, 60, 2);     // sombra bajo la tabla
+        ctx.strokeStyle = '#c9a54a'; ctx.lineWidth = 1;                       // los adornos dorados, como su vestido
+        ctx.beginPath(); ctx.moveTo(cx - 30, cy + 21); ctx.lineTo(cx + 30, cy + 21); ctx.stroke();
+        ctx.fillStyle = '#c9a54a';
+        for (const sx of [-18, 0, 18]) { ctx.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = k % 2 ? 0.9 : 2.2; ctx.lineTo(cx + sx + Math.cos(a) * rr, cy + 14 + Math.sin(a) * rr); } ctx.fill(); }
+        // encima: una cinta, unas monedas y un cristal que brilla
         const brillo = 0.6 + Math.sin(this.time * 3) * 0.4;
-        ctx.fillStyle = '#26232c'; ctx.fillRect(bx + 1, by - 7, 8, 4.6); ctx.fillStyle = '#e8e6ef'; ctx.fillRect(bx + 2, by - 6, 1.6, 1.4); ctx.fillRect(bx + 6, by - 6, 1.6, 1.4);   // una cinta
-        ctx.fillStyle = '#ffd95a'; ctx.beginPath(); ctx.arc(bx + 14, by - 4.6, 2.4, 0, Math.PI * 2); ctx.fill();   // una moneda
-        ctx.fillStyle = `rgba(150,220,255,${brillo})`; ctx.beginPath(); ctx.moveTo(bx + 21, by - 9); ctx.lineTo(bx + 24, by - 5); ctx.lineTo(bx + 21, by - 2); ctx.lineTo(bx + 18, by - 5); ctx.closePath(); ctx.fill();   // un cristal
+        ctx.fillStyle = '#26232c'; ctx.fillRect(cx - 26, cy - 5, 10, 6); ctx.fillStyle = '#e8e6ef'; ctx.fillRect(cx - 25, cy - 4, 2, 1.6); ctx.fillRect(cx - 19.5, cy - 4, 2, 1.6);
+        ctx.fillStyle = '#ffd95a'; ctx.beginPath(); ctx.ellipse(cx + 18, cy + 2, 5, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e8b83a'; ctx.beginPath(); ctx.ellipse(cx + 18, cy + 0.5, 4, 2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(150,220,255,${brillo})`; ctx.beginPath(); ctx.moveTo(cx + 27, cy - 8); ctx.lineTo(cx + 30, cy - 4); ctx.lineTo(cx + 27, cy); ctx.lineTo(cx + 24, cy - 4); ctx.closePath(); ctx.fill();
       } });
     }
     actors.sort((a, b) => a.y - b.y);
@@ -352,7 +360,7 @@ export class Lobby extends Game {
     // el nombre de Crowel encima cuando estás cerca
     if (this.near === 'cuervo') {
       ctx.fillStyle = '#fff'; ctx.font = 'bold 10px "Segoe UI", Arial'; ctx.textAlign = 'center';
-      ctx.fillText('Crowel', this.cuervo.x, this.cuervo.y - 36);
+      ctx.fillText('Crowel', this.cuervo.x, this.cuervo.y - 40);
     }
     // bocadillo de Tarda cuando estás cerca
     if (this.near === 'tarda') {
