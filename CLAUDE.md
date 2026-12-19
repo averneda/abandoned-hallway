@@ -76,7 +76,9 @@ juego cambie de fase (alfa / beta).
    van al inventario, se cuentan en la esquina del lobby y se venden en la tienda de Tarda, botón «Vender»). Crowel se
    queda las cintas que le das; las de la caja de Tarda hay que recuperarlas antes. Falta: más misiones y reliquias
    (Elora dirá cuáles). Cada fin de semana salen 3 al azar, distintas entre sí (`misionesDelFinde`). Segunda misión: 3 pelos de la Bloodie Carot o Dogy (cuando su cola te da, se te pegan 3 o 4)
-   → diamante azul y rosa (150). Las reliquias se dibujan en `src/reliquias.js`.
+   → diamante azul y rosa (150). Tercera: 3 garras de la Bloody Caty (cuando te coge, a veces se le cae una) → 3 cubos
+   de pintura dorada (150 cada uno). Cuarta: 5 pelos de Caty (cuando te coge, se te pegan 3, alguna vez 5) → bote de
+   pintura dorado (150). Las reliquias se dibujan en `src/reliquias.js`.
 
 ## Cosas del juego que conviene saber
 

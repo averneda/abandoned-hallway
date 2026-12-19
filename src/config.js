@@ -395,15 +395,18 @@ export const RELIQUIAS = [
   { id: 'girasolMaceta', emoji: '🌻', valor: 65 },   // Elora: un girasol en una maceta (de Hoppy)
   { id: 'maceta', emoji: '🪴', valor: 50 },          // Elora: una maceta donde se pueden plantar plantas bonitas
   { id: 'diamante', emoji: '💎', valor: 150 },       // Elora: un diamante azul y rosa, los colores de Carot y Dogy
-  { id: 'pinturaDorada', emoji: '🎨', valor: 200 },  // Elora: un bote de pintura dorado (de Caty, que le encanta pintar)
+  { id: 'pinturaDorada', emoji: '🎨', valor: 150 },  // Elora: un bote de pintura dorado (de Caty, que le encanta pintar)
+  { id: 'cuboDorado', emoji: '🪣', valor: 150 },     // Elora: un cubo con asa, lleno de pintura dorada
 ];
 export function reliquia(id) { return RELIQUIAS.find((r) => r.id === id) || null; }
 export const MISIONES_CROWEL = [
   { id: 'hoppy50', tipo: 'cintas', grabacion: 2, cantidad: 50, premio: 'girasolMaceta' },   // Elora (antes 100)
   // tipo 'pelos': pelos de las Bloodies Carot y Dogy; cuando su cola te da, se te pegan 3 o 4 (Elora)
   { id: 'pelos3', tipo: 'pelos', cantidad: 3, premio: 'diamante' },
-  // tipo 'garras': garras de la Bloody Caty; cuando media Caty te coge, te da 1 (y con suerte, 2) (Elora)
-  { id: 'garras2', tipo: 'garras', cantidad: 2, premio: 'pinturaDorada' },
+  // tipo 'garras': garras de la Bloody Caty; cuando media Caty te coge, a veces se le cae 1 (y con suerte, 2) (Elora)
+  { id: 'garras2', tipo: 'garras', cantidad: 3, premio: 'cuboDorado', premioN: 3 },   // (el id se queda: antes pedía 2)
+  // tipo 'pelosCaty': pelos de la Bloody Caty; cuando media Caty te coge, te da 3 (alguna vez, 5) (Elora)
+  { id: 'pelosCaty5', tipo: 'pelosCaty', cantidad: 5, premio: 'pinturaDorada' },
 ];
 // Las misiones de este fin de semana (Elora): 3 al azar, distintas entre sí; en otro fin de semana pueden volver a salir.
 // Mientras haya 3 o menos, salen todas. El azar depende del fin de semana, así que es el mismo todo el fin de semana.

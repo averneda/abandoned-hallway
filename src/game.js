@@ -506,7 +506,14 @@ export class Game {
           p.hearts -= BE.bocaDano; p.invuln = PLAYER.invuln; p.anxiety += ANXIETY.hit * 2 * this.mul('cordura');
           this.flash = 0.7; this.say(t('esp.boca'), 2.5); sfx.hurt();
           // se le cae una garra (y con suerte, dos): para Crowel (Elora)
-          if (this.cb.onGarras) { const n = Math.random() < 0.25 ? 2 : 1; this.cb.onGarras(n); this.say(t(n > 1 ? 'msg.garras2' : 'msg.garra'), 3); }
+          // la garra solo se le cae a veces (Elora; un 40 % [PROVISIONAL]) y, si cae, con suerte son dos; y siempre se te
+          // pegan 3 pelos suyos (alguna vez, 5)
+          if (this.cb.onGarras) {
+            const n = Math.random() < 0.4 ? (Math.random() < 0.25 ? 2 : 1) : 0, pc = Math.random() < 0.2 ? 5 : 3;
+            this.cb.onGarras(n, pc);
+            if (n) this.say(t(n > 1 ? 'msg.garras2' : 'msg.garra'), 3);
+            this.say(t('msg.pelosCaty', { n: pc }), 3);
+          }
         }
         if (b.coge >= BE.cogeDura) { b.coge = null; b.baja = 0.5; b.espera = BE.bocaEspera; this.cogida = null; p.invuln = PLAYER.invuln; }
         continue;
