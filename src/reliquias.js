@@ -241,6 +241,16 @@ function pezPeluche(c) {
   c.restore();
 }
 
+// pegatina con borde blanco y sombra, como las de la linterna de los trinkets (Elora)
+function pegatinaR(ctx, x, y, giro, dibujo) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(giro);
+  ctx.save(); ctx.translate(0.8, 1.2); dibujo(ctx, 'rgba(0,0,0,0.45)', 2); ctx.restore();
+  dibujo(ctx, '#ffffff', 2);
+  dibujo(ctx, null, 0);
+  ctx.restore();
+}
+function circuloR(c, x, y, r, col) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = col; c.fill(); }
+
 // el cargador de móvil con pegatinas de lagarto y cocodrilo (Elora)
 function cargadorPegatinas(c) {
   c.save(); c.translate(0, -2);
@@ -259,60 +269,70 @@ function cargadorPegatinas(c) {
   c.fillRect(4, -24, 3, 8); c.strokeRect(4, -24, 3, 8);
   // brillo lateral
   c.fillStyle = 'rgba(255,255,255,0.5)'; c.fillRect(-13, -15, 4, 30);
-  // pegatina de lagarto (verde clarito, arriba)
-  c.save(); c.translate(-2, -5); c.rotate(-0.15);
-  c.fillStyle = '#6dcf6d';
-  c.beginPath(); c.ellipse(0, 0, 6, 3.5, 0, 0, Math.PI * 2); c.fill();
-  c.beginPath(); c.ellipse(-6.5, -0.8, 2.6, 2, 0, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#222'; c.beginPath(); c.arc(-7.6, -1.5, 0.7, 0, Math.PI * 2); c.fill();
-  c.strokeStyle = '#3a9a3a'; c.lineWidth = 1;
-  c.beginPath(); c.moveTo(6, 0); c.quadraticCurveTo(11, -3, 12, 0); c.stroke();
-  for (const [x, y, a] of [[-3, 3.5, 0.5], [3, 3.5, -0.4], [-3, -3.5, -0.5], [3, -3.5, 0.4]]) {
-    c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 3.5, y + Math.sin(a) * 3.5); c.stroke();
-  }
-  c.restore();
-  // pegatina de cocodrilo (más oscuro, abajo)
-  c.save(); c.translate(1, 9); c.rotate(0.1);
-  c.fillStyle = '#3d8a3d';
-  c.beginPath(); c.ellipse(0, 0, 7, 3, 0, 0, Math.PI * 2); c.fill();
-  c.beginPath(); c.moveTo(-7, -1.8); c.lineTo(-13, -1); c.lineTo(-13, 1); c.lineTo(-7, 1.8); c.closePath(); c.fill();
-  c.fillStyle = '#222'; c.beginPath(); c.arc(-10.5, -1.2, 0.6, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#fff';
-  for (let x = -12; x < -7; x += 1.8) { c.beginPath(); c.moveTo(x, 1); c.lineTo(x + 0.6, 2.4); c.lineTo(x + 1.2, 1); c.fill(); }
-  c.strokeStyle = '#2a6a2a'; c.lineWidth = 0.9;
-  c.beginPath(); c.moveTo(7, 0); c.quadraticCurveTo(12, 1.5, 13, -1); c.stroke();
-  for (const [x, y, a] of [[-4, 3, 0.5], [4, 3, -0.4], [-4, -3, -0.5], [4, -3, 0.4]]) {
-    c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * 3, y + Math.sin(a) * 3); c.stroke();
-  }
-  c.restore();
+  // pegatina de lagarto (como la de la linterna: borde blanco y sombra)
+  pegatinaR(c, -2, -5, -0.15, (ctx, color, e) => {
+    const verde = color || '#3fae4f';
+    ctx.save(); ctx.scale(1.4, 0.8); circuloR(ctx, -0.5, 0, 3 + e, verde); ctx.restore();
+    circuloR(ctx, 5, -0.5, 2.2 + e, verde);
+    ctx.strokeStyle = verde; ctx.lineWidth = 1.2 + e; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(-5, 0); ctx.quadraticCurveTo(-9, 4, -8, -3);
+    ctx.moveTo(-2, -2); ctx.lineTo(-3.5, -5); ctx.moveTo(2, -2); ctx.lineTo(3.5, -5);
+    ctx.moveTo(-2, 2); ctx.lineTo(-3.5, 5); ctx.moveTo(2, 2); ctx.lineTo(3.5, 5); ctx.stroke();
+    if (!color) circuloR(ctx, 5.8, -1.5, 0.6, '#1c1c22');
+  });
+  // pegatina de cocodrilo (mismo estilo)
+  pegatinaR(c, 1, 8, 0.1, (ctx, color, e) => {
+    const verde = color || '#2a8a3a';
+    ctx.save(); ctx.scale(1.5, 0.7); circuloR(ctx, 0, 0, 3.5 + e, verde); ctx.restore();
+    // hocico largo
+    ctx.fillStyle = verde; ctx.beginPath();
+    ctx.moveTo(-5, -1.2 - e); ctx.lineTo(-10 - e, -0.6); ctx.lineTo(-10 - e, 0.6); ctx.lineTo(-5, 1.2 + e); ctx.closePath(); ctx.fill();
+    if (!color) {
+      circuloR(ctx, -8, -0.8, 0.5, '#1c1c22');
+      ctx.fillStyle = '#fff';
+      for (let x = -9; x < -5.5; x += 1.5) { ctx.beginPath(); ctx.moveTo(x, 0.6); ctx.lineTo(x + 0.4, 1.8); ctx.lineTo(x + 0.8, 0.6); ctx.fill(); }
+    }
+    ctx.strokeStyle = verde; ctx.lineWidth = 1 + e; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(5.5, 0); ctx.quadraticCurveTo(9 + e, 1, 10 + e, -1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-3, 2); ctx.lineTo(-4.5, 4.5 + e); ctx.moveTo(3, 2); ctx.lineTo(4.5, 4.5 + e);
+    ctx.moveTo(-3, -2); ctx.lineTo(-4.5, -4.5 - e); ctx.moveTo(3, -2); ctx.lineTo(4.5, -4.5 - e); ctx.stroke();
+  });
   c.restore();
 }
 
-// un cuaderno del instituto con espiral y portada de colores (Elora)
+// dos cuadernos del instituto juntos, de colores distintos (Elora)
 function cuadernoInstituto(c) {
-  c.save(); c.translate(0, 0);
-  // la portada: un rectángulo de color con esquinas redondeadas
-  c.fillStyle = '#5b8dd9'; c.beginPath(); rr(c, -14, -18, 28, 36, 3); c.fill();
-  c.strokeStyle = TINTA; c.lineWidth = 0.8; c.beginPath(); rr(c, -14, -18, 28, 36, 3); c.stroke();
-  // franja de color más oscura arriba
-  c.fillStyle = '#3a6bb5'; c.beginPath(); rr(c, -14, -18, 28, 10, 3); c.fill();
-  c.fillStyle = '#3a6bb5'; c.fillRect(-14, -12, 28, 4);
-  // etiqueta blanca para el nombre
-  c.fillStyle = '#fff'; c.beginPath(); rr(c, -9, -4, 18, 12, 2); c.fill();
-  c.strokeStyle = '#aaa'; c.lineWidth = 0.4; c.beginPath(); rr(c, -9, -4, 18, 12, 2); c.stroke();
-  // rayitas en la etiqueta (simulan texto)
-  c.fillStyle = '#bbb';
-  c.fillRect(-6, -1, 12, 0.8); c.fillRect(-6, 1.5, 9, 0.8); c.fillRect(-6, 4, 10, 0.8);
-  // la espiral a la izquierda
-  c.strokeStyle = '#888'; c.lineWidth = 1.2;
-  for (let y = -15; y <= 14; y += 4) {
-    c.beginPath(); c.arc(-14, y, 2.5, -Math.PI * 0.5, Math.PI * 0.5); c.stroke();
-  }
-  // una estrellita decorativa en la esquina
-  c.fillStyle = '#ffd84a';
-  c.save(); c.translate(8, 13);
-  for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5 - Math.PI / 2; c.beginPath(); c.lineTo(Math.cos(a) * 3, Math.sin(a) * 3); c.lineTo(Math.cos(a + Math.PI / 5) * 1.2, Math.sin(a + Math.PI / 5) * 1.2); c.lineTo(0, 0); c.fill(); }
+  c.save();
+  // cuaderno de atrás (rojo, un poco girado y desplazado)
+  c.save(); c.translate(6, -1); c.rotate(0.15);
+  unCuaderno(c, '#d94b4b', '#b03333', '#ff6b6b');
   c.restore();
+  // cuaderno de delante (azul)
+  c.save(); c.translate(-4, 1); c.rotate(-0.08);
+  unCuaderno(c, '#5b8dd9', '#3a6bb5', '#ffd84a');
+  c.restore();
+  c.restore();
+}
+function unCuaderno(c, color, oscuro, deco) {
+  // la portada
+  c.fillStyle = color; c.beginPath(); rr(c, -12, -16, 24, 32, 3); c.fill();
+  c.strokeStyle = TINTA; c.lineWidth = 0.7; c.beginPath(); rr(c, -12, -16, 24, 32, 3); c.stroke();
+  // franja oscura arriba
+  c.fillStyle = oscuro; c.beginPath(); rr(c, -12, -16, 24, 9, 3); c.fill();
+  c.fillStyle = oscuro; c.fillRect(-12, -10, 24, 3);
+  // etiqueta blanca
+  c.fillStyle = '#fff'; c.beginPath(); rr(c, -7, -3, 14, 10, 2); c.fill();
+  c.strokeStyle = '#aaa'; c.lineWidth = 0.35; c.beginPath(); rr(c, -7, -3, 14, 10, 2); c.stroke();
+  // rayitas
+  c.fillStyle = '#bbb';
+  c.fillRect(-4.5, -0.5, 9, 0.7); c.fillRect(-4.5, 2, 7, 0.7); c.fillRect(-4.5, 4.2, 8, 0.7);
+  // espiral a la izquierda
+  c.strokeStyle = '#888'; c.lineWidth = 1;
+  for (let y = -13; y <= 12; y += 3.5) { c.beginPath(); c.arc(-12, y, 2.2, -Math.PI * 0.5, Math.PI * 0.5); c.stroke(); }
+  // detalle decorativo en la esquina
+  c.fillStyle = deco;
+  c.save(); c.translate(6, 11);
+  for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5 - Math.PI / 2; c.beginPath(); c.lineTo(Math.cos(a) * 2.5, Math.sin(a) * 2.5); c.lineTo(Math.cos(a + Math.PI / 5) * 1, Math.sin(a + Math.PI / 5) * 1); c.lineTo(0, 0); c.fill(); }
   c.restore();
 }
 
