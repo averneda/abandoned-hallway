@@ -901,6 +901,8 @@ export class Game {
     this.flash = 0.7; this.say(t('esp.pecera.mal'), 2.5); sfx.hurt();
     const oct = this.enemies.find((e) => e.especial === 'oct');
     if (oct) { oct.recoil = ENEMY.recoil; oct.chasing = false; }
+    // se le cae un engranaje (con mucha suerte, dos): para Crowel (Elora)
+    if (this.cb.onEngranajes) { const n = Math.random() < 0.15 ? 2 : 1; this.cb.onEngranajes(n); this.say(t(n > 1 ? 'msg.engranajes2' : 'msg.engranaje'), 3); }
   }
 
   pickDirection(e) {
