@@ -232,6 +232,9 @@ export const DIARIOS = {
     { id: 'carot-1', quien: 'Carot', pagina: 1, texto: {
       es: 'Siempre me ha parecido muy bonita la flor que lleva Dogy, pero nunca me deja tocarla. ¿Será porque no quiere que se estropee?',
       en: "I've always thought the flower Dogy wears is really pretty, but she never lets me touch it. Maybe she doesn't want it to get ruined?" } },
+    { id: 'oct-1', quien: 'Oct', pagina: 1, texto: {
+      es: 'Hoy he ido con Lenix, Wolfen y Caty al salón del manga. ¡Ha sido muy divertido! Después nos hemos ido a casa de Wolfen y hemos ensayado un poco. ¡Ha sido genial! Buenas noches, mini Oct.',
+      en: "Today I went to the manga convention with Lenix, Wolfen and Caty. It was so much fun! Afterwards we went to Wolfen's house and rehearsed a bit. It was great! Good night, mini Oct." } },
   ],
 };
 export function paginaDiario(id) { return DIARIOS.paginas.find((p) => p.id === id) || null; }
