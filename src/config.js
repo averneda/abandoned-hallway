@@ -401,6 +401,7 @@ export const RELIQUIAS = [
   // los regalos de la misión de Navidad (Elora): valen lo mismo que los puntos de su adorno
   { id: 'regaloRoto', emoji: '🎁', valor: 1 }, { id: 'regaloManchado', emoji: '🎁', valor: 3 },
   { id: 'regaloCuidado', emoji: '🎁', valor: 10 }, { id: 'regaloFlor', emoji: '🎁', valor: 30 }, { id: 'regaloOro', emoji: '🎁', valor: 50 },
+  { id: 'bolitasPulpo', emoji: '🍢', valor: 50 },   // Elora: un plato de bolitas de pulpo en un pinchito [PROVISIONAL: el premio y el valor]
 ];
 // el regalo que da Crowel por un adorno, según sus puntos (Elora)
 export function regaloPorAdorno(puntos) {
@@ -417,6 +418,8 @@ export const MISIONES_CROWEL = [
   { id: 'pelosCaty5', tipo: 'pelosCaty', cantidad: 5, premio: 'pinturaDorada' },
   // tipo 'adorno' (solo en Navidad, Elora): darle un adorno cualquiera; el regalo depende de sus puntos
   { id: 'adornoNavidad', tipo: 'adorno', cantidad: 1, soloNavidad: true },
+  // tipo 'engranajes': engranajes de la Bloody Oct; cuando Oct te atrapa (no acabas la pecera), te da 1 (con mucha suerte, 2) (Elora)
+  { id: 'engranajes2', tipo: 'engranajes', cantidad: 2, premio: 'bolitasPulpo' },
   { id: 'gec30', tipo: 'cintas', grabacion: 1, cantidad: 30, premio: 'ruedaSkate', premioN: 3 },   // 30 cintas de Gec (y Draila) → 3 ruedas (Elora)
 ];
 // Las misiones de este fin de semana (Elora): 3 al azar, distintas entre sí; en otro fin de semana pueden volver a salir.

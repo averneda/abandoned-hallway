@@ -185,6 +185,28 @@ function regalo(c, tipo) {
   c.restore();
 }
 
+// el plato de bolitas de pulpo en un pinchito (Elora) [PROVISIONAL]
+function bolitasPulpo(c) {
+  c.save(); c.translate(0, 4);
+  // el plato
+  c.fillStyle = '#e9eef2'; c.beginPath(); c.ellipse(0, 12, 22, 7, 0, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = '#8a96a0'; c.lineWidth = 0.8; c.stroke();
+  c.strokeStyle = '#c2ccd4'; c.beginPath(); c.ellipse(0, 11.5, 15, 4.6, 0, 0, Math.PI * 2); c.stroke();
+  // el pinchito de madera, en diagonal, con tres bolitas
+  c.save(); c.translate(0, 2); c.rotate(-0.35);
+  c.fillStyle = '#c9a26a'; c.fillRect(-24, -1, 48, 2);
+  for (const x of [-11, 0, 11]) {
+    c.fillStyle = '#c87a32'; c.beginPath(); c.arc(x, 0, 6, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#a85d22'; c.beginPath(); c.arc(x + 1.5, 1.5, 4, 0, Math.PI * 2); c.fill();
+    // la salsa y la mayonesa por encima
+    c.fillStyle = '#5a2e14'; c.beginPath(); c.ellipse(x, -2.6, 4.6, 2.4, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#f7f1d8'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(x - 4, -3); c.quadraticCurveTo(x - 1, -1, x + 1, -4); c.quadraticCurveTo(x + 3, -2, x + 4, -3.4); c.stroke();
+    c.fillStyle = '#5fae4a'; for (const [dx, dy] of [[-2, -4], [2, -3], [0, -5]]) c.fillRect(x + dx, dy, 1, 1);   // el perejil
+  }
+  c.restore();
+  c.restore();
+}
+
 export function drawReliquia(ctx, id, cx, cy, tam) {
   ctx.save(); ctx.translate(cx, cy); const k = tam / 64; ctx.scale(k, k); ctx.translate(0, 6);
   if (id === 'girasolMaceta') { girasol(ctx); maceta(ctx); }
@@ -194,6 +216,7 @@ export function drawReliquia(ctx, id, cx, cy, tam) {
   else if (id === 'cuboDorado') cuboDorado(ctx);
   else if (id === 'ruedaSkate') ruedaSkate(ctx);
   else if (id.startsWith('regalo')) regalo(ctx, id);
+  else if (id === 'bolitasPulpo') bolitasPulpo(ctx);
   ctx.restore();
 }
 

@@ -1073,7 +1073,7 @@ export class UI {
       const barra = this.el('div', 'mision-barra'), dentro = this.el('div', 'mision-dentro');
       dentro.style.width = Math.min(100, (mi.tienes / mi.cantidad) * 100) + '%';
       barra.appendChild(dentro);
-      card.append(barra, this.el('p', 'mision-cuenta', (mi.tipo === 'adorno' ? '🎄 ' : mi.tipo === 'pelos' ? '🩸 ' : mi.tipo === 'garras' ? '🐾 ' : mi.tipo === 'pelosCaty' ? '🐱 ' : mi.grabacion === 1 ? '🦎 ' : '🐰 ') + Math.min(mi.tienes, mi.cantidad) + ' / ' + mi.cantidad + (mi.enCaja ? '  ·  ' + t('cuervo.enCaja', { n: mi.enCaja }) : '')));
+      card.append(barra, this.el('p', 'mision-cuenta', (mi.tipo === 'adorno' ? '🎄 ' : mi.tipo === 'pelos' ? '🩸 ' : mi.tipo === 'garras' ? '🐾 ' : mi.tipo === 'pelosCaty' ? '🐱 ' : mi.tipo === 'engranajes' ? '⚙️ ' : mi.grabacion === 1 ? '🦎 ' : '🐰 ') + Math.min(mi.tienes, mi.cantidad) + ' / ' + mi.cantidad + (mi.enCaja ? '  ·  ' + t('cuervo.enCaja', { n: mi.enCaja }) : '')));
       const premio = this.el('p', 'mision-premio', '🎁 ');
       if (mi.tipo === 'adorno') premio.append(t('cuervo.segunAdorno'));
       if (r) { const cv = lienzoReliquia(r.id, 34); cv.className = 'reliquia-mini'; premio.append(cv, ' ' + t('reliquia.' + r.id) + ((mi.premioN || 1) > 1 ? ' × ' + mi.premioN : '')); }
@@ -1087,7 +1087,7 @@ export class UI {
             const premio = onDar(mi.id);
             if (premio) { this.toast('🐦‍⬛ ' + t('cuervo.gracias', { premio: t('reliquia.' + premio) + ((mi.premioN || 1) > 1 ? ' × ' + mi.premioN : '') })); this.showMisionesCrowel({ misiones, onDar, onBack }); }
           } else {
-            nota.textContent = mi.tienes >= mi.cantidad ? t('cuervo.recupera', { n: mi.enCaja }) : t(mi.tipo === 'pelos' ? 'cuervo.faltanPelos' : mi.tipo === 'garras' ? 'cuervo.faltanGarras' : mi.tipo === 'pelosCaty' ? 'cuervo.faltanPelosCaty' : mi.tipo === 'adorno' ? 'cuervo.faltanAdorno' : 'cuervo.faltan', { n: mi.cantidad - mi.tienes });
+            nota.textContent = mi.tienes >= mi.cantidad ? t('cuervo.recupera', { n: mi.enCaja }) : t(mi.tipo === 'pelos' ? 'cuervo.faltanPelos' : mi.tipo === 'garras' ? 'cuervo.faltanGarras' : mi.tipo === 'pelosCaty' ? 'cuervo.faltanPelosCaty' : mi.tipo === 'adorno' ? 'cuervo.faltanAdorno' : mi.tipo === 'engranajes' ? 'cuervo.faltanEngranajes' : 'cuervo.faltan', { n: mi.cantidad - mi.tienes });
             nota.classList.remove('shake'); void nota.offsetWidth; nota.classList.add('shake');
           }
         }, true);
