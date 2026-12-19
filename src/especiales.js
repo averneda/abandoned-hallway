@@ -74,13 +74,16 @@ export function drawBloodieEspecial(ctx, tipo, x, y, facing, walk, opts = {}) {
   const chasing = !!opts.chasing;
   const sube = tipo === 'tarda' ? (opts.sube || 0) : 0, alto = sube * SUBE_PX;
   ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.beginPath(); ctx.ellipse(x, y + 10 - alto, (tipo === 'tarda' ? 20 : 13) * (1 - sube * 0.25), 5, 0, 0, Math.PI * 2); ctx.fill();
-  // el charco de sangre y los goterones de siempre: quietos en el suelo (Elora: el charco no se mueve al andar; lo
-  // que deja es el rastro)
-  ctx.fillStyle = SANGRE;
-  ctx.beginPath(); ctx.ellipse(x, y + 11, tipo === 'tarda' ? 19 : 13, 4, 0, 0, Math.PI * 2); ctx.fill();
-  for (let i = -1; i <= 1; i++) { const g = 2 + (i + 1) * 1.4; ctx.beginPath(); ctx.ellipse(x + i * 7, y + 8 + g, 2.5, 4 + g * 0.5, 0, 0, Math.PI * 2); ctx.fill(); }
+  // opts.sinSuelo: sin la sombra ni el charco (para dibujarlo solo, por ejemplo para las figuras 3D)
+  if (!opts.sinSuelo) {
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath(); ctx.ellipse(x, y + 10 - alto, (tipo === 'tarda' ? 20 : 13) * (1 - sube * 0.25), 5, 0, 0, Math.PI * 2); ctx.fill();
+    // el charco de sangre y los goterones de siempre: quietos en el suelo (Elora: el charco no se mueve al andar; lo
+    // que deja es el rastro)
+    ctx.fillStyle = SANGRE;
+    ctx.beginPath(); ctx.ellipse(x, y + 11, tipo === 'tarda' ? 19 : 13, 4, 0, 0, Math.PI * 2); ctx.fill();
+    for (let i = -1; i <= 1; i++) { const g = 2 + (i + 1) * 1.4; ctx.beginPath(); ctx.ellipse(x + i * 7, y + 8 + g, 2.5, 4 + g * 0.5, 0, 0, Math.PI * 2); ctx.fill(); }
+  }
   ctx.translate(x, y - alto + Math.sin(walk) * (chasing ? 2.2 : 1.2));
   // mientras trepa (a medio subir o bajar), se inclina hacia donde va
   if (sube > 0.02 && sube < 0.98) ctx.rotate(-0.45 * Math.sin(Math.PI * sube) * (facing === 'left' ? -1 : 1));
