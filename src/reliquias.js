@@ -43,9 +43,10 @@ function diamante(c) {
   // fondo azul, y el rosa por un lado de la raya en S
   c.fillStyle = '#5aa8ec'; c.fillRect(-22, -18, 44, 42);
   c.fillStyle = '#f27ab0';
-  c.beginPath(); c.moveTo(-22, -18); c.lineTo(-12, -18);
-  c.bezierCurveTo(14, -8, -14, 8, 13, 24);
-  c.lineTo(-22, 24); c.closePath(); c.fill();
+  // la raya en S va en diagonal, de arriba a la izquierda a abajo a la derecha (Elora: «más diagonal»)
+  c.beginPath(); c.moveTo(-22, -20);
+  c.bezierCurveTo(8, -18, -6, 14, 20, 20);
+  c.lineTo(22, 24); c.lineTo(-22, 24); c.closePath(); c.fill();
   // las caras del diamante: más claras arriba y más oscuras abajo, por encima de los colores
   c.fillStyle = 'rgba(255,255,255,0.28)'; c.beginPath(); c.moveTo(-20, -6); c.lineTo(-11, -16); c.lineTo(11, -16); c.lineTo(20, -6); c.closePath(); c.fill();
   c.fillStyle = 'rgba(30,20,60,0.18)'; c.beginPath(); c.moveTo(-20, -6); c.lineTo(-8, -6); c.lineTo(0, 22); c.closePath(); c.fill();
