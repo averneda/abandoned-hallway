@@ -34,20 +34,28 @@ function girasol(c) {
   c.restore();
 }
 
-// el diamante azul y rosa (Elora: los colores de Carot y Dogy): la mitad rosa y la mitad azul, con sus caras
+// el diamante azul y rosa (Elora: los colores de Carot y Dogy, mezclados con una raya diagonal y curvada, como la del
+// yin y el yang; sin puntitos, Elora)
 function diamante(c) {
   c.save(); c.translate(0, -12);
-  const caras = [
-    // [puntos, color]: arriba (la corona) y abajo (la punta); a la izquierda rosa, a la derecha azul
-    [[[-20, -6], [-11, -16], [0, -6]], '#ff9cc6'], [[[-11, -16], [0, -16], [0, -6]], '#ffc2dc'],
-    [[[0, -16], [11, -16], [0, -6]], '#a9d8ff'], [[[11, -16], [20, -6], [0, -6]], '#7fc0f5'],
-    [[[-20, -6], [0, -6], [0, 22]], '#f26fa8'], [[[0, -6], [20, -6], [0, 22]], '#4f9fe6'],
-    [[[-20, -6], [-8, -6], [0, 22]], '#e4579a'], [[[8, -6], [20, -6], [0, 22]], '#3f86d0'],
-  ];
-  for (const [pts, col] of caras) { c.fillStyle = col; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill(); }
+  const forma = () => { c.beginPath(); c.moveTo(-20, -6); c.lineTo(-11, -16); c.lineTo(11, -16); c.lineTo(20, -6); c.lineTo(0, 22); c.closePath(); };
+  c.save(); forma(); c.clip();
+  // fondo azul, y el rosa por un lado de la raya en S
+  c.fillStyle = '#5aa8ec'; c.fillRect(-22, -18, 44, 42);
+  c.fillStyle = '#f27ab0';
+  c.beginPath(); c.moveTo(-22, -18); c.lineTo(-12, -18);
+  c.bezierCurveTo(14, -8, -14, 8, 13, 24);
+  c.lineTo(-22, 24); c.closePath(); c.fill();
+  // las caras del diamante: más claras arriba y más oscuras abajo, por encima de los colores
+  c.fillStyle = 'rgba(255,255,255,0.28)'; c.beginPath(); c.moveTo(-20, -6); c.lineTo(-11, -16); c.lineTo(11, -16); c.lineTo(20, -6); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(30,20,60,0.18)'; c.beginPath(); c.moveTo(-20, -6); c.lineTo(-8, -6); c.lineTo(0, 22); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(8, -6); c.lineTo(20, -6); c.lineTo(0, 22); c.closePath(); c.fill();
+  c.restore();
   c.strokeStyle = '#2a2040'; c.lineWidth = 0.9; c.lineJoin = 'round';
-  c.beginPath(); c.moveTo(-20, -6); c.lineTo(-11, -16); c.lineTo(11, -16); c.lineTo(20, -6); c.lineTo(0, 22); c.closePath(); c.stroke();
-  c.beginPath(); c.moveTo(-20, -6); c.lineTo(20, -6); c.moveTo(0, -16); c.lineTo(0, 22); c.stroke();
+  forma(); c.stroke();
+  c.lineWidth = 0.5; c.globalAlpha *= 0.6;
+  c.beginPath(); c.moveTo(-20, -6); c.lineTo(20, -6); c.moveTo(-11, -16); c.lineTo(-8, -6); c.lineTo(0, 22); c.lineTo(8, -6); c.lineTo(11, -16); c.stroke();
+  c.globalAlpha /= 0.6;
   // el brillo
   c.fillStyle = 'rgba(255,255,255,0.85)'; c.beginPath(); c.moveTo(-9, -13); c.lineTo(-6, -13); c.lineTo(-11, -7); c.lineTo(-14, -7); c.closePath(); c.fill();
   for (const [x, y, r] of [[15, -20, 2.2], [-19, 10, 1.6]]) { c.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = k % 2 ? r * 0.35 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.fill(); }
