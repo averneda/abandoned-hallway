@@ -1,0 +1,79 @@
+# Notas para Claude: Abandoned Holeway
+
+Juego de navegador hecho por **Elora** (una niña; su «estudio» se llama **Cat Games**) con Claude. Los adultos son su madre,
+**Annabel**, y su padre. El repositorio es **público**: aquí no se escribe nada privado ni los códigos secretos.
+
+## Cómo hablar con Elora
+
+- Es AuDHD: cosas **directas y claras**, en **español sencillo**, con emojis. Revisa que no se le pase nada.
+- Cuando haya pasos: da una visión de todo, pero que ella haga **un paso pequeño cada vez**. Las preguntas, de una en
+  una o en lista corta (como mucho 3 o 4), con opciones **A / B / C** que pueda contestar con una letra.
+- Escribe con faltas de ortografía: entiéndela sin corregirla, salvo que pida corregir (por ejemplo, los diarios).
+- Usa **Windows** (ordenador, juega en **Firefox**: en Chrome/Edge le salían cuadraditos en los personajes) e iPhone.
+  También juega en una tablet.
+- Lo que necesite a un adulto (dinero, cuentas, datos en internet, publicar), márcalo como **«Para mamá o papá»**.
+  Su madre pidió: «a veces hay que bajarla un poco a la tierra con lo que se puede y no se puede hacer». Di con
+  cariño cuándo algo no se puede y ofrece algo que sí funcione.
+- A su padre **no le gusta que las IAs le den las gracias**.
+- Tiene una gata, **Peach**, que a veces se le pone encima del teclado.
+
+### Las «clases Cat Games»
+
+Elora explica sus ideas como una profe: «¡Bienvenidos a la clase Cat Games!». Normalmente manda la foto de un dibujo
+(a veces girada) con partes rodeadas de colores, y explica qué es cada color.
+- Escucha hasta que diga «fin» y **haz las preguntas al final** («ronda de preguntas»). Ella lo pide así.
+- Antes de dar algo por terminado, **enséñale una imagen** (captura con Playwright) y espera a que diga que le gusta.
+  Una vez se enfadó un poco porque se dibujaron cosas sin entender bien su dibujo: pregunta si dudas.
+- Guarda sus dibujos en `assets/referencias/` (por tipo: `escenarios/`, `bloodies/`, `cat-games/`...).
+
+## Permisos de los padres
+
+- **El botón verde (merge):** los padres de Elora han dado permiso para que Claude haga el merge de los PR **siempre**
+  (lo confirmaron el 18-12-2026 y Annabel lo pidió apuntar aquí el 19-12-2026). Aun así, di siempre qué sale al
+  publicar. Publicar = merge a `main`: GitHub Pages lo sube solo (`.github/workflows/pages.yml`) a
+  https://averneda.github.io/abandoned-hallway/
+- El **PR #1** (prototipo 3D) es de otra sesión: no lo toques salvo que lo pidan.
+
+## Los códigos secretos
+
+Los códigos se comprueban por su **huella** (`huellaCodigo` en `src/ui.js`), nunca escritos en claro en el código.
+**No los escribas en el repositorio.** La lista completa, con el lore secreto, está en la página privada de Elora en
+claude.ai, «Códigos secretos de Elora»: https://claude.ai/artifact/6ZEv1AxpS9mTFeFbvU48CL (si tienes las
+herramientas de artefactos, añade ahí cada código o secreto nuevo).
+
+## Qué sale cuándo
+
+Cada cosa escondida tiene un interruptor `abierto: false` en `src/config.js` y se puede ver antes con su código.
+
+| Cuándo | Qué | Interruptor / código |
+|---|---|---|
+| Ya, para todos | Hospital (nivel 3), borde blanco de lo que se coge, tienda de Tarda nueva (estilo menú ONLINE), rastro de sangre en línea ancha, charco quieto | — |
+| **Actualización de los Bloodies** (un poco antes de la Súper) | Bloodies especiales: Caty, Oct, Tarda, Gec y Draila, Hoppy, **Carot y Dogy** | código de los Bloodies (`holeway.modoBloodies`) |
+| **Súper actualización Cat Games** | Colegio decorado, Diarios, Trinkets | `SUPER.abierto`; cada uno con su código hasta entonces |
+| Solo con código | Chispitas al coger cosas (idea del padre) | `CHISPITAS.abierto` |
+
+El plan de la Súper actualización está en `super-actualizacion-cat-games/README.md`. Elora quiere que salga cuando el
+juego cambie de fase (alfa / beta).
+
+## Lo que queda pendiente
+
+1. **Carot y Dogy juntas** (paso 4 de sus Bloodies): pueden salir las dos en el mismo pasillo (no siempre). Cuando
+   no te ven, **Dogy sigue a Carot** porque intenta pedirle perdón, y Carot solo piensa en si Dogy la quería de
+   verdad, así que no la ve. Las pupilas de las calaveras de sus colas miran a la otra (`opts.mira`, sin conectar).
+2. **Más páginas de diario**: las escribe Elora; Claude corrige la ortografía. Van en `DIARIOS.paginas` de
+   `src/config.js`, en orden.
+3. **Personajes y skins nuevos** para la Súper actualización: esperan sus dibujos.
+4. Los números de los trinkets marcados [PROVISIONAL].
+
+## Cosas del juego que conviene saber
+
+- JavaScript sin librerías (módulos ES) y canvas. `index.html` → `src/main.js`. Es una PWA (`manifest.webmanifest`,
+  `sw.js`). Los guardados van en `localStorage` con claves `holeway.*` («Pasar partida» los copia todos).
+- Mapas en `src/maps.js` (una letra por casilla). Bloodies especiales en `src/especiales.js` (números en
+  `BLOODIES_ESPECIALES` de `config.js`). Personajes en `src/characters.js`. Textos en `src/i18n.js` (ES y EN).
+- La perrita se llama **Dogy** (id interno `perrita`). Oct es **no binarie** (en el juego, unos personajes le
+  llaman en masculino y otros en femenino a propósito: es una pista del lore).
+- Para probar: `python3 -m http.server`, Playwright con `serviceWorkers: 'block'` (si no, el service worker sirve
+  archivos viejos). `window.holewayDebug` da acceso a la escena (`startLevel`, `gotoLobby`, `flags`...).
+  `?bloodie=dogy&solo=1` fuerza un Bloodie especial.
+- Los comentarios del código explican qué pidió Elora; marca con [PROVISIONAL] lo que ella aún no ha decidido.
