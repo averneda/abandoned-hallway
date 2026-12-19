@@ -359,3 +359,13 @@ button.cartel-x:hover, button.cartel-x:focus-visible { background: #fff6dc; colo
 .screen .cuervo-texto { color: #f1e6ff; font-size: 18px; font-weight: 700; max-width: 320px; min-height: 120px; margin: 0; line-height: 1.4; }
 .cuervo-dibujo { width: 300px; height: 300px; }
 .screen .tienda-record { margin: -6px 0 0; color: #ffd95a; font-weight: 800; font-size: 18px; }
+/* las misiones de Crowel y vender reliquias (Elora) */
+.misiones-lista { display: flex; flex-direction: column; gap: 12px; width: min(560px, 92%); max-height: 56vh; overflow-y: auto; }
+.mision { background: rgba(59, 37, 82, 0.85); border: 2px solid #c9a54a; border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.mision.hecha { opacity: 0.7; }
+.screen .mision-pide { margin: 0; font-weight: 900; font-size: 19px; color: #f1e6ff; }
+.mision-barra { height: 12px; background: rgba(0,0,0,0.4); border-radius: 6px; overflow: hidden; }
+.mision-dentro { height: 100%; background: linear-gradient(90deg, #c9a54a, #ffd95a); }
+.screen .mision-cuenta, .screen .mision-premio { margin: 0; color: #e6dcf5; font-weight: 700; }
+.screen .mision-hecha { margin: 0; color: #9be8a8; font-weight: 800; }
+.reliquia-emoji { font-size: 54px; line-height: 1.1; }

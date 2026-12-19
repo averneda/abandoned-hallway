@@ -1,4 +1,4 @@
-import { recordPasillos, recordEnCabeza, ponerRecordEnCabeza, apuntarPasillo } from './config.js';
+import { recordPasillos, recordEnCabeza, ponerRecordEnCabeza, apuntarPasillo, RELIQUIAS } from './config.js';
 import { maxHearts, horaSkins, ahoraJuego, skinsListas, NAVIDAD, ADVIENTO, fechaNavidad, ARBOL, horaRopa, ropaLista, modoMovil, ponerModoMovil, TRINKETS, huecosTrinkets, precioSubir, nivelMaxDe, barraDe, DIARIOS } from './config.js';
 // Pantallas en HTML por encima del juego: menú, personajes, diálogo, pausa, fin, continuar.
 
@@ -702,7 +702,7 @@ export class UI {
   // saludando detrás de su mostrador con el papel y el boli; a la derecha, los botones. (Antes era su dibujo de la
   // tienda con las franjas: assets/sprites/tienda/tienda.webp, que se queda guardado.)
   // «📔 Diarios» solo sale con la Súper actualización Cat Games (onDiarios).
-  showTarda({ onDeposit, onCharacters, onTrinkets, onPuntas, onDiarios, onClose }) {
+  showTarda({ onDeposit, onCharacters, onTrinkets, onPuntas, onDiarios, onVender, onClose }) {
     this.clear();
     const s = this.el('div', 'screen opaque online tienda-menu');
     s.appendChild(this.el('h2', 'online-titulo', t('shop.tiendaTitulo')));
@@ -715,6 +715,7 @@ export class UI {
     if (onTrinkets) ops.push(this.button(t('shop.trinkets'), onTrinkets, true));
     if (onPuntas) ops.push(this.button(t('shop.puntas'), onPuntas, true));
     if (onDiarios) ops.push(this.button('📔 ' + t('shop.diarios'), onDiarios, true));
+    if (onVender) ops.push(this.button('💰 ' + t('shop.vender'), onVender, true));   // las reliquias de Crowel (Elora)
     botones.append(...ops);
     cuerpo.append(cv, botones);
     const cerrar = this.button(t('shop.close'), onClose);
@@ -1025,7 +1026,7 @@ export class UI {
   }
 
   // Crowel, el cuervo de las misiones (Elora): sale los fines de semana y habla abriendo el pico. Las misiones, muy pronto.
-  showCuervo({ onClose }) {
+  showCuervo({ misiones, onDar, onClose }) {
     this.clear();
     const s = this.el('div', 'screen opaque online cuervo-menu');
     s.appendChild(this.el('h2', 'online-titulo', '🐦‍⬛ CROWEL'));
@@ -1047,13 +1048,73 @@ export class UI {
     };
     requestAnimationFrame(pinta);
     const nota = this.el('p', 'small note-inline online-nota', '');
-    const misiones = this.button('📜 ' + t('cuervo.misiones'), () => { nota.textContent = '🐦‍⬛ ' + t('cuervo.pronto'); nota.classList.remove('shake'); void nota.offsetWidth; nota.classList.add('shake'); }, true);
-    lado.append(texto, misiones, nota);
+    const botonMisiones = this.button('📜 ' + t('cuervo.misiones'), () => this.showMisionesCrowel({ misiones, onDar, onBack: () => this.showCuervo({ misiones, onDar, onClose }) }), true);
+    lado.append(texto, botonMisiones, nota);
     cuerpo.append(cv, lado);
     s.append(cuerpo, this.button(t('shop.close'), onClose));
     this.root.appendChild(s);
-    misiones.focus();
+    botonMisiones.focus();
     this.keyHandler = (e) => { if (e.code === 'Escape' || e.code === 'KeyE') onClose(); };
+  }
+
+  // Las misiones de Crowel (Elora): cada una con lo que pide, cuánto llevas, el premio (una reliquia) y el botón para
+  // dárselo. Duran hasta que acaba el fin de semana; las cintas de la caja de Tarda hay que recuperarlas antes.
+  showMisionesCrowel({ misiones, onDar, onBack }) {
+    this.clear();
+    const s = this.el('div', 'screen opaque online cuervo-menu');
+    s.appendChild(this.el('h2', 'online-titulo', '📜 ' + t('cuervo.misionesDe')));
+    s.appendChild(this.el('p', 'small', '⏳ ' + t('cuervo.duran')));
+    const lista = this.el('div', 'misiones-lista');
+    for (const mi of misiones()) {
+      const r = RELIQUIAS.find((x) => x.id === mi.premio);
+      const card = this.el('div', 'mision' + (mi.hecha ? ' hecha' : ''));
+      card.appendChild(this.el('p', 'mision-pide', t('mision.' + mi.id, { n: mi.cantidad })));
+      const barra = this.el('div', 'mision-barra'), dentro = this.el('div', 'mision-dentro');
+      dentro.style.width = Math.min(100, (mi.tienes / mi.cantidad) * 100) + '%';
+      barra.appendChild(dentro);
+      card.append(barra, this.el('p', 'mision-cuenta', '🐰 ' + Math.min(mi.tienes, mi.cantidad) + ' / ' + mi.cantidad + (mi.enCaja ? '  ·  ' + t('cuervo.enCaja', { n: mi.enCaja }) : '')));
+      card.appendChild(this.el('p', 'mision-premio', '🎁 ' + (r ? r.emoji + ' ' + t('reliquia.' + r.id) : '')));
+      if (mi.hecha) card.appendChild(this.el('p', 'mision-hecha', '✅ ' + t('cuervo.hecha')));
+      else {
+        const nota = this.el('p', 'small note-inline', '');
+        const dar = this.button(t('cuervo.dar'), () => {
+          if (mi.enInventario >= mi.cantidad) {
+            const premio = onDar(mi.id);
+            if (premio) { this.toast('🐦‍⬛ ' + t('cuervo.gracias', { premio: (r ? r.emoji + ' ' : '') + t('reliquia.' + premio) })); this.showMisionesCrowel({ misiones, onDar, onBack }); }
+          } else {
+            nota.textContent = mi.tienes >= mi.cantidad ? t('cuervo.recupera', { n: mi.enCaja }) : t('cuervo.faltan', { n: mi.cantidad - mi.tienes });
+            nota.classList.remove('shake'); void nota.offsetWidth; nota.classList.add('shake');
+          }
+        }, true);
+        card.append(dar, nota);
+      }
+      lista.appendChild(card);
+    }
+    s.append(lista, this.button(t('code.back'), onBack));
+    this.root.appendChild(s);
+    const b = lista.querySelector('button'); if (b) b.focus();
+    this.keyHandler = (e) => { if (e.code === 'Escape' || e.code === 'KeyE') onBack(); };
+  }
+
+  // Vender las reliquias de Crowel en la tienda de Tarda (Elora): cada una con lo que vale; se venden de una en una.
+  showVender({ reliquias, monedas, onVender, onBack }) {
+    this.clear();
+    const s = this.el('div', 'screen opaque online');
+    s.appendChild(this.el('h2', 'online-titulo', '💰 ' + t('vender.titulo')));
+    s.appendChild(this.el('p', 'coins', '🪙 ' + t('select.coins', { n: monedas() })));
+    const ids = RELIQUIAS.filter((r) => reliquias[r.id] > 0);
+    if (!ids.length) s.appendChild(this.el('p', '', t('vender.nada')));
+    const fila = this.el('div', 'cards');
+    for (const r of ids) {
+      const c = this.el('div', 'card reliquia-card');
+      c.append(this.el('div', 'reliquia-emoji', r.emoji), this.el('div', 'name', t('reliquia.' + r.id)),
+        this.el('div', 'small', t('vender.tienes', { n: reliquias[r.id] })), this.el('div', 'price', '🪙 ' + r.valor));
+      c.appendChild(this.button(t('vender.boton'), () => { onVender(r.id); this.toast('💰 +' + r.valor); this.showVender({ reliquias, monedas, onVender, onBack }); }, true));
+      fila.appendChild(c);
+    }
+    s.append(fila, this.button(t('code.back'), onBack));
+    this.root.appendChild(s);
+    this.keyHandler = (e) => { if (e.code === 'Escape' || e.code === 'KeyE') onBack(); };
   }
 
   showOnline(onBack, amigos = false) {

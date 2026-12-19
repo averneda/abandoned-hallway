@@ -1,9 +1,10 @@
 // Arranque del juego y paso entre pantallas: menú → lobby → (cinemática) → pasillos.
 
-import { VIEW_W, VIEW_H, CONTINUE_EVERY, COINS, DRAKE, ADVIENTO, NAVIDAD, skinsListas, ropaLista, ARBOL, TRINKETS, trinket, huecosTrinkets, CHISPITAS, SUPER, DIARIOS, paginaDiario, apuntarPasillo, TRINKETS_NIVEL, precioSubir, nivelMaxDe, barraDe } from './config.js';
+import { VIEW_W, VIEW_H, CONTINUE_EVERY, COINS, DRAKE, ADVIENTO, NAVIDAD, skinsListas, ropaLista, ARBOL, TRINKETS, trinket, huecosTrinkets, CHISPITAS, SUPER, DIARIOS, paginaDiario, apuntarPasillo, RELIQUIAS, reliquia, MISIONES_CROWEL, finDeSemana, TRINKETS_NIVEL, precioSubir, nivelMaxDe, barraDe } from './config.js';
 import { loadLang, t } from './i18n.js';
 import { Input } from './input.js';
 import { UI, tapeName } from './ui.js';
+import { grabacionDeCinta } from './tapes.js';
 import { Game } from './game.js';
 import { Lobby, cancionLobby, cancionPasillo, esNavidad, esDiaNino } from './lobby.js';
 import { GuerraAlmohadas } from './almohadas.js';
@@ -34,6 +35,11 @@ const recordAlm = { tiempo: 0, bloodies: 0, jugadores: 0 };
 // La caja de cintas del lobby (Elora): los números de las cintas depositadas en la tienda de Tarda.
 // Las demás cintas que tienes están en el inventario. Se pueden recuperar desde la caja.
 const cajaCintas = new Set();
+// Las cintas que le has dado a Crowel (Elora: se las queda) y tus reliquias (id → cuántas) y las misiones hechas (id → fin
+// de semana en que la hiciste)
+const cintasDadas = new Set();
+const reliquias = {};
+const misionesHechas = {};
 // drakeEnTienda: ya escapaste del pasillo de Drake y Drake está en la tienda (Elora)
 // modoPijama: se puso el código del modo pijama (Elora): las skins de pijama salen en la tienda, gratis
 // modoNavidad: se puso el código del modo Navidad (Elora): lobby de Navidad y el reno gratis
@@ -130,6 +136,9 @@ try {
   for (const id of JSON.parse(localStorage.getItem('holeway.macetas') || '[]')) if (MACETAS[id]) macetasTuyas.add(id);
   if (!macetasTuyas.has(arbol.maceta)) arbol.maceta = MACETA_GRATIS;
   Object.assign(recordAlm, JSON.parse(localStorage.getItem('holeway.recordAlmohadas') || '{}'));
+  for (const n of JSON.parse(localStorage.getItem('holeway.cintasDadas') || '[]')) if (n >= 1 && n <= wallet.tapes) { cintasDadas.add(n); cajaCintas.delete(n); }
+  for (const [id, k] of Object.entries(JSON.parse(localStorage.getItem('holeway.reliquias') || '{}'))) if (reliquia(id) && k > 0) reliquias[id] = k;
+  Object.assign(misionesHechas, JSON.parse(localStorage.getItem('holeway.misionesHechas') || '{}'));
   const dg = JSON.parse(localStorage.getItem('holeway.diarios') || 'null');
   if (dg) { diarios.tienes = (dg.tienes || []).filter((id) => paginaDiario(id)); diarios.cuenta = dg.cuenta | 0; diarios.toca = dg.toca || diarios.toca; }
   for (const id of JSON.parse(localStorage.getItem('holeway.trinkets') || '[]')) if (trinket(id)) trinketsTuyos.add(id);
@@ -166,6 +175,9 @@ function save() {
     localStorage.setItem('holeway.puntas', JSON.stringify([...puntasTuyas]));
     localStorage.setItem('holeway.macetas', JSON.stringify([...macetasTuyas]));
     localStorage.setItem('holeway.recordAlmohadas', JSON.stringify(recordAlm));
+    localStorage.setItem('holeway.cintasDadas', JSON.stringify([...cintasDadas]));
+    localStorage.setItem('holeway.reliquias', JSON.stringify(reliquias));
+    localStorage.setItem('holeway.misionesHechas', JSON.stringify(misionesHechas));
     localStorage.setItem('holeway.trinkets', JSON.stringify([...trinketsTuyos]));
     localStorage.setItem('holeway.trinketsPuestos', JSON.stringify(trinketsPuestos));
     localStorage.setItem('holeway.trinketsNivel', JSON.stringify(trinketsNivel));
@@ -190,11 +202,32 @@ const common = {
     diarios.cuenta = 0; diarios.toca = diarioCada(); save();
   },
   totalCoins: () => wallet.coins,
-  totalTapes: () => wallet.tapes,
+  totalTapes: () => wallet.tapes - cintasDadas.size,   // sin las que le diste a Crowel
+  totalReliquias: () => (superAbierta() || flags.modoCrowel ? Object.values(reliquias).reduce((a, b) => a + b, 0) : -1),
   cintasEnCaja: () => cajaCintas.size,
 };
 // Las cintas del inventario (las que no están en la caja), en orden.
-function inventarioCintas() { const r = []; for (let i = 1; i <= wallet.tapes; i++) if (!cajaCintas.has(i)) r.push(i); return r; }
+function inventarioCintas() { const r = []; for (let i = 1; i <= wallet.tapes; i++) if (!cajaCintas.has(i) && !cintasDadas.has(i)) r.push(i); return r; }
+// Las misiones de Crowel, para su pantalla: cuánto llevas de cada una (Elora)
+function misionesParaCrowel() {
+  const finde = finDeSemana();
+  return MISIONES_CROWEL.map((mi) => {
+    const tuyas = [];
+    for (let i = 1; i <= wallet.tapes; i++) if (!cintasDadas.has(i) && grabacionDeCinta(i) === mi.grabacion) tuyas.push(i);
+    const enInventario = tuyas.filter((n) => !cajaCintas.has(n));
+    return { ...mi, tienes: tuyas.length, enInventario: enInventario.length, enCaja: tuyas.length - enInventario.length, hecha: misionesHechas[mi.id] === finde, cintas: enInventario };
+  });
+}
+// darle a Crowel lo que pide: se queda las cintas y te da la reliquia
+function hacerMision(id) {
+  const mi = misionesParaCrowel().find((x) => x.id === id);
+  if (!mi || mi.hecha || mi.enInventario < mi.cantidad) return null;
+  for (const n of mi.cintas.slice(0, mi.cantidad)) cintasDadas.add(n);
+  reliquias[mi.premio] = (reliquias[mi.premio] || 0) + 1;
+  misionesHechas[mi.id] = finDeSemana();
+  save();
+  return mi.premio;
+}
 function cintasDeLaCaja() { return [...cajaCintas].sort((a, b) => a - b); }
 
 // ---------------- ajuste al tamaño de la ventana
@@ -280,14 +313,18 @@ function gotoLobby(abrir) {
     crowelSiempre: flags.modoCrowel,   // con su código, Crowel sale todos los días (Elora)
     onCuervo: superAbierta() || flags.modoCrowel ? () => {
       lobby.paused = true;
-      ui.showCuervo({ onClose: () => { ui.clear(); lobby.paused = false; input.clear(); } });
+      ui.showCuervo({ misiones: misionesParaCrowel, onDar: hacerMision, onClose: () => { ui.clear(); lobby.paused = false; input.clear(); } });
     } : null,
     onShop: () => {
       lobby.paused = true;
       const close = () => { ui.clear(); lobby.paused = false; input.clear(); };
       // la tienda de Tarda (dibujo de Elora): Depositar cintas o Cambiar personaje
       const menu = () => ui.showTarda({ onDeposit: depositar, onCharacters: () => open(), onTrinkets: trinketsAbiertos() ? () => trinkets() : null, onPuntas: esNavidad() ? puntas : null,
-        onDiarios: diariosAbiertos() ? () => ui.showDiarios({ tienes: diarios.tienes, onBack: menu }) : null, onClose: close });
+        onDiarios: diariosAbiertos() ? () => ui.showDiarios({ tienes: diarios.tienes, onBack: menu }) : null,
+        // vender las reliquias de Crowel (Elora); con la Súper actualización
+        onVender: superAbierta() || flags.modoCrowel ? () => ui.showVender({ reliquias, monedas: () => wallet.coins,
+          onVender: (id) => { const r = reliquia(id); if (!r || !reliquias[id]) return; reliquias[id]--; if (!reliquias[id]) delete reliquias[id]; wallet.coins += r.valor; save(); }, onBack: menu }) : null,
+        onClose: close });
       // los trinkets (Elora): se compran aquí y se ponen o se quitan tocándolos
       const trinkets = (focoId) => ui.showTrinkets({
         tienes: trinketsTuyos, puestos: trinketsPuestos, monedas: () => wallet.coins, focoId,
