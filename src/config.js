@@ -408,7 +408,7 @@ export const MISIONES_CROWEL = [
   { id: 'garras2', tipo: 'garras', cantidad: 3, premio: 'cuboDorado', premioN: 3 },   // (el id se queda: antes pedía 2)
   // tipo 'pelosCaty': pelos de la Bloody Caty; cuando media Caty te coge, te da 3 (alguna vez, 5) (Elora)
   { id: 'pelosCaty5', tipo: 'pelosCaty', cantidad: 5, premio: 'pinturaDorada' },
-  { id: 'gec30', tipo: 'cintas', grabacion: 1, cantidad: 30, premio: 'ruedaSkate', premioN: 5 },   // 30 cintas de Gec (y Draila) → 5 ruedas (Elora)
+  { id: 'gec30', tipo: 'cintas', grabacion: 1, cantidad: 30, premio: 'ruedaSkate', premioN: 3 },   // 30 cintas de Gec (y Draila) → 3 ruedas (Elora)
 ];
 // Las misiones de este fin de semana (Elora): 3 al azar, distintas entre sí; en otro fin de semana pueden volver a salir.
 // Mientras haya 3 o menos, salen todas. El azar depende del fin de semana, así que es el mismo todo el fin de semana.
