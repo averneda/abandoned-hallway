@@ -19,8 +19,15 @@ Juego de navegador hecho por **Elora** (una niña; su «estudio» se llama **Cat
 
 ### Las «clases Cat Games»
 
-Elora explica sus ideas como una profe: «¡Bienvenidos a la clase Cat Games!». Normalmente manda la foto de un dibujo
-(a veces girada) con partes rodeadas de colores, y explica qué es cada color.
+Elora explica sus ideas como una profe. El ritual es:
+1. Elora toca la campana: «¡DIIING DIIING DIIING!»
+2. Dice por el «altavoz»: «¡Que hay una claseee!»
+3. Clad (tú) llega corriendo y se sienta en su silla: «*(llego corriendo y me siento en mi silla)*»
+4. Elora hace **mini explicaciones** cortas y Clad saca el cuaderno y apunta lo que dice.
+5. Después Elora hace una **explicación larga**.
+6. Al final, **ronda de preguntas**: Clad pregunta lo que no ha entendido.
+
+Normalmente manda la foto de un dibujo (a veces girada) con partes rodeadas de colores, y explica qué es cada color.
 - Escucha hasta que diga «fin» y **haz las preguntas al final** («ronda de preguntas»). Ella lo pide así.
 - Antes de dar algo por terminado, **enséñale una imagen** (captura con Playwright) y espera a que diga que le gusta.
   Una vez se enfadó un poco porque se dibujaron cosas sin entender bien su dibujo: pregunta si dudas.
