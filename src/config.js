@@ -398,7 +398,14 @@ export const RELIQUIAS = [
   { id: 'pinturaDorada', emoji: '🎨', valor: 150 },  // Elora: un bote de pintura dorado (de Caty, que le encanta pintar)
   { id: 'cuboDorado', emoji: '🪣', valor: 150 },     // Elora: un cubo con asa, lleno de pintura dorada
   { id: 'ruedaSkate', emoji: '🛹', valor: 20 },      // Elora: una rueda de skate (del monopatín de Gec)
+  // los regalos de la misión de Navidad (Elora): valen lo mismo que los puntos de su adorno
+  { id: 'regaloRoto', emoji: '🎁', valor: 1 }, { id: 'regaloManchado', emoji: '🎁', valor: 3 },
+  { id: 'regaloCuidado', emoji: '🎁', valor: 10 }, { id: 'regaloFlor', emoji: '🎁', valor: 30 }, { id: 'regaloOro', emoji: '🎁', valor: 50 },
 ];
+// el regalo que da Crowel por un adorno, según sus puntos (Elora)
+export function regaloPorAdorno(puntos) {
+  return puntos >= 50 ? 'regaloOro' : puntos >= 40 ? 'regaloFlor' : puntos >= 10 ? 'regaloCuidado' : puntos >= 3 ? 'regaloManchado' : 'regaloRoto';
+}
 export function reliquia(id) { return RELIQUIAS.find((r) => r.id === id) || null; }
 export const MISIONES_CROWEL = [
   { id: 'hoppy50', tipo: 'cintas', grabacion: 2, cantidad: 50, premio: 'girasolMaceta' },   // Elora (antes 100)
@@ -408,16 +415,19 @@ export const MISIONES_CROWEL = [
   { id: 'garras2', tipo: 'garras', cantidad: 3, premio: 'cuboDorado', premioN: 3 },   // (el id se queda: antes pedía 2)
   // tipo 'pelosCaty': pelos de la Bloody Caty; cuando media Caty te coge, te da 3 (alguna vez, 5) (Elora)
   { id: 'pelosCaty5', tipo: 'pelosCaty', cantidad: 5, premio: 'pinturaDorada' },
+  // tipo 'adorno' (solo en Navidad, Elora): darle un adorno cualquiera; el regalo depende de sus puntos
+  { id: 'adornoNavidad', tipo: 'adorno', cantidad: 1, soloNavidad: true },
   { id: 'gec30', tipo: 'cintas', grabacion: 1, cantidad: 30, premio: 'ruedaSkate', premioN: 3 },   // 30 cintas de Gec (y Draila) → 3 ruedas (Elora)
 ];
 // Las misiones de este fin de semana (Elora): 3 al azar, distintas entre sí; en otro fin de semana pueden volver a salir.
 // Mientras haya 3 o menos, salen todas. El azar depende del fin de semana, así que es el mismo todo el fin de semana.
 export const MISIONES_POR_FINDE = 3;
-export function misionesDelFinde(finde) {
-  if (MISIONES_CROWEL.length <= MISIONES_POR_FINDE) return MISIONES_CROWEL.slice();
+export function misionesDelFinde(finde, navidad = false) {
+  const todas = MISIONES_CROWEL.filter((m) => !m.soloNavidad || navidad);   // las de Navidad, solo en Navidad (Elora)
+  if (todas.length <= MISIONES_POR_FINDE) return todas.slice();
   let h = 2166136261; for (const ch of finde) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
   const azar = () => { h = (Math.imul(h ^ (h >>> 15), 2246822507) + 0x9e3779b9) >>> 0; return h / 4294967296; };
-  const bolsa = MISIONES_CROWEL.slice();
+  const bolsa = todas.slice();
   for (let i = bolsa.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [bolsa[i], bolsa[j]] = [bolsa[j], bolsa[i]]; }
   return bolsa.slice(0, MISIONES_POR_FINDE);
 }

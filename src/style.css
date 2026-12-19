@@ -371,3 +371,4 @@ button.cartel-x:hover, button.cartel-x:focus-visible { background: #fff6dc; colo
 .reliquia-emoji { font-size: 54px; line-height: 1.1; }
 .reliquia-mini { vertical-align: middle; }
 .reliquia-dibujo { display: block; margin: 0 auto; }
+.adornos-crowel { max-height: 60vh; overflow-y: auto; padding: 4px; }

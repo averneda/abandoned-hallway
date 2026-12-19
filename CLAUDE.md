@@ -78,7 +78,9 @@ juego cambie de fase (alfa / beta).
    (Elora dirá cuáles). Cada fin de semana salen 3 al azar, distintas entre sí (`misionesDelFinde`). Segunda misión: 3 pelos de la Bloodie Carot o Dogy (cuando su cola te da, se te pegan 3 o 4)
    → diamante azul y rosa (150). Tercera: 3 garras de la Bloody Caty (cuando te coge: 50 % se le cae 1, 30 % se le caen 3) → 3 cubos
    de pintura dorada (150 cada uno). Cuarta: 5 pelos de Caty (cuando te coge, se te pegan 3, alguna vez 5) → bote de
-   pintura dorado (150). Las reliquias se dibujan en `src/reliquias.js`.
+   pintura dorado (150). Quinta: 30 cintas de Gec → 3 ruedas de skate (20). Sexta, **solo en Navidad**: un adorno, el
+   que elijas → un regalo según sus puntos (medio roto 1, manchado 3, bien cuidado 10, con florecita 30, de oro 50).
+   Las reliquias se dibujan en `src/reliquias.js`.
 
 ## Cosas del juego que conviene saber
 
