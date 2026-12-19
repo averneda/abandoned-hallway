@@ -80,6 +80,9 @@ juego cambie de fase (alfa / beta).
    de pintura dorada (150 cada uno). Cuarta: 5 pelos de Caty (cuando te coge, se te pegan 3, alguna vez 5) → bote de
    pintura dorado (150). Quinta: 30 cintas de Gec → 3 ruedas de skate (20). Sexta, **solo en Navidad**: un adorno, el
    que elijas → un regalo según sus puntos (medio roto 1, manchado 3, bien cuidado 10, con florecita 30, de oro 50).
+   Séptima: 2 engranajes de la Bloody Oct (cuando te atrapa se le cae 1; con mucha suerte, 2) → plato de takoyakis
+   (50) [PROVISIONAL]. Octava: 5 alguitas digitales (el dinero del minijuego de la pecera de Oct: te da 5 al pasarlo)
+   → pececito de peluche (40) [PROVISIONAL: valor].
    Las reliquias se dibujan en `src/reliquias.js`.
 
 ## Cosas del juego que conviene saber

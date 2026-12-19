@@ -466,7 +466,9 @@ export class Game {
     // --- el minijuego de la pecera del Bloodie Oct (Elora): mientras dura, no te puedes mover ---
     if (this.especial === 'oct') {
       if (this.pecera) {
-        if (updatePecera(this.pecera, dt, input.axis())) { this.pecera = null; this.proximaPecera = entre(BE.minijuego); this.say(t('esp.pecera.bien'), 2); sfx.stamina(); }
+        if (updatePecera(this.pecera, dt, input.axis())) { this.pecera = null; this.proximaPecera = entre(BE.minijuego); this.say(t('esp.pecera.bien'), 2); sfx.stamina();
+          if (this.cb.onAlguitas) { this.cb.onAlguitas(5); this.say(t('msg.alguitas'), 3); }   // 5 alguitas digitales para Crowel (Elora)
+        }
         else if (this.pecera.t > BE.octTarda) this.pillaOct();   // aunque se atasque, al final te encuentra
       } else if (!L.noButton) {
         this.proximaPecera -= dt;
