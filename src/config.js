@@ -377,3 +377,10 @@ export const DRAKE = {
 export const CONTINUE_EVERY = 5;      // cada cuántos niveles sale "¿continuar o salir?"
 export const LIGHT_RADIUS_TILES = 6;  // hasta dónde ves en la oscuridad
 export const DOOR_CLOSE_DELAY = 1.6;  // segundos hasta que la puerta de entrada se cierra
+
+// El récord de pasillos (Elora, 19-12-2026): el pasillo más alto al que has llegado. Sale encima de la cabeza de tu
+// personaje en el lobby (se puede quitar en Ajustes) y siempre en la tienda de Tarda.
+export function recordPasillos() { try { return parseInt(localStorage.getItem('holeway.recordPasillos') || '0', 10) || 0; } catch (e) { return 0; } }
+export function apuntarPasillo(n) { try { if (n > recordPasillos()) localStorage.setItem('holeway.recordPasillos', String(n)); } catch (e) { /* nada */ } }
+export function recordEnCabeza() { try { return localStorage.getItem('holeway.recordCabeza') !== '0'; } catch (e) { return true; } }
+export function ponerRecordEnCabeza(si) { try { localStorage.setItem('holeway.recordCabeza', si ? '1' : '0'); } catch (e) { /* nada */ } }

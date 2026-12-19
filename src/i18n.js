@@ -147,7 +147,7 @@ const dict = {
     'shop.pick': 'Elige una opción',
     // Crowel siempre acaba lo que dice con su muletilla: «kre kre kre kre…» (Elora)
     'cuervo.hola': 'Soy Crowel. Vengo los fines de semana con mis cosas brillantes… y con misiones. Tráeme lo que te pida y te daré algo a cambio. Kre kre kre kre…', 'cuervo.misiones': 'Misiones', 'cuervo.pronto': 'Mis misiones llegarán muy pronto. Kre kre kre kre…',
-    'shop.tiendaTitulo': 'TIENDA DE TARDA', 'shop.diarios': 'Diarios',
+    'shop.tiendaTitulo': 'TIENDA DE TARDA', 'shop.record': 'Tu récord: pasillo {n}', 'ajustes.record': 'Récord encima de la cabeza', 'ajustes.recordAyuda': 'Tu récord de pasillos, encima de tu personaje en el lobby. Si lo quitas, solo sale en la tienda de Tarda.', 'shop.diarios': 'Diarios',
     'diarios.titulo': 'DIARIOS', 'diarios.cuantas': 'Tienes {n} de {total} páginas. Se encuentran en los pasillos… y son muy raras.',
     'diarios.pagina': 'Diario de {quien} · página {n}', 'diarios.de': 'Diario de {quien}', 'diarios.sigue': 'Aún no tienes esta página. ¡Sigue buscando!', 'diarios.numero': 'Página {n} de {total}', 'diarios.ninguna': 'Todavía no has encontrado ninguna página de este diario…', 'diarios.falta': 'Todavía no has encontrado esta página.',
     'msg.diario': '📔 ¡Una página de diario! Léela en la tienda de Tarda.',
@@ -648,7 +648,7 @@ const dict = {
     'shop.characters': 'Change character',
     'shop.pick': 'Pick an option',
     'cuervo.hola': "I'm Crowel. I come at weekends with my shiny things… and with missions. Bring me what I ask for and I'll give you something in return. Kre kre kre kre…", 'cuervo.misiones': 'Missions', 'cuervo.pronto': 'My missions are coming very soon. Kre kre kre kre…',
-    'shop.tiendaTitulo': "TARDA'S SHOP", 'shop.diarios': 'Diaries',
+    'shop.tiendaTitulo': "TARDA'S SHOP", 'shop.record': 'Your record: hallway {n}', 'ajustes.record': 'Record above your head', 'ajustes.recordAyuda': 'Your hallway record, above your character in the lobby. If you turn it off, it only shows in Tarda\'s shop.', 'shop.diarios': 'Diaries',
     'diarios.titulo': 'DIARIES', 'diarios.cuantas': 'You have {n} of {total} pages. They are found in the hallways… and they are very rare.',
     'diarios.pagina': "{quien}'s diary · page {n}", 'diarios.de': "{quien}'s diary", 'diarios.sigue': "You don't have this page yet. Keep looking!", 'diarios.numero': 'Page {n} of {total}', 'diarios.ninguna': "You haven't found any page of this diary yet…", 'diarios.falta': "You haven't found this page yet.",
     'msg.diario': "📔 A diary page! Read it in Tarda's shop.",

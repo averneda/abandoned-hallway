@@ -1,3 +1,4 @@
+import { recordPasillos, recordEnCabeza, ponerRecordEnCabeza } from './config.js';
 import { maxHearts, horaSkins, ahoraJuego, skinsListas, NAVIDAD, ADVIENTO, fechaNavidad, ARBOL, horaRopa, ropaLista, modoMovil, ponerModoMovil, TRINKETS, huecosTrinkets, precioSubir, nivelMaxDe, barraDe, DIARIOS } from './config.js';
 // Pantallas en HTML por encima del juego: menú, personajes, diálogo, pausa, fin, continuar.
 
@@ -338,6 +339,11 @@ export class UI {
     const movil = this.button(movilTxt(), () => { ponerModoMovil(!modoMovil()); movil.textContent = movilTxt(); });
     s.appendChild(movil);
     s.appendChild(this.el('p', 'small', t('ajustes.movilAyuda')));
+    // el récord de pasillos encima de la cabeza, en el lobby (Elora); si no, solo sale en la tienda de Tarda
+    const recTxt = () => '🏆 ' + t('ajustes.record') + ': ' + (recordEnCabeza() ? '✅ ' + t('ajustes.si') : '❌ ' + t('ajustes.no'));
+    const rec = this.button(recTxt(), () => { ponerRecordEnCabeza(!recordEnCabeza()); rec.textContent = recTxt(); });
+    s.appendChild(rec);
+    s.appendChild(this.el('p', 'small', t('ajustes.recordAyuda')));
     s.appendChild(this.el('h3', '', '🎮 ' + t('pad.title')));
     const status = this.el('p', 'small', '');
     s.appendChild(status);
@@ -693,6 +699,7 @@ export class UI {
     this.clear();
     const s = this.el('div', 'screen opaque online tienda-menu');
     s.appendChild(this.el('h2', 'online-titulo', t('shop.tiendaTitulo')));
+    if (recordPasillos() > 0) s.appendChild(this.el('p', 'tienda-record', '🏆 ' + t('shop.record', { n: recordPasillos() })));   // tu récord (Elora)
     const cuerpo = this.el('div', 'online-cuerpo');
     const cv = document.createElement('canvas'); cv.width = 360; cv.height = 300; cv.className = 'online-dibujo';
     this.dibujarTienda(cv.getContext('2d'));
