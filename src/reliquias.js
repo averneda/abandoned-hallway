@@ -97,12 +97,35 @@ function pinturaDorada(c) {
   c.restore();
 }
 
+// el cubo de pintura dorada (Elora): un cubo con asa, lleno de pintura dorada
+function cuboDorado(c) {
+  c.save(); c.translate(0, -2);
+  // el asa
+  c.strokeStyle = '#5a5e66'; c.lineWidth = 2; c.beginPath(); c.arc(0, -8, 15, Math.PI * 1.08, Math.PI * 1.92); c.stroke();
+  // el cubo, más ancho arriba
+  c.fillStyle = '#aab0b9'; c.beginPath(); c.moveTo(-16, -8); c.lineTo(16, -8); c.lineTo(12, 20); c.lineTo(-12, 20); c.closePath(); c.fill();
+  c.fillStyle = '#868c95'; c.beginPath(); c.moveTo(6, -8); c.lineTo(16, -8); c.lineTo(12, 20); c.lineTo(4, 20); c.closePath(); c.fill();
+  c.strokeStyle = '#3a3a44'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(-16, -8); c.lineTo(16, -8); c.lineTo(12, 20); c.lineTo(-12, 20); c.closePath(); c.stroke();
+  for (const y of [2, 12]) { c.beginPath(); c.moveTo(-15 + (y + 8) * 0.14, y); c.lineTo(15 - (y + 8) * 0.14, y); c.stroke(); }   // los aros
+  // la pintura dorada dentro, que gotea por el borde
+  c.fillStyle = '#6e737b'; c.beginPath(); c.ellipse(0, -8, 16, 4, 0, 0, Math.PI * 2); c.fill();
+  const oro = c.createLinearGradient(-14, -12, 14, -4); oro.addColorStop(0, '#fff1a6'); oro.addColorStop(0.5, '#f5c542'); oro.addColorStop(1, '#c9921a');
+  c.fillStyle = oro; c.beginPath(); c.ellipse(0, -8.4, 14.4, 3.2, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.moveTo(7, -7); c.quadraticCurveTo(8, -1, 9.4, 4); c.quadraticCurveTo(11, 6, 11.6, 3); c.lineTo(12, -7); c.closePath(); c.fill();
+  // el enganche del asa
+  c.fillStyle = '#5a5e66'; c.beginPath(); c.arc(-15, -7, 1.6, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(15, -7, 1.6, 0, Math.PI * 2); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.9)';
+  for (const [x, y, r] of [[-19, -16, 2], [19, 12, 1.5]]) { c.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = k % 2 ? r * 0.35 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.fill(); }
+  c.restore();
+}
+
 export function drawReliquia(ctx, id, cx, cy, tam) {
   ctx.save(); ctx.translate(cx, cy); const k = tam / 64; ctx.scale(k, k); ctx.translate(0, 6);
   if (id === 'girasolMaceta') { girasol(ctx); maceta(ctx); }
   else if (id === 'maceta') { ctx.translate(0, -10); maceta(ctx); }
   else if (id === 'diamante') diamante(ctx);
   else if (id === 'pinturaDorada') pinturaDorada(ctx);
+  else if (id === 'cuboDorado') cuboDorado(ctx);
   ctx.restore();
 }
 
