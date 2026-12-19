@@ -65,11 +65,44 @@ function diamante(c) {
   c.restore();
 }
 
+// el bote de pintura dorado (Elora; de Caty, que le encanta pintar): un bote de lata con la pintura dorada que
+// rebosa y gotea, la tapa apoyada al lado y un pincel
+function pinturaDorada(c) {
+  c.save(); c.translate(0, -4);
+  // la tapa, apoyada detrás
+  c.fillStyle = '#9aa0a8'; c.beginPath(); c.ellipse(14, 8, 9, 3.4, -0.5, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = '#3a3a44'; c.lineWidth = 0.8; c.stroke();
+  // el bote de lata
+  c.fillStyle = '#b8bec6'; c.fillRect(-14, -6, 28, 26);
+  c.fillStyle = '#8f959d'; c.fillRect(6, -6, 8, 26);
+  c.strokeStyle = '#3a3a44'; c.strokeRect(-14, -6, 28, 26);
+  // la etiqueta, con una estrella dorada
+  c.fillStyle = '#5b2a6e'; c.fillRect(-14, 2, 28, 11);
+  c.fillStyle = '#ffd84a'; c.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? 2 : 4.6; c.lineTo(Math.cos(a) * rr, 7.5 + Math.sin(a) * rr); } c.closePath(); c.fill();
+  // la boca del bote, llena de pintura dorada que rebosa y gotea por el lado
+  c.fillStyle = '#7a7f87'; c.beginPath(); c.ellipse(0, -6, 14, 4, 0, 0, Math.PI * 2); c.fill();
+  const oro = c.createLinearGradient(-12, -10, 12, -2); oro.addColorStop(0, '#fff1a6'); oro.addColorStop(0.5, '#f5c542'); oro.addColorStop(1, '#c9921a');
+  c.fillStyle = oro; c.beginPath(); c.ellipse(0, -6.4, 12.4, 3.2, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.moveTo(-10, -5); c.quadraticCurveTo(-11, 2, -9.6, 8); c.quadraticCurveTo(-8, 10, -7, 8); c.quadraticCurveTo(-6.4, 2, -5, -4); c.closePath(); c.fill();
+  c.beginPath(); c.moveTo(2, -3.6); c.quadraticCurveTo(2.6, 0, 3.6, 1.6); c.quadraticCurveTo(4.8, 2.4, 5, 0.4); c.lineTo(5.4, -3.6); c.closePath(); c.fill();
+  // el pincel, metido en la pintura
+  c.save(); c.translate(6, -8); c.rotate(0.55);
+  c.fillStyle = '#7a4e2a'; c.fillRect(-1.3, -22, 2.6, 16);
+  c.fillStyle = '#c9c9cf'; c.fillRect(-1.8, -7, 3.6, 4);
+  c.fillStyle = '#f5c542'; c.beginPath(); c.moveTo(-1.8, -3); c.lineTo(1.8, -3); c.lineTo(0, 2); c.closePath(); c.fill();
+  c.restore();
+  // brillitos
+  c.fillStyle = 'rgba(255,255,255,0.9)';
+  for (const [x, y, r] of [[-17, -14, 2], [17, -10, 1.6]]) { c.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = k % 2 ? r * 0.35 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.fill(); }
+  c.restore();
+}
+
 export function drawReliquia(ctx, id, cx, cy, tam) {
   ctx.save(); ctx.translate(cx, cy); const k = tam / 64; ctx.scale(k, k); ctx.translate(0, 6);
   if (id === 'girasolMaceta') { girasol(ctx); maceta(ctx); }
   else if (id === 'maceta') { ctx.translate(0, -10); maceta(ctx); }
   else if (id === 'diamante') diamante(ctx);
+  else if (id === 'pinturaDorada') pinturaDorada(ctx);
   ctx.restore();
 }
 

@@ -505,6 +505,8 @@ export class Game {
           b.hecho = true;
           p.hearts -= BE.bocaDano; p.invuln = PLAYER.invuln; p.anxiety += ANXIETY.hit * 2 * this.mul('cordura');
           this.flash = 0.7; this.say(t('esp.boca'), 2.5); sfx.hurt();
+          // se le cae una garra (y con suerte, dos): para Crowel (Elora)
+          if (this.cb.onGarras) { const n = Math.random() < 0.25 ? 2 : 1; this.cb.onGarras(n); this.say(t(n > 1 ? 'msg.garras2' : 'msg.garra'), 3); }
         }
         if (b.coge >= BE.cogeDura) { b.coge = null; b.baja = 0.5; b.espera = BE.bocaEspera; this.cogida = null; p.invuln = PLAYER.invuln; }
         continue;
