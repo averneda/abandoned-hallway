@@ -403,7 +403,7 @@ export const MISIONES_CROWEL = [
   { id: 'hoppy50', tipo: 'cintas', grabacion: 2, cantidad: 50, premio: 'girasolMaceta' },   // Elora (antes 100)
   // tipo 'pelos': pelos de las Bloodies Carot y Dogy; cuando su cola te da, se te pegan 3 o 4 (Elora)
   { id: 'pelos3', tipo: 'pelos', cantidad: 3, premio: 'diamante' },
-  // tipo 'garras': garras de la Bloody Caty; cuando media Caty te coge, a veces se le cae 1 (y con suerte, 2) (Elora)
+  // tipo 'garras': garras de la Bloody Caty; cuando media Caty te coge: 50 % 1, 30 % 3, 20 % ninguna (Elora)
   { id: 'garras2', tipo: 'garras', cantidad: 3, premio: 'cuboDorado', premioN: 3 },   // (el id se queda: antes pedía 2)
   // tipo 'pelosCaty': pelos de la Bloody Caty; cuando media Caty te coge, te da 3 (alguna vez, 5) (Elora)
   { id: 'pelosCaty5', tipo: 'pelosCaty', cantidad: 5, premio: 'pinturaDorada' },
