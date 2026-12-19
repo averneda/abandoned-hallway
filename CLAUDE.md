@@ -49,7 +49,7 @@ Cada cosa escondida tiene un interruptor `abierto: false` en `src/config.js` y s
 |---|---|---|
 | Ya, para todos | Hospital (nivel 3), borde blanco de lo que se coge, tienda de Tarda nueva (estilo menú ONLINE), rastro de sangre en línea ancha, charco quieto | — |
 | **Actualización de los Bloodies** (un poco antes de la Súper) | Bloodies especiales: Caty, Oct, Tarda, Gec y Draila, Hoppy, **Carot y Dogy** | código de los Bloodies (`holeway.modoBloodies`) |
-| **Súper actualización Cat Games** | Colegio decorado, Diarios, Trinkets | `SUPER.abierto`; cada uno con su código hasta entonces |
+| **Súper actualización Cat Games** | Colegio decorado, Diarios, Trinkets, **Crowel** (el cuervo) | `SUPER.abierto`; cada uno con su código hasta entonces |
 | Solo con código | Chispitas al coger cosas (idea del padre) | `CHISPITAS.abierto` |
 
 El plan de la Súper actualización está en `super-actualizacion-cat-games/README.md`. Elora quiere que salga cuando el
@@ -68,6 +68,12 @@ juego cambie de fase (alfa / beta).
    llegue la impresora (Snapmaker U1, 4 cabezales, OrcaSlicer), falta preparar un **3MF con una pieza por color**
    (gris, negro, blanco, rojo), comprobar que todo está unido y pensar los soportes. Elora quiere hacer también otra
    figura: Tarda dentro de un **círculo** que hace la Bloody Tarda, mirándola desde arriba.
+6. **Crowel, el cuervo de las misiones** (`src/cuervo.js`, idea de Elora, 19-12-2026). Hecho: su dibujo (vestido largo
+   morado misterioso; abre el pico al hablar y, callado, el pico es de una pieza), su tienda morada al lado de la de
+   Tarda en el lobby **los sábados y domingos** (con su código, todos los días), y su pantalla. Siempre acaba lo que
+   dice con «kre kre kre kre…». Falta: el **menú de misiones** (las misiones duran hasta que acaba el fin de semana;
+   cada una tiene su premio, por ejemplo traer una cinta donde salga Hoppy → una skin; Elora dirá cuáles), y las
+   reglas de las cintas: para **verlas** tienen que estar depositadas; para **dárselas** a Crowel, recuperadas.
 
 ## Cosas del juego que conviene saber
 

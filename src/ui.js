@@ -10,6 +10,7 @@ import { music } from './music.js';
 import { casillas, estadoCasilla, textoDia, hoyJuego } from './adviento.js';
 import { cancionLobby } from './lobby.js';
 import { minSeg } from './almohadas.js';
+import { drawCuervo } from './cuervo.js';
 import { ADORNOS, SECCIONES, PUNTAS, adorno, drawAdorno, drawPunta, drawArbolCompleto, puedeIr, esGrande, puntosNuevos, TAM_ADORNO, MACETAS_ORDEN, drawMaceta } from './adornos.js';
 
 // ---- nombres de las cintas (Elora): quien juega puede ponerle nombre a cada cinta; se guarda en
@@ -59,6 +60,9 @@ const CODIGO_SUPER = new Set(["a7c1d382","1d15136c","dbc197c5","66bb7217","9cc1c
 // La huella del código de los diarios (Elora): hasta la Súper actualización, solo con él. Las mayúsculas y las tildes
 // dan igual; vale con «diario» y con abandoned holeway/hallway o cat games delante.
 const CODIGO_DIARIOS = new Set(["69732b4f","2f6034a6","d7298fd3","ee0dc33a","c3889c6d","26c73e6e","5011533f","d9fe2356","bdc7b7c3","724d3771","e5569518","602fe815","87d2a52c","f339b1d7","b9cfcab8","15273331","8f3102d8","15fdd2d5","4254edc2","c4cb7c05","2a43e0f6","72d71a47","617bc48e","a9f7ad8b","e083bed2","b06c5155","ae882c46","38fa4b5e","5ed89999","d187562a","1c031f83","1d16e022","848812ff","21da23c8","a674ca6b","f07c61fc","452922d9","f665bd10","d734b93d","e5d810c4","59b636df","5eb49b10","3c685849","341cd840","acd765ed","daa4824b","eacf1a","5df69607","56ff030a","554d7f7d","9232e73e","553a6ff7","7da366fe","de19b2fb","c79c48b7","9174a2be","65e6bdbb","bd251072","fd473d75","a47632e6","e733e967","5431ad2e","4a938dab","c030a419","7545ff50","954d977d","aa9efc94","178a3def","3c2a6b20","19e3a299","e64016d0","ef0095fd","f1bcafdc","3204ea47","4f5982a8","cb248201","1f3efae8","b68e5ca5","1e06dbcc","2cd944f7","7c431258","dbf050b0","9b2f9ae3","6313c664","63d74ad9","2c77f510","f5e2e13d","3a294fce","77be09c9","d2b65a9a"]);
+// La huella del código de Crowel (Elora): con él, la tienda de Crowel sale todos los días, no solo el fin de semana (sus
+// misiones siguen durando hasta que acaba el fin de semana). Las mayúsculas y las tildes dan igual; vale con «finde».
+const CODIGO_CROWEL = new Set(["6571c06","7121cdc2","ece97e1d","22dd60ee","807f18ba","7c963025","30f6841f","83127abd","f41417c8","f150804d","1eb9e007","471d4e5a","adecaf","f0cbe30d","a17563b8","12df3ea9","8e6fef9b","b068448e","e477d248","e09fee28","ef44d05b","6afb14bc","3541bd24","e56b2cd7","bf5a8bf2","bd899da6","5787911","17f924ca","7734d0ce","a754ae49","20f17e3b","2729d011","4459532c","5e3fd8a9","37825d9b","d86b6e8e","fd8ceb58","4cd62ff8","cec0a8b","ceb4a8ec","2656d94","d73f8e27","6e39bc05","f9e3ac2f","c6bda712","9e577863","56b205e9","ec81c7b4","15b694ab","96c54c1","cb5f907c","4147295","5130de7f","78fe4b42","db28b854","2519e0ac","99f16aef","3b436dd8","f3259f78","5bf8910b","56c9d42a","f9b949ae","afe44da9","8eac8602","b97a576","40090b01","acbb5ee3","7df5e169","3c545234","a8ed8cc1","9ef47aa3","c2016e26","ef25d169","91882a5b","cf8bf74e","cfb8098f","fdb7bc6d","9640fe98","43ba16ee","3bf19aba","91d8d625","61c92eea","89b45c6e","261d1669","66e62d69","1558fe5b","5149b34e","5388dd8f","7f75786d","d3eff298","eda1caee","b3b1f6ba","15a9aa25","e386eaea","c763506e","40873269","dc740ff8","92b47318","d2fd052b","6ab1368c","f0f98eb4","4a70e1c7","167e94a5","3e444b4f","df2d28b2","7db52803","572ead09","90bc7a54","35b4d5b9","54ac8b6b","6ef6153e","cae9733f","bc80855d","76c439e8","77b54f5e","a06ba56a","e50780b5","9f2c2dda","3c8be29e","1031b339","8e4abe8c","fbaaa6b4","1f39a9c7","1ca6c8c0","ca8ded10","df3aa633","da1339f9","d54392ab","9cb7487e","c5dd4817","e258fa25","37a3da00","4fc1115a","b6ee051e","38ae02b9","68045692","a0d4c5c6","b0612b1","e513a3f3","20ea6739","258e6e64","5abfdd51","fd091af3","c929b556","69dee9de","57e9dcea","40b8df35","864c9d06","e09be0c2","6a15671d","45408ac7","bb9a5e15","da7b3710","43043305","f49d012f","787e7612","ff7f5fc7","ec83ad15","d9c29410","8f48b8e1","207a8c43","dbd14a46","db8040d0","2ae5bbe0","77398863","e75c4774","3a43cb4c","4aed600f","a8c7724a","ebf8d14e","f7e177c9","d48fef22","f095be16","aa060b21","ad450583","b6a85d89","5d4d53d4","b90df361","61f5a3c3","709748c6","a75dd7b0","38baa340","c413e143","95145044","e2fa41dc","ee4ea0bf","fdd038cd","4bc95187","b66cfada","b0e8701b","e8e8f871","e446470c"]);
 function huellaCodigo(texto, mayusculas = false) {
   let n = texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   n = (mayusculas ? n : n.toLowerCase()).replace(/[^A-Za-z0-9]+/g, ' ').trim();
@@ -141,9 +145,9 @@ export class UI {
   // El título lo dibuja la escena Title en el canvas (el cartel de Elora);
   // aquí solo van los botones, abajo del todo.
   // pijama: el modo pijama secreto (Elora) = { activo(), cambiar(on) }
-  showMenu({ onPlay, onPad, pijama, navidad, bloodies, perrita, trinkets, raro, superAct, diariosAct }) {
+  showMenu({ onPlay, onPad, pijama, navidad, bloodies, perrita, trinkets, raro, superAct, diariosAct, crowelAct }) {
     this.clear();
-    const otraVez = () => this.showMenu({ onPlay, onPad, pijama, navidad, bloodies, perrita, trinkets, raro, superAct, diariosAct });
+    const otraVez = () => this.showMenu({ onPlay, onPad, pijama, navidad, bloodies, perrita, trinkets, raro, superAct, diariosAct, crowelAct });
     const s = this.el('div', 'screen titlemenu');
     s.appendChild(this.el('p', 'subtitle', t('menu.subtitle')));
     if (pijama && pijama.activo()) s.appendChild(this.el('p', 'pijama-badge', t('menu.pijama')));
@@ -151,7 +155,7 @@ export class UI {
     if (bloodies && bloodies.activo()) s.appendChild(this.el('p', 'pijama-badge bloodies-badge', t('menu.bloodies')));
     const row = this.el('div', 'row');
     const play = this.button(t('menu.play'), onPlay, true);
-    row.append(play, this.button('⚙️ ' + t('menu.pad'), onPad), this.button('🔑 ' + t('code.button'), () => this.showCode(otraVez, pijama, navidad, bloodies, perrita, trinkets, raro, superAct, diariosAct)));
+    row.append(play, this.button('⚙️ ' + t('menu.pad'), onPad), this.button('🔑 ' + t('code.button'), () => this.showCode(otraVez, pijama, navidad, bloodies, perrita, trinkets, raro, superAct, diariosAct, crowelAct)));
     s.appendChild(row);
     s.appendChild(this.langRow(otraVez));
     this.root.appendChild(s);
@@ -166,7 +170,7 @@ export class UI {
   // Con el del pasillo 50 (Elora), vas directo al pasillo de Drake. Con el del modo pijama (Elora), las skins de pijama salen en la tienda de Tarda, gratis; se queda puesto
   // en este navegador hasta que se quita con el botón de aquí.
   // Los códigos no están escritos aquí (para que sigan siendo secretos): se compara su "huella".
-  showCode(onBack, pijama, navidad, bloodies, perrita, trinkets, raro, superAct, diariosAct) {
+  showCode(onBack, pijama, navidad, bloodies, perrita, trinkets, raro, superAct, diariosAct, crowelAct) {
     this.clear();
     const s = this.el('div', 'screen');
     s.appendChild(this.el('h2', '', '🔑 ' + t('code.title')));
@@ -194,6 +198,10 @@ export class UI {
       } else if (perrita && CODIGO_PERRITA.has(huella)) {
         perrita.cambiar(true);
         nota.textContent = t('code.perritaOn');
+        setTimeout(onBack, 1800);
+      } else if (crowelAct && CODIGO_CROWEL.has(huella)) {
+        crowelAct.cambiar(true);
+        nota.textContent = t('code.crowelOn');
         setTimeout(onBack, 1800);
       } else if (diariosAct && CODIGO_DIARIOS.has(huella)) {
         diariosAct.cambiar(true);
@@ -233,6 +241,9 @@ export class UI {
     }
     if (perrita && perrita.activo()) {
       s.appendChild(this.button(t('code.perritaOff'), () => { perrita.cambiar(false); this.toast(t('code.perritaOffDone')); onBack(); }));
+    }
+    if (crowelAct && crowelAct.activo()) {
+      s.appendChild(this.button(t('code.crowelOff'), () => { crowelAct.cambiar(false); this.toast(t('code.crowelOffDone')); onBack(); }));
     }
     if (diariosAct && diariosAct.activo()) {
       s.appendChild(this.button(t('code.diariosOff'), () => { diariosAct.cambiar(false); this.toast(t('code.diariosOffDone')); onBack(); }));
@@ -997,6 +1008,38 @@ export class UI {
     this.root.appendChild(s);
     jugar.focus();
     this.keyHandler = (e) => { if (e.code === 'Escape') onClose(); };
+  }
+
+  // Crowel, el cuervo de las misiones (Elora): sale los fines de semana y habla abriendo el pico. Las misiones, muy pronto.
+  showCuervo({ onClose }) {
+    this.clear();
+    const s = this.el('div', 'screen opaque online cuervo-menu');
+    s.appendChild(this.el('h2', 'online-titulo', '🐦‍⬛ CROWEL'));
+    const cuerpo = this.el('div', 'online-cuerpo');
+    const cv = document.createElement('canvas'); cv.width = 300; cv.height = 300; cv.className = 'online-dibujo cuervo-dibujo';
+    const x = cv.getContext('2d');
+    const lado = this.el('div', 'online-botones');
+    const texto = this.el('p', 'cuervo-texto', '');
+    const frase = t('cuervo.hola');
+    let i = 0, t0 = performance.now();
+    const pinta = () => {
+      if (!cv.isConnected) return;
+      const ahora = (performance.now() - t0) / 1000;
+      if (i < frase.length) { i = Math.min(frase.length, Math.floor(ahora * 32)); texto.textContent = frase.slice(0, i); }
+      const habla = i < frase.length ? (Math.sin(ahora * 16) + 1) / 2 : 0;
+      x.clearRect(0, 0, 300, 300); x.save(); x.translate(150, 210); x.scale(8, 8);
+      drawCuervo(x, 0, 0, 'down', ahora * 1.2, { habla, sinSuelo: true }); x.restore();
+      requestAnimationFrame(pinta);
+    };
+    requestAnimationFrame(pinta);
+    const nota = this.el('p', 'small note-inline online-nota', '');
+    const misiones = this.button('📜 ' + t('cuervo.misiones'), () => { nota.textContent = '🐦‍⬛ ' + t('cuervo.pronto'); nota.classList.remove('shake'); void nota.offsetWidth; nota.classList.add('shake'); }, true);
+    lado.append(texto, misiones, nota);
+    cuerpo.append(cv, lado);
+    s.append(cuerpo, this.button(t('shop.close'), onClose));
+    this.root.appendChild(s);
+    misiones.focus();
+    this.keyHandler = (e) => { if (e.code === 'Escape' || e.code === 'KeyE') onClose(); };
   }
 
   showOnline(onBack, amigos = false) {
