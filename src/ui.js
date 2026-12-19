@@ -1,4 +1,4 @@
-import { recordPasillos, recordEnCabeza, ponerRecordEnCabeza } from './config.js';
+import { recordPasillos, recordEnCabeza, ponerRecordEnCabeza, apuntarPasillo } from './config.js';
 import { maxHearts, horaSkins, ahoraJuego, skinsListas, NAVIDAD, ADVIENTO, fechaNavidad, ARBOL, horaRopa, ropaLista, modoMovil, ponerModoMovil, TRINKETS, huecosTrinkets, precioSubir, nivelMaxDe, barraDe, DIARIOS } from './config.js';
 // Pantallas en HTML por encima del juego: menú, personajes, diálogo, pausa, fin, continuar.
 
@@ -64,6 +64,9 @@ const CODIGO_DIARIOS = new Set(["69732b4f","2f6034a6","d7298fd3","ee0dc33a","c38
 // La huella del código de Crowel (Elora): con él, la tienda de Crowel sale todos los días, no solo el fin de semana (sus
 // misiones siguen durando hasta que acaba el fin de semana). Las mayúsculas y las tildes dan igual; vale con «finde».
 const CODIGO_CROWEL = new Set(["6571c06","7121cdc2","ece97e1d","22dd60ee","807f18ba","7c963025","30f6841f","83127abd","f41417c8","f150804d","1eb9e007","471d4e5a","adecaf","f0cbe30d","a17563b8","12df3ea9","8e6fef9b","b068448e","e477d248","e09fee28","ef44d05b","6afb14bc","3541bd24","e56b2cd7","bf5a8bf2","bd899da6","5787911","17f924ca","7734d0ce","a754ae49","20f17e3b","2729d011","4459532c","5e3fd8a9","37825d9b","d86b6e8e","fd8ceb58","4cd62ff8","cec0a8b","ceb4a8ec","2656d94","d73f8e27","6e39bc05","f9e3ac2f","c6bda712","9e577863","56b205e9","ec81c7b4","15b694ab","96c54c1","cb5f907c","4147295","5130de7f","78fe4b42","db28b854","2519e0ac","99f16aef","3b436dd8","f3259f78","5bf8910b","56c9d42a","f9b949ae","afe44da9","8eac8602","b97a576","40090b01","acbb5ee3","7df5e169","3c545234","a8ed8cc1","9ef47aa3","c2016e26","ef25d169","91882a5b","cf8bf74e","cfb8098f","fdb7bc6d","9640fe98","43ba16ee","3bf19aba","91d8d625","61c92eea","89b45c6e","261d1669","66e62d69","1558fe5b","5149b34e","5388dd8f","7f75786d","d3eff298","eda1caee","b3b1f6ba","15a9aa25","e386eaea","c763506e","40873269","dc740ff8","92b47318","d2fd052b","6ab1368c","f0f98eb4","4a70e1c7","167e94a5","3e444b4f","df2d28b2","7db52803","572ead09","90bc7a54","35b4d5b9","54ac8b6b","6ef6153e","cae9733f","bc80855d","76c439e8","77b54f5e","a06ba56a","e50780b5","9f2c2dda","3c8be29e","1031b339","8e4abe8c","fbaaa6b4","1f39a9c7","1ca6c8c0","ca8ded10","df3aa633","da1339f9","d54392ab","9cb7487e","c5dd4817","e258fa25","37a3da00","4fc1115a","b6ee051e","38ae02b9","68045692","a0d4c5c6","b0612b1","e513a3f3","20ea6739","258e6e64","5abfdd51","fd091af3","c929b556","69dee9de","57e9dcea","40b8df35","864c9d06","e09be0c2","6a15671d","45408ac7","bb9a5e15","da7b3710","43043305","f49d012f","787e7612","ff7f5fc7","ec83ad15","d9c29410","8f48b8e1","207a8c43","dbd14a46","db8040d0","2ae5bbe0","77398863","e75c4774","3a43cb4c","4aed600f","a8c7724a","ebf8d14e","f7e177c9","d48fef22","f095be16","aa060b21","ad450583","b6a85d89","5d4d53d4","b90df361","61f5a3c3","709748c6","a75dd7b0","38baa340","c413e143","95145044","e2fa41dc","ee4ea0bf","fdd038cd","4bc95187","b66cfada","b0e8701b","e8e8f871","e446470c"]);
+// La huella del código del récord (Elora, 19-12-2026): pone tu récord de pasillos en 100, porque Elora llegó al pasillo
+// 100 de verdad el día antes de que existiera el récord. Solo sube el récord (si ya es más alto, no lo baja).
+const CODIGO_RECORD = new Set(["45fbc9db","d799c013","b4a8f207","237d9d18","ce10333e","7d5ee4d7","5f2b6dd7","82e8015b","ccf263c","e138c6b2","7706b154","edb64b6e","1b2dea78","b8ecd4d5","55d4f39f","4d0e1ce","35a3e2e4","c17cf7aa","2015deab","e7ddfd9","a609cde1","ff1b947d","10ae7515","f147dca2","350bb084","820ac6a1","f0a0dcbd","74d34755","799ee8e2","9e372844","dd736d53","385535db","99c0a05f","da9e1140","1e079fe6","38023ebf","b6c65aaf","c2a2b63","28b246f4","f23a9aea","7c849c5f","efff58cf","a93c0683","b430f814","9537030a","805b824b","68e20043","961feaf7","9aa6dc68","7e6e6bee","ee80289","ac14d155","8179fddd","ba4955fa","6ae6adc","88856279","45b6c845","4502a78d","1fad630a","d2fe178c"]);
 function huellaCodigo(texto, mayusculas = false) {
   let n = texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   n = (mayusculas ? n : n.toLowerCase()).replace(/[^A-Za-z0-9]+/g, ' ').trim();
@@ -199,6 +202,10 @@ export class UI {
       } else if (perrita && CODIGO_PERRITA.has(huella)) {
         perrita.cambiar(true);
         nota.textContent = t('code.perritaOn');
+        setTimeout(onBack, 1800);
+      } else if (CODIGO_RECORD.has(huella)) {
+        apuntarPasillo(100);
+        nota.textContent = t('code.recordOn');
         setTimeout(onBack, 1800);
       } else if (crowelAct && CODIGO_CROWEL.has(huella)) {
         crowelAct.cambiar(true);

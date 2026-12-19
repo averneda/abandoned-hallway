@@ -24,6 +24,7 @@ const dict = {
     'code.enter': 'Entrar', 'code.back': 'Volver', 'code.ok': '¡Código correcto! Entrando...', 'code.wrong': 'Ese código no es. ¡Prueba otra vez!',
     // el modo pijama secreto (Elora): las skins de pijama, gratis
     'code.p50': '🐉🔥 ¡Al pasillo 50! Cuidado con el fuego...',
+    'code.recordOn': '🏆 ¡Récord: pasillo 100! Te lo ganaste.',
     'code.crowelOn': '🐦‍⬛ ¡Crowel viene todos los días! Kre kre kre kre…', 'code.crowelOff': '🐦‍⬛ Quitar a Crowel todos los días', 'code.crowelOffDone': 'Crowel vuelve a venir solo el fin de semana',
     'code.diariosOn': '📔 ¡Diarios abiertos! Busca páginas en los pasillos…', 'code.diariosOff': '📔 Quitar los diarios', 'code.diariosOffDone': 'Diarios quitados',
     'code.superOn': '🐱 ¡Súper actualización Cat Games! Mira el Colegio…', 'code.superOff': '🐱 Quitar la súper actualización', 'code.superOffDone': 'Súper actualización quitada',
@@ -526,6 +527,7 @@ const dict = {
     'code.enter': 'Go', 'code.back': 'Back', 'code.ok': 'Correct code! Going in...', 'code.wrong': "That's not the code. Try again!",
     // the secret pyjama mode (Elora): pyjama skins, for free
     'code.p50': '🐉🔥 To hallway 50! Watch out for the fire...',
+    'code.recordOn': '🏆 Record: hallway 100! You earned it.',
     'code.crowelOn': '🐦‍⬛ Crowel comes every day! Kre kre kre kre…', 'code.crowelOff': '🐦‍⬛ Remove Crowel every day', 'code.crowelOffDone': 'Crowel only comes at weekends again',
     'code.diariosOn': '📔 Diaries unlocked! Look for pages in the hallways…', 'code.diariosOff': '📔 Remove the diaries', 'code.diariosOffDone': 'Diaries removed',
     'code.superOn': '🐱 Cat Games Super Update! Check out the School…', 'code.superOff': '🐱 Remove the super update', 'code.superOffDone': 'Super update removed',
