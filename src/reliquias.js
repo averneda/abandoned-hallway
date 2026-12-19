@@ -207,6 +207,32 @@ function bolitasPulpo(c) {
   c.restore();
 }
 
+// el pececito de peluche (Elora)
+function pezPeluche(c) {
+  c.save(); c.translate(-2, 0);
+  // la cola
+  c.fillStyle = '#f2a03c'; c.beginPath(); c.moveTo(12, 0); c.quadraticCurveTo(22, -12, 25, -10); c.quadraticCurveTo(21, 0, 25, 10); c.quadraticCurveTo(22, 12, 12, 0); c.fill();
+  // el cuerpo, gordito y blandito
+  c.fillStyle = '#f7b84e'; c.beginPath(); c.ellipse(-2, 0, 17, 13, 0, 0, Math.PI * 2); c.fill();
+  // rayas blancas
+  c.fillStyle = '#fff4e0'; for (const x of [-6, 4]) { c.beginPath(); c.ellipse(x, 0, 2.6, 11.5 - Math.abs(x) * 0.25, 0, 0, Math.PI * 2); c.fill(); }
+  // aletas
+  c.fillStyle = '#f2a03c'; c.beginPath(); c.moveTo(-6, -12); c.quadraticCurveTo(0, -20, 6, -12); c.closePath(); c.fill();
+  c.beginPath(); c.ellipse(-1, 7, 4.5, 2.4, 0.5, 0, Math.PI * 2); c.fill();
+  // costuras de peluche
+  c.strokeStyle = '#c47a26'; c.lineWidth = 0.7; c.setLineDash([1.4, 1.2]);
+  c.beginPath(); c.ellipse(-2, 0, 17, 13, 0, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+  // el ojo de botón y la boquita
+  c.fillStyle = '#2a1d2a'; c.beginPath(); c.arc(-11, -3, 2.6, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#fff'; c.fillRect(-12, -4.2, 1, 1);
+  c.strokeStyle = '#2a1d2a'; c.lineWidth = 0.6; for (const a of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4]) { c.beginPath(); c.moveTo(-11 + Math.cos(a) * 0.9, -3 + Math.sin(a) * 0.9); c.lineTo(-11 - Math.cos(a) * 0.9, -3 - Math.sin(a) * 0.9); c.stroke(); }
+  c.strokeStyle = '#a2452a'; c.lineWidth = 0.9; c.beginPath(); c.arc(-17, 3, 2, -0.6 * Math.PI, 0.4 * Math.PI); c.stroke();
+  c.fillStyle = 'rgba(240,110,120,0.5)'; c.beginPath(); c.ellipse(-12, 3, 2.2, 1.3, 0, 0, Math.PI * 2); c.fill();   // mofletes
+  // la etiqueta de peluche
+  c.fillStyle = '#fff'; c.fillRect(10, 5, 5, 4); c.strokeStyle = '#d64f6a'; c.lineWidth = 0.5; c.strokeRect(10, 5, 5, 4);
+  c.restore();
+}
+
 export function drawReliquia(ctx, id, cx, cy, tam) {
   ctx.save(); ctx.translate(cx, cy); const k = tam / 64; ctx.scale(k, k); ctx.translate(0, 6);
   if (id === 'girasolMaceta') { girasol(ctx); maceta(ctx); }
@@ -217,6 +243,7 @@ export function drawReliquia(ctx, id, cx, cy, tam) {
   else if (id === 'ruedaSkate') ruedaSkate(ctx);
   else if (id.startsWith('regalo')) regalo(ctx, id);
   else if (id === 'bolitasPulpo') bolitasPulpo(ctx);
+  else if (id === 'pezPeluche') pezPeluche(ctx);
   ctx.restore();
 }
 
