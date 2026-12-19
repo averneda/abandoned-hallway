@@ -119,6 +119,25 @@ function cuboDorado(c) {
   c.restore();
 }
 
+// la rueda de skate (Elora; del monopatín rojo de Gec): la rueda vista de lado, con su rodamiento y el tornillo
+function ruedaSkate(c) {
+  c.save(); c.translate(0, -2);
+  c.fillStyle = 'rgba(0,0,0,0.25)'; c.beginPath(); c.ellipse(2, 20, 16, 3, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#e8473a'; c.beginPath(); c.arc(0, 0, 18, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#b8302a'; c.beginPath(); c.arc(0, 0, 18, Math.PI * 0.15, Math.PI * 0.85); c.arc(0, 0, 13, Math.PI * 0.85, Math.PI * 0.15, true); c.closePath(); c.fill();
+  c.strokeStyle = '#3a1a18'; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, 18, 0, Math.PI * 2); c.stroke();
+  c.fillStyle = '#f7d9d2'; c.globalAlpha *= 0.5; c.beginPath(); c.arc(-6, -9, 5, 0, Math.PI * 2); c.fill(); c.globalAlpha /= 0.5;
+  // el rodamiento
+  c.fillStyle = '#c9ccd2'; c.beginPath(); c.arc(0, 0, 8, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.fillStyle = '#7a7f88'; c.beginPath(); c.arc(0, 0, 5.4, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#e4e6ea'; for (let k = 0; k < 7; k++) { const a = k * Math.PI * 2 / 7; c.beginPath(); c.arc(Math.cos(a) * 3.6, Math.sin(a) * 3.6, 1.1, 0, Math.PI * 2); c.fill(); }
+  c.fillStyle = '#3a3a44'; c.beginPath(); c.arc(0, 0, 1.8, 0, Math.PI * 2); c.fill();
+  // brillitos
+  c.fillStyle = 'rgba(255,255,255,0.9)';
+  for (const [x, y, r] of [[-20, -16, 2], [20, 10, 1.5]]) { c.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = k % 2 ? r * 0.35 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.fill(); }
+  c.restore();
+}
+
 export function drawReliquia(ctx, id, cx, cy, tam) {
   ctx.save(); ctx.translate(cx, cy); const k = tam / 64; ctx.scale(k, k); ctx.translate(0, 6);
   if (id === 'girasolMaceta') { girasol(ctx); maceta(ctx); }
@@ -126,6 +145,7 @@ export function drawReliquia(ctx, id, cx, cy, tam) {
   else if (id === 'diamante') diamante(ctx);
   else if (id === 'pinturaDorada') pinturaDorada(ctx);
   else if (id === 'cuboDorado') cuboDorado(ctx);
+  else if (id === 'ruedaSkate') ruedaSkate(ctx);
   ctx.restore();
 }
 
