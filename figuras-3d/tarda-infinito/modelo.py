@@ -112,9 +112,16 @@ u = np.cross(mira, [0, 0, 1.0]); u /= np.linalg.norm(u); v = np.cross(u, mira)
 for lado in (-1, 1):
     cen = cabeza + mira * 7.3 + u * lado * 3.4 + v * 1.8
     ojo = trimesh.creation.cylinder(radius=2.7, height=1.6, sections=32); ojo.apply_transform(Rm); ojo.apply_translation(cen); add('negro', ojo)
-    for th in np.linspace(0, 3.6 * np.pi, 26):
-        rr = 0.2 + th * 0.19
-        esfera(cen + mira * 0.85 + u * rr * np.cos(th) * lado + v * rr * np.sin(th), 0.33, 'gris')
+    # como un agujero negro del espacio (Elora): un aro claro alrededor y tres brazos de remolino que se meten
+    # hacia el centro negro, cada vez más finos
+    for th in np.linspace(0, 2 * np.pi, 30, endpoint=False):
+        esfera(cen + mira * 0.8 + u * 2.35 * np.cos(th) + v * 2.35 * np.sin(th), 0.38, 'gris')
+    for brazo in range(3):
+        for k in range(12):
+            f = k / 11
+            th = brazo * 2 * np.pi / 3 + f * 2.6 * lado
+            rr = 2.1 - f * 1.6
+            esfera(cen + mira * 0.85 + u * rr * np.cos(th) + v * rr * np.sin(th), 0.34 - f * 0.18, 'gris')
 # la boca roja (cuadrada, como en el juego) debajo del ojo, con los dos dientes blancos de arriba
 bc = cabeza + mira * 7.0 - v * 4.6
 boc = trimesh.creation.box([5.6, 2.6, 3.4]); Mb = np.eye(4); Mb[:3, 0] = u; Mb[:3, 1] = mira; Mb[:3, 2] = v; Mb[:3, 3] = bc

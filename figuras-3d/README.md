@@ -7,7 +7,7 @@ OrcaSlicer. Colores: gris, negro, blanco y rojo.
 
 Diseño de Elora: Tarda delante, con los brazos estirados en abanico y una cinta en la mano. Detrás, la Bloody Tarda
 hace un infinito inclinado. Desde el medio baja por detrás de Tarda: la cola se va a la derecha con la punta
-enroscada, y la cabeza (dos ojos en espiral) se va a la izquierda y sube para mirar a Tarda.
+enroscada, y la cabeza (dos ojos como agujeros negros) se va a la izquierda y sube para mirar a Tarda.
 
 - `modelo.py`: crea el modelo (Python con `trimesh`, `shapely`, `mapbox_earcut`, `scipy`):
   `python3 modelo.py <carpeta de salida>`.
