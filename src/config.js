@@ -393,10 +393,13 @@ export function ponerRecordEnCabeza(si) { try { localStorage.setItem('holeway.re
 export const RELIQUIAS = [
   { id: 'girasolMaceta', emoji: '🌻', valor: 65 },   // Elora: un girasol en una maceta (de Hoppy)
   { id: 'maceta', emoji: '🪴', valor: 50 },          // Elora: una maceta donde se pueden plantar plantas bonitas
+  { id: 'diamante', emoji: '💎', valor: 150 },       // Elora: un diamante azul y rosa, los colores de Carot y Dogy
 ];
 export function reliquia(id) { return RELIQUIAS.find((r) => r.id === id) || null; }
 export const MISIONES_CROWEL = [
   { id: 'hoppy50', tipo: 'cintas', grabacion: 2, cantidad: 50, premio: 'girasolMaceta' },   // Elora (antes 100)
+  // tipo 'pelos': pelos de las Bloodies Carot y Dogy; cuando su cola te da, se te pegan 3 o 4 (Elora)
+  { id: 'pelos3', tipo: 'pelos', cantidad: 3, premio: 'diamante' },
 ];
 // el fin de semana de una fecha (la fecha de su sábado): una misión hecha vuelve a estar el fin de semana siguiente
 export function finDeSemana(d = ahoraJuego()) {

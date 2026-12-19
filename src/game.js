@@ -822,6 +822,8 @@ export class Game {
         sfx.hurt();
         const dx = p.x - c.x, dy = p.y - c.y, l = Math.hypot(dx, dy) || 1;
         p.kx = dx / l * PLAYER.knockback; p.ky = dy / l * PLAYER.knockback;
+        // se te pegan 3 o 4 pelos (Elora: Crowel los quiere)
+        if (this.cb.onPelos) { const n = 3 + (Math.random() < 0.5 ? 1 : 0); this.cb.onPelos(n); this.say(t('msg.pelos', { n }), 3); }
       }
     }
     if (c.t >= BE.colaCarga + 0.4) { e.cola = null; e.colaEspera = BE.colaEspera; return false; }

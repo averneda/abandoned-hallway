@@ -1073,7 +1073,7 @@ export class UI {
       const barra = this.el('div', 'mision-barra'), dentro = this.el('div', 'mision-dentro');
       dentro.style.width = Math.min(100, (mi.tienes / mi.cantidad) * 100) + '%';
       barra.appendChild(dentro);
-      card.append(barra, this.el('p', 'mision-cuenta', '🐰 ' + Math.min(mi.tienes, mi.cantidad) + ' / ' + mi.cantidad + (mi.enCaja ? '  ·  ' + t('cuervo.enCaja', { n: mi.enCaja }) : '')));
+      card.append(barra, this.el('p', 'mision-cuenta', (mi.tipo === 'pelos' ? '🩸 ' : '🐰 ') + Math.min(mi.tienes, mi.cantidad) + ' / ' + mi.cantidad + (mi.enCaja ? '  ·  ' + t('cuervo.enCaja', { n: mi.enCaja }) : '')));
       const premio = this.el('p', 'mision-premio', '🎁 ');
       if (r) { const cv = lienzoReliquia(r.id, 34); cv.className = 'reliquia-mini'; premio.append(cv, ' ' + t('reliquia.' + r.id)); }
       card.appendChild(premio);
@@ -1085,7 +1085,7 @@ export class UI {
             const premio = onDar(mi.id);
             if (premio) { this.toast('🐦‍⬛ ' + t('cuervo.gracias', { premio: t('reliquia.' + premio) })); this.showMisionesCrowel({ misiones, onDar, onBack }); }
           } else {
-            nota.textContent = mi.tienes >= mi.cantidad ? t('cuervo.recupera', { n: mi.enCaja }) : t('cuervo.faltan', { n: mi.cantidad - mi.tienes });
+            nota.textContent = mi.tienes >= mi.cantidad ? t('cuervo.recupera', { n: mi.enCaja }) : t(mi.tipo === 'pelos' ? 'cuervo.faltanPelos' : 'cuervo.faltan', { n: mi.cantidad - mi.tienes });
             nota.classList.remove('shake'); void nota.offsetWidth; nota.classList.add('shake');
           }
         }, true);
