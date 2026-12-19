@@ -39,7 +39,7 @@ const cajaCintas = new Set();
 // modoNavidad: se puso el código del modo Navidad (Elora): lobby de Navidad y el reno gratis
 // modoBloodies: se puso el código de la actualización de los Bloodies (Elora): salen ya los Bloodies especiales
 // modoPerrita: se puso el código de la perrita (Elora): la perrita sale en la tienda, gratis
-const flags = { introSeen: false, tutorialSeen: false, lobbySeen: false, drakeEnTienda: false, modoPijama: false, modoNavidad: false, modoBloodies: false, modoPerrita: false, modoTrinkets: false, modoRaro: false, modoSuper: false, modoDiarios: false };
+const flags = { introSeen: false, tutorialSeen: false, lobbySeen: false, drakeEnTienda: false, modoPijama: false, modoNavidad: false, modoBloodies: false, modoPerrita: false, modoTrinkets: false, modoRaro: false, modoSuper: false, modoDiarios: false, modoCrowel: false };
 // La skin que lleva puesta cada personaje (id del personaje → skin). Se ven en el modo pijama o, desde que
 // salen las skins (Elora: martes 10 a las 16:00), si la has comprado.
 const skinsElegidas = {};
@@ -116,6 +116,7 @@ try {
   flags.modoRaro = localStorage.getItem('holeway.modoRaro') === '1';
   flags.modoSuper = localStorage.getItem('holeway.modoSuper') === '1';
   flags.modoDiarios = localStorage.getItem('holeway.modoDiarios') === '1';
+  flags.modoCrowel = localStorage.getItem('holeway.modoCrowel') === '1';
   Object.assign(skinsElegidas, JSON.parse(localStorage.getItem('holeway.skins') || '{}'));
   Object.assign(skinsCompradas, JSON.parse(localStorage.getItem('holeway.skinsCompradas') || '{}'));
   // el calendario de este año (los de antes de 2027 no guardaban el año: eran de 2026)
@@ -156,6 +157,7 @@ function save() {
     localStorage.setItem('holeway.modoRaro', flags.modoRaro ? '1' : '0');
     localStorage.setItem('holeway.modoSuper', flags.modoSuper ? '1' : '0');
     localStorage.setItem('holeway.modoDiarios', flags.modoDiarios ? '1' : '0');
+    localStorage.setItem('holeway.modoCrowel', flags.modoCrowel ? '1' : '0');
     localStorage.setItem('holeway.skins', JSON.stringify(skinsElegidas));
     localStorage.setItem('holeway.skinsCompradas', JSON.stringify(skinsCompradas));
     localStorage.setItem('holeway.adviento', JSON.stringify(adviento));
@@ -231,6 +233,8 @@ function gotoMenu() {
     superAct: { activo: () => flags.modoSuper, cambiar: (on) => { flags.modoSuper = on; save(); } },
     // los diarios (Elora): van con la Súper actualización; hasta entonces, solo con su código
     diariosAct: { activo: () => flags.modoDiarios, cambiar: (on) => { flags.modoDiarios = on; save(); } },
+    // Crowel todos los días (Elora): con su código sale cada día, no solo el fin de semana
+    crowelAct: { activo: () => flags.modoCrowel, cambiar: (on) => { flags.modoCrowel = on; save(); } },
     // la perrita (Elora): con su código sale en la tienda, gratis; al quitarlo, si la llevabas, vuelves a Carot
     perrita: {
       activo: () => flags.modoPerrita,
@@ -273,7 +277,8 @@ function gotoLobby(abrir) {
       ui.showPause({ menuLabel: 'pause.mainMenu', onResume: () => { ui.clear(); lobby.paused = false; input.clear(); }, onMenu: gotoMenu });
     },
     // Crowel, el cuervo de las misiones (Elora): los fines de semana, con la Súper actualización (o su código)
-    onCuervo: superAbierta() ? () => {
+    crowelSiempre: flags.modoCrowel,   // con su código, Crowel sale todos los días (Elora)
+    onCuervo: superAbierta() || flags.modoCrowel ? () => {
       lobby.paused = true;
       ui.showCuervo({ onClose: () => { ui.clear(); lobby.paused = false; input.clear(); } });
     } : null,

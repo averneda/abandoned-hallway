@@ -93,7 +93,7 @@ export class Lobby extends Game {
     // Crowel, el cuervo (Elora): los fines de semana, con su puestecito de cosas brillantes al lado de la tienda de Tarda
     // (a su izquierda, sin tapar la puerta). Va con la Súper actualización (main.js solo pasa onCuervo si está abierta o
     // con su código)
-    this.cuervo = callbacks.onCuervo && esFinde() ? { x: 16 * TILE, y: 2 * TILE + TILE / 2 } : null;   // cerca de la de Tarda, con un huequito entre las dos (Elora)
+    this.cuervo = callbacks.onCuervo && (esFinde() || callbacks.crowelSiempre) ? { x: 16 * TILE, y: 2 * TILE + TILE / 2 } : null;   // cerca de la de Tarda, con un huequito entre las dos (Elora)
     if (this.cuervo) { setTile(this.level, 15, 2, T.WALL); setTile(this.level, 16, 2, T.WALL); }
     this.enemies = [];
     this.near = null;
