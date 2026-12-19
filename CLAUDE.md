@@ -64,6 +64,10 @@ juego cambie de fase (alfa / beta).
    `src/config.js`, en orden.
 3. **Personajes y skins nuevos** para la Súper actualización: esperan sus dibujos.
 4. Los números de los trinkets marcados [PROVISIONAL].
+5. **La figura 3D de Tarda en infinito** (`figuras-3d/`): diseño terminado y aprobado por Elora (19-12-2026). Cuando
+   llegue la impresora (Snapmaker U1, 4 cabezales, OrcaSlicer), falta preparar un **3MF con una pieza por color**
+   (gris, negro, blanco, rojo), comprobar que todo está unido y pensar los soportes. Elora quiere hacer también otra
+   figura: Tarda dentro de un **círculo** que hace la Bloody Tarda, mirándola desde arriba.
 
 ## Cosas del juego que conviene saber
 
