@@ -75,7 +75,7 @@ juego cambie de fase (alfa / beta).
    acaba el fin de semana; la primera: 50 cintas donde salga Hoppy → girasol en maceta), las **reliquias** (`RELIQUIAS`:
    van al inventario, se cuentan en la esquina del lobby y se venden en la tienda de Tarda, botón «Vender»). Crowel se
    queda las cintas que le das; las de la caja de Tarda hay que recuperarlas antes. Falta: más misiones y reliquias
-   (Elora dirá cuáles). Segunda misión: 3 pelos de la Bloodie Carot o Dogy (cuando su cola te da, se te pegan 3 o 4)
+   (Elora dirá cuáles). Cada fin de semana salen 3 al azar, distintas entre sí (`misionesDelFinde`). Segunda misión: 3 pelos de la Bloodie Carot o Dogy (cuando su cola te da, se te pegan 3 o 4)
    → diamante azul y rosa (150). Las reliquias se dibujan en `src/reliquias.js`.
 
 ## Cosas del juego que conviene saber

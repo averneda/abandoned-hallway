@@ -1,6 +1,6 @@
 // Arranque del juego y paso entre pantallas: menú → lobby → (cinemática) → pasillos.
 
-import { VIEW_W, VIEW_H, CONTINUE_EVERY, COINS, DRAKE, ADVIENTO, NAVIDAD, skinsListas, ropaLista, ARBOL, TRINKETS, trinket, huecosTrinkets, CHISPITAS, SUPER, DIARIOS, paginaDiario, apuntarPasillo, RELIQUIAS, reliquia, MISIONES_CROWEL, finDeSemana, TRINKETS_NIVEL, precioSubir, nivelMaxDe, barraDe } from './config.js';
+import { VIEW_W, VIEW_H, CONTINUE_EVERY, COINS, DRAKE, ADVIENTO, NAVIDAD, skinsListas, ropaLista, ARBOL, TRINKETS, trinket, huecosTrinkets, CHISPITAS, SUPER, DIARIOS, paginaDiario, apuntarPasillo, RELIQUIAS, reliquia, MISIONES_CROWEL, misionesDelFinde, finDeSemana, TRINKETS_NIVEL, precioSubir, nivelMaxDe, barraDe } from './config.js';
 import { loadLang, t } from './i18n.js';
 import { Input } from './input.js';
 import { UI, tapeName } from './ui.js';
@@ -214,7 +214,7 @@ function inventarioCintas() { const r = []; for (let i = 1; i <= wallet.tapes; i
 // Las misiones de Crowel, para su pantalla: cuánto llevas de cada una (Elora)
 function misionesParaCrowel() {
   const finde = finDeSemana();
-  return MISIONES_CROWEL.map((mi) => {
+  return misionesDelFinde(finde).map((mi) => {
     if (mi.tipo === 'pelos') return { ...mi, tienes: pelos, enInventario: pelos, enCaja: 0, hecha: misionesHechas[mi.id] === finde };
     const tuyas = [];
     for (let i = 1; i <= wallet.tapes; i++) if (!cintasDadas.has(i) && grabacionDeCinta(i) === mi.grabacion) tuyas.push(i);
