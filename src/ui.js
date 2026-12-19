@@ -1073,7 +1073,7 @@ export class UI {
       const barra = this.el('div', 'mision-barra'), dentro = this.el('div', 'mision-dentro');
       dentro.style.width = Math.min(100, (mi.tienes / mi.cantidad) * 100) + '%';
       barra.appendChild(dentro);
-      card.append(barra, this.el('p', 'mision-cuenta', (mi.tipo === 'adorno' ? '🎄 ' : mi.tipo === 'pelos' ? '🩸 ' : mi.tipo === 'garras' ? '🐾 ' : mi.tipo === 'pelosCaty' ? '🐱 ' : mi.tipo === 'engranajes' ? '⚙️ ' : mi.tipo === 'alguitas' ? '🌿 ' : mi.grabacion === 1 ? '🦎 ' : '🐰 ') + Math.min(mi.tienes, mi.cantidad) + ' / ' + mi.cantidad + (mi.enCaja ? '  ·  ' + t('cuervo.enCaja', { n: mi.enCaja }) : '')));
+      card.append(barra, this.el('p', 'mision-cuenta', (mi.tipo === 'adorno' ? '🎄 ' : mi.tipo === 'pelos' ? '🩸 ' : mi.tipo === 'garras' ? '🐾 ' : mi.tipo === 'pelosCaty' ? '🐱 ' : mi.tipo === 'engranajes' ? '⚙️ ' : mi.tipo === 'alguitas' ? '🌿 ' : mi.id.startsWith('draila') ? '🐉 ' : mi.grabacion === 1 ? '🦎 ' : '🐰 ') + Math.min(mi.tienes, mi.cantidad) + ' / ' + mi.cantidad + (mi.enCaja ? '  ·  ' + t('cuervo.enCaja', { n: mi.enCaja }) : '')));
       const premio = this.el('p', 'mision-premio', '🎁 ');
       if (mi.tipo === 'adorno') premio.append(t('cuervo.segunAdorno'));
       if (r) { const cv = lienzoReliquia(r.id, 34); cv.className = 'reliquia-mini'; premio.append(cv, ' ' + t('reliquia.' + r.id) + ((mi.premioN || 1) > 1 ? ' × ' + mi.premioN : '')); }
