@@ -1,6 +1,6 @@
 // Arranque del juego y paso entre pantallas: menú → lobby → (cinemática) → pasillos.
 
-import { VIEW_W, VIEW_H, CONTINUE_EVERY, COINS, DRAKE, ADVIENTO, NAVIDAD, skinsListas, ropaLista, ARBOL, TRINKETS, trinket, huecosTrinkets, CHISPITAS, SUPER, DIARIOS, paginaDiario, TRINKETS_NIVEL, precioSubir, nivelMaxDe, barraDe } from './config.js';
+import { VIEW_W, VIEW_H, CONTINUE_EVERY, COINS, DRAKE, ADVIENTO, NAVIDAD, skinsListas, ropaLista, ARBOL, TRINKETS, trinket, huecosTrinkets, CHISPITAS, SUPER, DIARIOS, paginaDiario, apuntarPasillo, TRINKETS_NIVEL, precioSubir, nivelMaxDe, barraDe } from './config.js';
 import { loadLang, t } from './i18n.js';
 import { Input } from './input.js';
 import { UI, tapeName } from './ui.js';
@@ -503,6 +503,7 @@ function gotoIntro() {
 
 function startLevel(n, reintento = false) {
   run.level = n;
+  apuntarPasillo(n);   // el récord de pasillos (Elora)
   if (n === 1) run.tapes = 0;
   // Los corazones que pierdes se quedan perdidos al pasar de pasillo; solo se curan cogiendo corazones
   // (Elora). Al empezar en el pasillo 1 (desde el lobby) se empieza con todos. Al reintentar un pasillo,

@@ -358,3 +358,4 @@ button.cartel-x:hover, button.cartel-x:focus-visible { background: #fff6dc; colo
 /* Crowel, el cuervo de las misiones (Elora) */
 .screen .cuervo-texto { color: #f1e6ff; font-size: 18px; font-weight: 700; max-width: 320px; min-height: 120px; margin: 0; line-height: 1.4; }
 .cuervo-dibujo { width: 300px; height: 300px; }
+.screen .tienda-record { margin: -6px 0 0; color: #ffd95a; font-weight: 800; font-size: 18px; }

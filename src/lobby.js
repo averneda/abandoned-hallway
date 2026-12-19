@@ -2,6 +2,7 @@
 // (y la tele en pequeñito al lado; antes era una estantería)
 // y una puerta para entrar a los pasillos.
 
+import { recordPasillos, recordEnCabeza } from './config.js';
 import { TILE, VIEW_W, VIEW_H, PLAYER, ABILITIES, SKINS_DIA, skinsListas, horaSkins, ahoraJuego, NAVIDAD, fechaNavidad, DIA_NINO, horaRopa, ropaLista } from './config.js';
 import { T, loadMap, setTile } from './level.js';
 import { LOBBY } from './maps.js';
@@ -357,6 +358,16 @@ export class Lobby extends Game {
     actors.sort((a, b) => a.y - b.y);
     for (const a of actors) a.draw();
 
+    // tu récord de pasillos encima de la cabeza (Elora; se puede quitar en Ajustes)
+    const rec = recordPasillos();
+    if (rec > 0 && recordEnCabeza()) {
+      const px = this.player.x, py = this.player.y - 44;
+      ctx.font = 'bold 11px "Segoe UI", Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const txt = '🏆 ' + rec, w = ctx.measureText(txt).width + 10;
+      ctx.fillStyle = 'rgba(20,16,24,0.7)'; ctx.beginPath(); ctx.roundRect(px - w / 2, py - 8, w, 16, 8); ctx.fill();
+      ctx.fillStyle = '#ffd95a'; ctx.fillText(txt, px, py + 0.5);
+      ctx.textBaseline = 'alphabetic';
+    }
     // el nombre de Crowel encima cuando estás cerca
     if (this.near === 'cuervo') {
       ctx.fillStyle = '#fff'; ctx.font = 'bold 10px "Segoe UI", Arial'; ctx.textAlign = 'center';
