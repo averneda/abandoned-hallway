@@ -71,9 +71,11 @@ juego cambie de fase (alfa / beta).
 6. **Crowel, el cuervo de las misiones** (`src/cuervo.js`, idea de Elora, 19-12-2026). Hecho: su dibujo (vestido largo
    morado misterioso; abre el pico al hablar y, callado, el pico es de una pieza), su tienda morada al lado de la de
    Tarda en el lobby **los sábados y domingos** (con su código, todos los días), y su pantalla. Siempre acaba lo que
-   dice con «kre kre kre kre…». Falta: el **menú de misiones** (las misiones duran hasta que acaba el fin de semana;
-   cada una tiene su premio, por ejemplo traer una cinta donde salga Hoppy → una skin; Elora dirá cuáles), y las
-   reglas de las cintas: para **verlas** tienen que estar depositadas; para **dárselas** a Crowel, recuperadas.
+   dice con «kre kre kre kre…». También hecho: el **menú de misiones** (`MISIONES_CROWEL` en `config.js`; duran hasta que
+   acaba el fin de semana; la primera: 50 cintas donde salga Hoppy → girasol en maceta), las **reliquias** (`RELIQUIAS`:
+   van al inventario, se cuentan en la esquina del lobby y se venden en la tienda de Tarda, botón «Vender»). Crowel se
+   queda las cintas que le das; las de la caja de Tarda hay que recuperarlas antes. Falta: más misiones y reliquias
+   (Elora dirá cuáles) y dibujar las reliquias (ahora son emojis).
 
 ## Cosas del juego que conviene saber
 

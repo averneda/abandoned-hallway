@@ -384,3 +384,24 @@ export function recordPasillos() { try { return parseInt(localStorage.getItem('h
 export function apuntarPasillo(n) { try { if (n > recordPasillos()) localStorage.setItem('holeway.recordPasillos', String(n)); } catch (e) { /* nada */ } }
 export function recordEnCabeza() { try { return localStorage.getItem('holeway.recordCabeza') !== '0'; } catch (e) { return true; } }
 export function ponerRecordEnCabeza(si) { try { localStorage.setItem('holeway.recordCabeza', si ? '1' : '0'); } catch (e) { /* nada */ } }
+
+// Crowel, el cuervo de las misiones (Elora, 19-12-2026). Sus misiones duran hasta que acaba el fin de semana; cada una
+// da una reliquia. Las reliquias van a tu inventario (en una esquina de la pantalla sale cuántas tienes) y se venden en
+// la tienda de Tarda («Vender»). Unas valen más que otras.
+//   tipo 'cintas': darle `cantidad` cintas con la grabación `grabacion` (2 = Hoppy y sus padres). Cuentan las que ya
+//   tienes; Crowel se las queda; las de la caja de Tarda hay que recuperarlas antes.
+export const RELIQUIAS = [
+  { id: 'girasolMaceta', emoji: '🌻', valor: 65 },   // Elora: un girasol en una maceta (de Hoppy)
+  { id: 'maceta', emoji: '🪴', valor: 50 },          // Elora: una maceta donde se pueden plantar plantas bonitas
+];
+export function reliquia(id) { return RELIQUIAS.find((r) => r.id === id) || null; }
+export const MISIONES_CROWEL = [
+  { id: 'hoppy50', tipo: 'cintas', grabacion: 2, cantidad: 50, premio: 'girasolMaceta' },   // Elora (antes 100)
+];
+// el fin de semana de una fecha (la fecha de su sábado): una misión hecha vuelve a estar el fin de semana siguiente
+export function finDeSemana(d = ahoraJuego()) {
+  const x = new Date(d); x.setHours(12, 0, 0, 0);
+  const atras = (x.getDay() + 1) % 7;   // sábado → 0, domingo → 1, lunes → 2…
+  x.setDate(x.getDate() - atras);
+  return x.toISOString().slice(0, 10);
+}

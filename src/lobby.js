@@ -586,6 +586,9 @@ export class Lobby extends Game {
     ctx.fillText(`${t('hud.tapes')}: ${this.cb.totalTapes() - caja}`, VIEW_W - 18, 40);
     ctx.fillStyle = '#b8b0a0';
     ctx.fillText(`${t('hud.box')}: ${caja}`, VIEW_W - 18, 62);
+    // tus reliquias de Crowel (Elora), con la Súper actualización
+    const rel = this.cb.totalReliquias ? this.cb.totalReliquias() : -1;
+    if (rel >= 0) { ctx.fillStyle = '#d9b8ff'; ctx.fillText(`🏺 ${t('hud.reliquias')}: ${rel}`, VIEW_W - 18, 84); }
     // avisos
     ctx.textAlign = 'center';
     let yy = VIEW_H - 40;
