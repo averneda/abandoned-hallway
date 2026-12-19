@@ -369,3 +369,5 @@ button.cartel-x:hover, button.cartel-x:focus-visible { background: #fff6dc; colo
 .screen .mision-cuenta, .screen .mision-premio { margin: 0; color: #e6dcf5; font-weight: 700; }
 .screen .mision-hecha { margin: 0; color: #9be8a8; font-weight: 800; }
 .reliquia-emoji { font-size: 54px; line-height: 1.1; }
+.reliquia-mini { vertical-align: middle; }
+.reliquia-dibujo { display: block; margin: 0 auto; }

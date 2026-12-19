@@ -31,6 +31,8 @@ const ARCHIVOS = [
   'src/touch.js',
   'src/trinkets.js',
   'src/ui.js',
+  'src/cuervo.js',
+  'src/reliquias.js',
   'assets/sprites/cintas/cinta-1-draila.webp',
   'assets/sprites/cintas/cinta-1-fondo.webp',
   'assets/sprites/cintas/cinta-1-gec.webp',

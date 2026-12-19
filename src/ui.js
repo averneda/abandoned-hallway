@@ -12,6 +12,7 @@ import { casillas, estadoCasilla, textoDia, hoyJuego } from './adviento.js';
 import { cancionLobby } from './lobby.js';
 import { minSeg } from './almohadas.js';
 import { drawCuervo } from './cuervo.js';
+import { lienzoReliquia } from './reliquias.js';
 import { ADORNOS, SECCIONES, PUNTAS, adorno, drawAdorno, drawPunta, drawArbolCompleto, puedeIr, esGrande, puntosNuevos, TAM_ADORNO, MACETAS_ORDEN, drawMaceta } from './adornos.js';
 
 // ---- nombres de las cintas (Elora): quien juega puede ponerle nombre a cada cinta; se guarda en
@@ -1073,14 +1074,16 @@ export class UI {
       dentro.style.width = Math.min(100, (mi.tienes / mi.cantidad) * 100) + '%';
       barra.appendChild(dentro);
       card.append(barra, this.el('p', 'mision-cuenta', '🐰 ' + Math.min(mi.tienes, mi.cantidad) + ' / ' + mi.cantidad + (mi.enCaja ? '  ·  ' + t('cuervo.enCaja', { n: mi.enCaja }) : '')));
-      card.appendChild(this.el('p', 'mision-premio', '🎁 ' + (r ? r.emoji + ' ' + t('reliquia.' + r.id) : '')));
+      const premio = this.el('p', 'mision-premio', '🎁 ');
+      if (r) { const cv = lienzoReliquia(r.id, 34); cv.className = 'reliquia-mini'; premio.append(cv, ' ' + t('reliquia.' + r.id)); }
+      card.appendChild(premio);
       if (mi.hecha) card.appendChild(this.el('p', 'mision-hecha', '✅ ' + t('cuervo.hecha')));
       else {
         const nota = this.el('p', 'small note-inline', '');
         const dar = this.button(t('cuervo.dar'), () => {
           if (mi.enInventario >= mi.cantidad) {
             const premio = onDar(mi.id);
-            if (premio) { this.toast('🐦‍⬛ ' + t('cuervo.gracias', { premio: (r ? r.emoji + ' ' : '') + t('reliquia.' + premio) })); this.showMisionesCrowel({ misiones, onDar, onBack }); }
+            if (premio) { this.toast('🐦‍⬛ ' + t('cuervo.gracias', { premio: t('reliquia.' + premio) })); this.showMisionesCrowel({ misiones, onDar, onBack }); }
           } else {
             nota.textContent = mi.tienes >= mi.cantidad ? t('cuervo.recupera', { n: mi.enCaja }) : t('cuervo.faltan', { n: mi.cantidad - mi.tienes });
             nota.classList.remove('shake'); void nota.offsetWidth; nota.classList.add('shake');
@@ -1107,7 +1110,8 @@ export class UI {
     const fila = this.el('div', 'cards');
     for (const r of ids) {
       const c = this.el('div', 'card reliquia-card');
-      c.append(this.el('div', 'reliquia-emoji', r.emoji), this.el('div', 'name', t('reliquia.' + r.id)),
+      const dibujo = lienzoReliquia(r.id, 96); dibujo.className = 'reliquia-dibujo';   // el dibujo, no el emoji (Elora)
+      c.append(dibujo, this.el('div', 'name', t('reliquia.' + r.id)),
         this.el('div', 'small', t('vender.tienes', { n: reliquias[r.id] })), this.el('div', 'price', '🪙 ' + r.valor));
       c.appendChild(this.button(t('vender.boton'), () => { onVender(r.id); this.toast('💰 +' + r.valor); this.showVender({ reliquias, monedas, onVender, onBack }); }, true));
       fila.appendChild(c);
