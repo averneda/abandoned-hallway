@@ -1,6 +1,6 @@
 // Arranque del juego y paso entre pantallas: menú → lobby → (cinemática) → pasillos.
 
-import { VIEW_W, VIEW_H, CONTINUE_EVERY, COINS, DRAKE, ADVIENTO, NAVIDAD, skinsListas, ropaLista, ARBOL, TRINKETS, trinket, huecosTrinkets, CHISPITAS, SUPER, DIARIOS, paginaDiario, apuntarPasillo, RELIQUIAS, reliquia, MISIONES_CROWEL, misionesDelFinde, finDeSemana, TRINKETS_NIVEL, precioSubir, nivelMaxDe, barraDe } from './config.js';
+import { VIEW_W, VIEW_H, CONTINUE_EVERY, COINS, DRAKE, ADVIENTO, NAVIDAD, skinsListas, ropaLista, ARBOL, TRINKETS, trinket, huecosTrinkets, CHISPITAS, SUPER, DIARIOS, paginaDiario, apuntarPasillo, RELIQUIAS, reliquia, MISIONES_CROWEL, misionesDelFinde, finDeSemana, regaloPorAdorno, TRINKETS_NIVEL, precioSubir, nivelMaxDe, barraDe } from './config.js';
 import { loadLang, t } from './i18n.js';
 import { Input } from './input.js';
 import { UI, tapeName } from './ui.js';
@@ -220,7 +220,12 @@ function inventarioCintas() { const r = []; for (let i = 1; i <= wallet.tapes; i
 // Las misiones de Crowel, para su pantalla: cuánto llevas de cada una (Elora)
 function misionesParaCrowel() {
   const finde = finDeSemana();
-  return misionesDelFinde(finde).map((mi) => {
+  return misionesDelFinde(finde, esNavidad()).map((mi) => {
+    if (mi.tipo === 'adorno') {
+      const tuyos = Object.entries(adornosInv).filter(([id, k]) => k > 0 && adorno(id)).map(([id, k]) => ({ id, k, puntos: adorno(id).puntos })).sort((a, b) => b.puntos - a.puntos);
+      const n = tuyos.reduce((s, a) => s + a.k, 0);
+      return { ...mi, tienes: n, enInventario: n, enCaja: 0, hecha: misionesHechas[mi.id] === finde, adornos: tuyos };
+    }
     if (mi.tipo === 'pelos') return { ...mi, tienes: pelos, enInventario: pelos, enCaja: 0, hecha: misionesHechas[mi.id] === finde };
     if (mi.tipo === 'garras') return { ...mi, tienes: garras, enInventario: garras, enCaja: 0, hecha: misionesHechas[mi.id] === finde };
     if (mi.tipo === 'pelosCaty') return { ...mi, tienes: pelosCaty, enInventario: pelosCaty, enCaja: 0, hecha: misionesHechas[mi.id] === finde };
@@ -231,9 +236,20 @@ function misionesParaCrowel() {
   });
 }
 // darle a Crowel lo que pide: se queda las cintas y te da la reliquia
-function hacerMision(id) {
+function hacerMision(id, adornoId) {
   const mi = misionesParaCrowel().find((x) => x.id === id);
   if (!mi || mi.hecha || mi.enInventario < mi.cantidad) return null;
+  if (mi.tipo === 'adorno') {
+    // la misión de Navidad: le das el adorno que elijas y el regalo depende de sus puntos (Elora)
+    const a = adorno(adornoId);
+    if (!a || !(adornosInv[adornoId] > 0)) return null;
+    adornosInv[adornoId]--; if (!adornosInv[adornoId]) delete adornosInv[adornoId];
+    const regalo = regaloPorAdorno(a.puntos);
+    reliquias[regalo] = (reliquias[regalo] || 0) + 1;
+    misionesHechas[mi.id] = finDeSemana();
+    save();
+    return regalo;
+  }
   if (mi.tipo === 'pelos') pelos -= mi.cantidad;
   else if (mi.tipo === 'garras') garras -= mi.cantidad;
   else if (mi.tipo === 'pelosCaty') pelosCaty -= mi.cantidad;

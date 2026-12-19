@@ -138,6 +138,53 @@ function ruedaSkate(c) {
   c.restore();
 }
 
+// los regalos de la misión de Navidad (Elora): medio roto, manchado, bien cuidado, brillante con una florecita y de oro
+function regalo(c, tipo) {
+  c.save(); c.translate(0, 2);
+  const caja = { regaloRoto: '#9a7a62', regaloManchado: '#c0394a', regaloCuidado: '#d8344a', regaloFlor: '#e86aa0', regaloOro: '#f2c230' }[tipo];
+  const cinta = { regaloRoto: '#b9a48a', regaloManchado: '#e8c34a', regaloCuidado: '#ffd84a', regaloFlor: '#ffffff', regaloOro: '#fff4c0' }[tipo];
+  const roto = tipo === 'regaloRoto';
+  // la caja (la medio rota, torcida y con la tapa abierta)
+  if (roto) c.rotate(-0.12);
+  c.fillStyle = caja; c.fillRect(-16, -6, 32, 24);
+  c.fillStyle = 'rgba(0,0,0,0.18)'; c.fillRect(6, -6, 10, 24);
+  c.strokeStyle = '#3a2418'; c.lineWidth = 0.9; c.strokeRect(-16, -6, 32, 24);
+  c.fillStyle = cinta; c.fillRect(-3, -6, 6, 24);
+  // la tapa
+  c.save(); if (roto) { c.translate(-18, -10); c.rotate(-0.5); c.translate(18, 10); }
+  c.fillStyle = caja; c.fillRect(-18, -13, 36, 8); c.strokeRect(-18, -13, 36, 8);
+  c.fillStyle = cinta; c.fillRect(-3, -13, 6, 8);
+  // el lazo
+  if (!roto) {
+    c.fillStyle = cinta;
+    for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * 6, -16, 6, 3.4, s * 0.5, 0, Math.PI * 2); c.fill(); c.stroke(); }
+    c.beginPath(); c.arc(0, -15, 2.4, 0, Math.PI * 2); c.fill(); c.stroke();
+  }
+  c.restore();
+  if (roto) {
+    // rasgones y el cartón por dentro
+    c.strokeStyle = '#3a2418'; c.lineWidth = 0.8;
+    c.beginPath(); c.moveTo(-14, 4); c.lineTo(-9, 8); c.lineTo(-12, 12); c.moveTo(10, -2); c.lineTo(6, 4); c.lineTo(11, 7); c.stroke();
+    c.fillStyle = '#d9c2a0'; c.beginPath(); c.moveTo(-9, 8); c.lineTo(-6, 10); c.lineTo(-10, 13); c.closePath(); c.fill();
+  }
+  if (tipo === 'regaloManchado') {
+    c.fillStyle = 'rgba(80,50,30,0.55)';
+    for (const [x, y, r] of [[-10, 8, 4], [9, 12, 3], [-4, 1, 2.2], [12, 0, 2.5]]) { c.beginPath(); c.ellipse(x, y, r, r * 0.7, 0.4, 0, Math.PI * 2); c.fill(); }
+  }
+  if (tipo === 'regaloFlor') {
+    // la florecita en el lazo y brillo
+    for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5; c.fillStyle = '#ffd1e6'; c.beginPath(); c.arc(Math.cos(a) * 3.2, -15 + Math.sin(a) * 3.2, 2.4, 0, Math.PI * 2); c.fill(); }
+    c.fillStyle = '#ffd84a'; c.beginPath(); c.arc(0, -15, 1.8, 0, Math.PI * 2); c.fill();
+  }
+  if (tipo === 'regaloFlor' || tipo === 'regaloOro' || tipo === 'regaloCuidado') {
+    c.fillStyle = 'rgba(255,255,255,0.9)';
+    const brillos = tipo === 'regaloCuidado' ? [[18, -18, 1.6]] : [[-21, -16, 2.4], [20, -2, 2], [17, 20, 1.6], [-20, 14, 1.4]];
+    for (const [x, y, r] of brillos) { c.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = k % 2 ? r * 0.35 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.fill(); }
+  }
+  if (tipo === 'regaloOro') { c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(-14, -4, 6, 20); }
+  c.restore();
+}
+
 export function drawReliquia(ctx, id, cx, cy, tam) {
   ctx.save(); ctx.translate(cx, cy); const k = tam / 64; ctx.scale(k, k); ctx.translate(0, 6);
   if (id === 'girasolMaceta') { girasol(ctx); maceta(ctx); }
@@ -146,6 +193,7 @@ export function drawReliquia(ctx, id, cx, cy, tam) {
   else if (id === 'pinturaDorada') pinturaDorada(ctx);
   else if (id === 'cuboDorado') cuboDorado(ctx);
   else if (id === 'ruedaSkate') ruedaSkate(ctx);
+  else if (id.startsWith('regalo')) regalo(ctx, id);
   ctx.restore();
 }
 

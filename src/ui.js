@@ -1073,19 +1073,21 @@ export class UI {
       const barra = this.el('div', 'mision-barra'), dentro = this.el('div', 'mision-dentro');
       dentro.style.width = Math.min(100, (mi.tienes / mi.cantidad) * 100) + '%';
       barra.appendChild(dentro);
-      card.append(barra, this.el('p', 'mision-cuenta', (mi.tipo === 'pelos' ? '🩸 ' : mi.tipo === 'garras' ? '🐾 ' : mi.tipo === 'pelosCaty' ? '🐱 ' : mi.grabacion === 1 ? '🦎 ' : '🐰 ') + Math.min(mi.tienes, mi.cantidad) + ' / ' + mi.cantidad + (mi.enCaja ? '  ·  ' + t('cuervo.enCaja', { n: mi.enCaja }) : '')));
+      card.append(barra, this.el('p', 'mision-cuenta', (mi.tipo === 'adorno' ? '🎄 ' : mi.tipo === 'pelos' ? '🩸 ' : mi.tipo === 'garras' ? '🐾 ' : mi.tipo === 'pelosCaty' ? '🐱 ' : mi.grabacion === 1 ? '🦎 ' : '🐰 ') + Math.min(mi.tienes, mi.cantidad) + ' / ' + mi.cantidad + (mi.enCaja ? '  ·  ' + t('cuervo.enCaja', { n: mi.enCaja }) : '')));
       const premio = this.el('p', 'mision-premio', '🎁 ');
+      if (mi.tipo === 'adorno') premio.append(t('cuervo.segunAdorno'));
       if (r) { const cv = lienzoReliquia(r.id, 34); cv.className = 'reliquia-mini'; premio.append(cv, ' ' + t('reliquia.' + r.id) + ((mi.premioN || 1) > 1 ? ' × ' + mi.premioN : '')); }
       card.appendChild(premio);
       if (mi.hecha) card.appendChild(this.el('p', 'mision-hecha', '✅ ' + t('cuervo.hecha')));
       else {
         const nota = this.el('p', 'small note-inline', '');
         const dar = this.button(t('cuervo.dar'), () => {
+          if (mi.tipo === 'adorno' && mi.enInventario >= 1) { this.showElegirAdorno({ mision: mi, onDar, onBack: () => this.showMisionesCrowel({ misiones, onDar, onBack }) }); return; }
           if (mi.enInventario >= mi.cantidad) {
             const premio = onDar(mi.id);
             if (premio) { this.toast('🐦‍⬛ ' + t('cuervo.gracias', { premio: t('reliquia.' + premio) + ((mi.premioN || 1) > 1 ? ' × ' + mi.premioN : '') })); this.showMisionesCrowel({ misiones, onDar, onBack }); }
           } else {
-            nota.textContent = mi.tienes >= mi.cantidad ? t('cuervo.recupera', { n: mi.enCaja }) : t(mi.tipo === 'pelos' ? 'cuervo.faltanPelos' : mi.tipo === 'garras' ? 'cuervo.faltanGarras' : mi.tipo === 'pelosCaty' ? 'cuervo.faltanPelosCaty' : 'cuervo.faltan', { n: mi.cantidad - mi.tienes });
+            nota.textContent = mi.tienes >= mi.cantidad ? t('cuervo.recupera', { n: mi.enCaja }) : t(mi.tipo === 'pelos' ? 'cuervo.faltanPelos' : mi.tipo === 'garras' ? 'cuervo.faltanGarras' : mi.tipo === 'pelosCaty' ? 'cuervo.faltanPelosCaty' : mi.tipo === 'adorno' ? 'cuervo.faltanAdorno' : 'cuervo.faltan', { n: mi.cantidad - mi.tienes });
             nota.classList.remove('shake'); void nota.offsetWidth; nota.classList.add('shake');
           }
         }, true);
@@ -1096,6 +1098,29 @@ export class UI {
     s.append(lista, this.button(t('code.back'), onBack));
     this.root.appendChild(s);
     const b = lista.querySelector('button'); if (b) b.focus();
+    this.keyHandler = (e) => { if (e.code === 'Escape' || e.code === 'KeyE') onBack(); };
+  }
+
+  // La misión de Navidad de Crowel (Elora): eliges cuál de tus adornos le das; el regalo depende de sus puntos
+  showElegirAdorno({ mision, onDar, onBack }) {
+    this.clear();
+    const s = this.el('div', 'screen opaque online cuervo-menu');
+    s.appendChild(this.el('h2', 'online-titulo', '🎄 ' + t('cuervo.elegirAdorno')));
+    s.appendChild(this.el('p', 'small', t('cuervo.elegirAyuda')));
+    const fila = this.el('div', 'cards adornos-crowel');
+    for (const a of mision.adornos) {
+      const c = this.el('div', 'card reliquia-card');
+      const cv = document.createElement('canvas'); cv.width = 120; cv.height = 120; cv.style.width = '60px'; cv.style.height = '60px';
+      const x = cv.getContext('2d'); x.scale(2, 2); drawAdorno(x, a.id, 30, 30, 22, 0);
+      c.append(cv, this.el('div', 'name', t('adorno.' + a.id)), this.el('div', 'small', '⭐ ' + a.puntos + '  ·  ' + t('vender.tienes', { n: a.k })));
+      c.appendChild(this.button(t('cuervo.darEste'), () => {
+        const regalo = onDar(mision.id, a.id);
+        if (regalo) { this.toast('🐦‍⬛ ' + t('cuervo.gracias', { premio: t('reliquia.' + regalo) })); onBack(); }
+      }, true));
+      fila.appendChild(c);
+    }
+    s.append(fila, this.button(t('code.back'), onBack));
+    this.root.appendChild(s);
     this.keyHandler = (e) => { if (e.code === 'Escape' || e.code === 'KeyE') onBack(); };
   }
 
