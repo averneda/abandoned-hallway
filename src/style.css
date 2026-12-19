@@ -347,3 +347,11 @@ button.cartel-x:hover, button.cartel-x:focus-visible { background: #fff6dc; colo
 .screen .diario-quien { margin: 0 0 8px; font-weight: 900; color: #8c2f3a; font-size: 16px; }
 .screen .diario-texto { margin: 0; font: 700 16px/24px "Comic Sans MS", "Chalkboard SE", "Segoe Print", "Segoe UI", sans-serif; color: #2a2124; }
 .diario-hoja.falta { opacity: 0.55; }
+/* dentro de un diario: una página grande y las flechas para pasarlas (Elora) */
+.diario-fila { display: flex; align-items: center; gap: 18px; }
+.diario-hoja.grande { width: 300px; }
+.diario-hoja.falta { opacity: 1; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; padding-left: 34px; }
+.screen .diario-interrogantes { margin: auto 0; font: 900 64px/1 "Comic Sans MS", "Chalkboard SE", "Segoe Print", sans-serif; color: #b9a98a; }
+.screen .diario-sigue { margin: 0; font: 700 14px/20px "Comic Sans MS", "Chalkboard SE", "Segoe Print", sans-serif; color: #8c7c60; }
+.diario-flecha { font-size: 26px; padding: 10px 18px !important; min-width: 0 !important; width: auto !important; }
+.diario-flecha:disabled { opacity: 0.3; }

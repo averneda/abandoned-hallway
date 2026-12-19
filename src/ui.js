@@ -736,27 +736,58 @@ export class UI {
 
   // ---------------- los diarios (Elora; Súper actualización): las páginas que te has encontrado en los pasillos.
   // Las que te faltan salen como «???». tienes: los ids de las páginas que tienes.
-  showDiarios({ tienes, onBack }) {
+  // Primero, un botón por cada diario (Elora): «Diario de Oct», «Diario de Carot»…, con cuántas páginas tienes; si
+  // aún no tienes ninguna de ese diario, sale como «???». Al pulsarlo, sus páginas (verticales). quien: el diario abierto.
+  showDiarios({ tienes, onBack, quien = null, pagina = 0 }) {
     this.clear();
     const s = this.el('div', 'screen opaque diarios');
-    s.appendChild(this.el('h2', 'online-titulo', '📔 ' + t('diarios.titulo')));
-    s.appendChild(this.el('p', 'small', t('diarios.cuantas', { n: tienes.length, total: DIARIOS.paginas.length })));
-    const lista = this.el('div', 'diarios-lista');
-    for (const pg of DIARIOS.paginas) {
-      const hoja = this.el('div', 'diario-hoja');
-      if (tienes.includes(pg.id)) {
-        hoja.appendChild(this.el('p', 'diario-quien', t('diarios.pagina', { quien: pg.quien, n: pg.pagina })));
-        hoja.appendChild(this.el('p', 'diario-texto', pg.texto[getLang()] || pg.texto.es));
-      } else {
-        hoja.classList.add('falta');
-        hoja.appendChild(this.el('p', 'diario-quien', '❓ ???'));
-        hoja.appendChild(this.el('p', 'diario-texto', t('diarios.falta')));
+    const quienes = [...new Set(DIARIOS.paginas.map((p) => p.quien))];
+    if (!quien) {
+      s.appendChild(this.el('h2', 'online-titulo', '📔 ' + t('diarios.titulo')));
+      s.appendChild(this.el('p', 'small', t('diarios.cuantas', { n: tienes.length, total: DIARIOS.paginas.length })));
+      const botones = this.el('div', 'online-botones');
+      for (const q of quienes) {
+        const suyas = DIARIOS.paginas.filter((p) => p.quien === q), mias = suyas.filter((p) => tienes.includes(p.id)).length;
+        const b = mias
+          ? this.button('📔 ' + t('diarios.de', { quien: q }) + '  ·  ' + mias + ' / ' + suyas.length, () => this.showDiarios({ tienes, onBack, quien: q }), true)
+          : this.button('❓ ???', () => this.toast(t('diarios.ninguna')), true);
+        botones.appendChild(b);
       }
-      lista.appendChild(hoja);
+      s.append(botones, this.button(t('code.back'), onBack));
+      this.root.appendChild(s);
+      const primero = botones.querySelector('button'); if (primero) primero.focus();
+      this.keyHandler = (e) => { if (e.code === 'Escape' || e.code === 'KeyE') onBack(); };
+      return;
     }
-    s.append(lista, this.button(t('code.back'), onBack, true));
+    // dentro de un diario, las páginas de una en una, como un diario de verdad (Elora): se pasan con ◀ ▶; la que aún no
+    // tienes sale en blanco con «???» y «Aún no tienes esta página. ¡Sigue buscando!»
+    const volver = () => this.showDiarios({ tienes, onBack });
+    const suyas = DIARIOS.paginas.filter((p) => p.quien === quien).sort((x, y) => x.pagina - y.pagina);
+    if (pagina >= suyas.length) pagina = 0;
+    const pg = suyas[pagina];
+    s.appendChild(this.el('h2', 'online-titulo', '📔 ' + t('diarios.de', { quien })));
+    const fila = this.el('div', 'diario-fila');
+    const ir = (k) => this.showDiarios({ tienes, onBack, quien, pagina: (pagina + k + suyas.length) % suyas.length });
+    const atras = this.button('◀', () => ir(-1)); atras.className = 'diario-flecha';
+    const alante = this.button('▶', () => ir(1)); alante.className = 'diario-flecha';
+    if (suyas.length < 2) { atras.disabled = true; alante.disabled = true; }
+    const hoja = this.el('div', 'diario-hoja grande');
+    if (tienes.includes(pg.id)) {
+      hoja.appendChild(this.el('p', 'diario-quien', t('diarios.pagina', { quien: pg.quien, n: pg.pagina })));
+      hoja.appendChild(this.el('p', 'diario-texto', pg.texto[getLang()] || pg.texto.es));
+    } else {
+      hoja.classList.add('falta');
+      hoja.appendChild(this.el('p', 'diario-interrogantes', '???'));
+      hoja.appendChild(this.el('p', 'diario-sigue', t('diarios.sigue')));
+    }
+    fila.append(atras, hoja, alante);
+    s.append(fila, this.el('p', 'small', t('diarios.numero', { n: pagina + 1, total: suyas.length })), this.button(t('code.back'), volver, true));
     this.root.appendChild(s);
-    this.keyHandler = (e) => { if (e.code === 'Escape' || e.code === 'KeyE') onBack(); };
+    this.keyHandler = (e) => {
+      if (e.code === 'ArrowLeft') { e.preventDefault(); ir(-1); }
+      else if (e.code === 'ArrowRight') { e.preventDefault(); ir(1); }
+      else if (e.code === 'Escape' || e.code === 'KeyE') volver();
+    };
   }
 
   // ---------------- depositar cintas (Elora): salen todas las del inventario en orden; se marcan las
