@@ -60,18 +60,31 @@ export function drawCuervo(ctx, x, y, facing = 'down', walk = 0, opts = {}) {
   ctx.beginPath(); ctx.moveTo(hx - 2.5, hy - 6.4); ctx.lineTo(hx - 0.8, hy - 10); ctx.lineTo(hx + 0.4, hy - 6.6); ctx.lineTo(hx + 2, hy - 9.4); ctx.lineTo(hx + 2.8, hy - 6); ctx.closePath(); ctx.fill();
   ctx.fillStyle = brillo; ctx.globalAlpha *= 0.55; ctx.beginPath(); ctx.ellipse(hx - 2.6, hy - 3, 2.4, 1.4, -0.6, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha /= 0.55;
   if (back) { ctx.restore(); return; }
-  // los ojos: uno brillante y listo, y el otro medio cerrado (misterioso)
-  ctx.fillStyle = '#f2e9c9'; dot(ctx, hx - 2.8 + lado, hy - 1.2, 1.8);
-  ctx.fillStyle = TINTA; dot(ctx, hx - 2.5 + lado, hy - 1.1, 1);
-  ctx.fillStyle = '#fff'; dot(ctx, hx - 2.9 + lado, hy - 1.6, 0.4);
-  ctx.fillStyle = '#f2e9c9'; dot(ctx, hx + 2.8 + lado, hy - 1.2, 1.8);
-  ctx.fillStyle = TINTA; dot(ctx, hx + 3.1 + lado, hy - 1, 1);
-  ctx.fillStyle = pluma; ctx.beginPath(); ctx.ellipse(hx + 2.8 + lado, hy - 2.3, 2.1, 1.3, 0, Math.PI, Math.PI * 2); ctx.fill();   // el párpado
-  // el pico gris, grande y curvo
-  ctx.fillStyle = '#6e6a74';
-  ctx.beginPath(); ctx.moveTo(hx - 2.2 + lado * 2, hy + 1); ctx.quadraticCurveTo(hx + lado * 4, hy + 0.6, hx + lado * 4.5, hy + 5.6);
-  ctx.quadraticCurveTo(hx + lado * 2, hy + 4.4, hx + 2.2 + lado * 2, hy + 1); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = TINTA; ctx.lineWidth = 0.4; ctx.stroke();
+  if (lado) {
+    // de lado (Elora: el pico tiene que salir hacia delante, de perfil): un solo ojo y el pico largo y curvo
+    ctx.fillStyle = '#f2e9c9'; dot(ctx, hx + lado * 2.4, hy - 1.6, 1.9);
+    ctx.fillStyle = TINTA; dot(ctx, hx + lado * 2.9, hy - 1.5, 1.05);
+    ctx.fillStyle = '#fff'; dot(ctx, hx + lado * 2.5, hy - 2, 0.4);
+    ctx.fillStyle = '#6e6a74';
+    ctx.beginPath(); ctx.moveTo(hx + lado * 5.2, hy - 0.6);
+    ctx.quadraticCurveTo(hx + lado * 10, hy - 0.4, hx + lado * 12.4, hy + 2.4);
+    ctx.quadraticCurveTo(hx + lado * 9, hy + 2.4, hx + lado * 5.6, hy + 3.2); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = TINTA; ctx.lineWidth = 0.4; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(hx + lado * 5.6, hy + 1.5); ctx.lineTo(hx + lado * 10.5, hy + 2); ctx.stroke();   // la raya de la boca
+  } else {
+    // de frente: los ojos, uno brillante y listo y el otro medio cerrado (misterioso), y el pico hacia abajo
+    ctx.fillStyle = '#f2e9c9'; dot(ctx, hx - 2.8, hy - 1.2, 1.8);
+    ctx.fillStyle = TINTA; dot(ctx, hx - 2.5, hy - 1.1, 1);
+    ctx.fillStyle = '#fff'; dot(ctx, hx - 2.9, hy - 1.6, 0.4);
+    ctx.fillStyle = '#f2e9c9'; dot(ctx, hx + 2.8, hy - 1.2, 1.8);
+    ctx.fillStyle = TINTA; dot(ctx, hx + 3.1, hy - 1, 1);
+    ctx.fillStyle = pluma; ctx.beginPath(); ctx.ellipse(hx + 2.8, hy - 2.3, 2.1, 1.3, 0, Math.PI, Math.PI * 2); ctx.fill();   // el párpado
+    ctx.fillStyle = '#6e6a74';
+    ctx.beginPath(); ctx.moveTo(hx - 2.2, hy + 1); ctx.quadraticCurveTo(hx, hy + 0.6, hx + 0.3, hy + 5.8);
+    ctx.quadraticCurveTo(hx - 0.4, hy + 4.4, hx - 0.6, hy + 4.6); ctx.quadraticCurveTo(hx - 1.6, hy + 2.6, hx - 2.2, hy + 1); ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(hx - 2.2, hy + 1); ctx.lineTo(hx + 2.2, hy + 1); ctx.quadraticCurveTo(hx + 0.6, hy + 3.4, hx, hy + 5.8); ctx.quadraticCurveTo(hx - 0.6, hy + 3.4, hx - 2.2, hy + 1); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = TINTA; ctx.lineWidth = 0.4; ctx.stroke();
+  }
   // un colgante dorado con forma de luna
   ctx.fillStyle = borde; dot(ctx, 0, -6.6, 1.3); ctx.fillStyle = tela; dot(ctx, 0.6, -6.9, 1.05);
   ctx.restore();
