@@ -401,6 +401,17 @@ export const MISIONES_CROWEL = [
   // tipo 'pelos': pelos de las Bloodies Carot y Dogy; cuando su cola te da, se te pegan 3 o 4 (Elora)
   { id: 'pelos3', tipo: 'pelos', cantidad: 3, premio: 'diamante' },
 ];
+// Las misiones de este fin de semana (Elora): 3 al azar, distintas entre sí; en otro fin de semana pueden volver a salir.
+// Mientras haya 3 o menos, salen todas. El azar depende del fin de semana, así que es el mismo todo el fin de semana.
+export const MISIONES_POR_FINDE = 3;
+export function misionesDelFinde(finde) {
+  if (MISIONES_CROWEL.length <= MISIONES_POR_FINDE) return MISIONES_CROWEL.slice();
+  let h = 2166136261; for (const ch of finde) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const azar = () => { h = (Math.imul(h ^ (h >>> 15), 2246822507) + 0x9e3779b9) >>> 0; return h / 4294967296; };
+  const bolsa = MISIONES_CROWEL.slice();
+  for (let i = bolsa.length - 1; i > 0; i--) { const j = Math.floor(azar() * (i + 1)); [bolsa[i], bolsa[j]] = [bolsa[j], bolsa[i]]; }
+  return bolsa.slice(0, MISIONES_POR_FINDE);
+}
 // el fin de semana de una fecha (la fecha de su sábado): una misión hecha vuelve a estar el fin de semana siguiente
 export function finDeSemana(d = ahoraJuego()) {
   const x = new Date(d); x.setHours(12, 0, 0, 0);
