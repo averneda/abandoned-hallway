@@ -2,7 +2,7 @@ import sys, numpy as np, trimesh
 from shapely.geometry import Polygon, Point, box, MultiPoint
 from trimesh.transformations import rotation_matrix as rot, translation_matrix as tr
 OUT = sys.argv[1]
-COL = {'gris': [176,175,181,255], 'negro': [36,34,38,255], 'blanco': [244,244,244,255], 'rojo': [212,42,54,255]}
+COL = {'gris': [176,175,181,255], 'negro': [36,34,38,255], 'blanco': [244,244,244,255], 'rojo': [212,42,54,255], 'marron': [139,90,43,255], 'naranja': [255,140,50,255]}
 P = {k: [] for k in COL}
 def add(color, m): P[color].append(m)
 def esfera(c, r, color, esc=(1,1,1)):
@@ -40,12 +40,12 @@ pies_z = z0 - 2
 for sx in (-1, 1):
     fx = sx * 6
     # Pierna colgando por debajo del vestido
-    cilindro([fx, -3, vest_bajo], [fx, -3, pies_z], 1.5, 'rojo')
+    cilindro([fx, -3, vest_bajo], [fx, -3, pies_z], 1.5, 'naranja')
     # Pie colgando hacia abajo y un poco hacia atrás
-    cilindro([fx, -3, pies_z], [fx, 0, pies_z - 6], 1.2, 'rojo')
+    cilindro([fx, -3, pies_z], [fx, 0, pies_z - 6], 1.2, 'naranja')
     # Garras colgando
     for d in (-3, 0, 3):
-        esfera([fx + d, 0.5, pies_z - 7], 1.5, 'rojo')
+        esfera([fx + d, 0.5, pies_z - 7], 1.5, 'naranja')
 # Soporte fino desde la base al vestido (para imprimir)
 cilindro([0, 0, base_z + BASE], [0, 0, vest_bajo + 2], 1.5, 'gris')
 
@@ -115,52 +115,35 @@ for _ in range(15):
     y = (r_aqui - 0.3) * 0.6 * np.sin(th)
     estrella5(x, y, z, 2.5, th, 'blanco')
 
-# --- La capa/manta VOLANDO detrás (como en el dibujo!) ---
-for i in range(12):
-    f = i / 11.0
-    ang = f * 0.6 - 0.3
-    z_capa = vest_alto - 5 + f * 15
-    y_capa = 5 + f * 20
-    ancho = 22 - f * 8
-    grosor = 1.5
-    capa = trimesh.creation.box([ancho * 2, grosor, 4])
-    capa.apply_transform(rot(ang, [1, 0, 0]))
-    capa.apply_translation([0, y_capa, z_capa])
-    add('gris', capa)
-# Capa decorada como el vestido: 2 líneas doradas + estrellas solo fuera
-capa_z_bajo = vest_alto - 5
-capa_z_alto = vest_alto + 10
-capa_z_rango = capa_z_alto - capa_z_bajo
-linea_abajo_z = capa_z_bajo + capa_z_rango * 0.15
-for i in range(22):
-    x = -22 + i * 2
-    esfera([x, 6, linea_abajo_z], 1.0, 'blanco')
-linea_arriba_z = capa_z_bajo + capa_z_rango * 0.85
-for i in range(18):
-    x = -18 + i * 2
-    esfera([x, 20, linea_arriba_z], 1.0, 'blanco')
-np.random.seed(55)
-for _ in range(6):
-    x = np.random.uniform(-18, 18)
-    y_c = np.random.uniform(6, 10)
-    z_c = np.random.uniform(capa_z_bajo + 1, linea_abajo_z - 0.5)
-    estrella5(x, y_c, z_c, 1.8, np.random.uniform(0, 2*np.pi), 'blanco')
-for _ in range(6):
-    x = np.random.uniform(-16, 16)
-    y_c = np.random.uniform(22, 25)
-    z_c = np.random.uniform(linea_arriba_z + 0.5, capa_z_alto - 1)
-    estrella5(x, y_c, z_c, 1.8, np.random.uniform(0, 2*np.pi), 'blanco')
-# Manchas rojas: racimos de bolitas juntas, por los lados de la capa
+# --- COLA DE PÁJARO GIGANTE (sube desde la plataforma hasta la cabeza, sólida) ---
+cola_base_z = base_z + BASE + 2
+cola_tope_z = vest_alto + 10 + 5
+cola_y_base = 6
+n_anillos = 30
+for i in range(n_anillos):
+    f = i / (n_anillos - 1)
+    z_c = cola_base_z + f * (cola_tope_z - cola_base_z)
+    y_c = cola_y_base + f * 8 + (f ** 2) * 12
+    # La cola se estrecha de abajo (ancha) a arriba (estrecha, llega a la cabeza)
+    ancho_x = 24 - f * 16
+    ancho_y = 2.5
+    alto = (cola_tope_z - cola_base_z) / n_anillos + 1.0
+    cola_pieza = trimesh.creation.box([ancho_x, ancho_y, alto])
+    cola_pieza.apply_translation([0, y_c, z_c])
+    add('negro', cola_pieza)
+
+# Manchas de sangre en la cola
 np.random.seed(77)
-manchas_pos = [(-16, 12, vest_alto+1), (14, 14, vest_alto+5),
-               (-13, 22, vest_alto+7), (16, 20, vest_alto+3),
-               (-10, 16, vest_alto+9), (11, 24, vest_alto+8)]
-for mx, my, mz in manchas_pos:
-    for _ in range(8):
-        dx = np.random.uniform(-1.5, 1.5)
-        dy = np.random.uniform(-1.5, 1.5)
-        dz = np.random.uniform(-1.5, 1.5)
-        esfera([mx+dx, my+dy, mz+dz], np.random.uniform(0.6, 1.4), 'rojo')
+for _ in range(8):
+    mx = np.random.uniform(-10, 10)
+    f_m = np.random.uniform(0.1, 0.9)
+    mz = cola_base_z + f_m * (cola_tope_z - cola_base_z)
+    my = cola_y_base + f_m * 8 + (f_m ** 2) * 12
+    for _ in range(6):
+        dx = np.random.uniform(-2, 2)
+        dy = np.random.uniform(-0.5, 2)
+        dz = np.random.uniform(-2, 2)
+        esfera([mx+dx, my+dy, mz+dz], np.random.uniform(0.5, 1.3), 'rojo')
 
 # --- ALAS: plumas anchas en abanico (como en el dibujo de Elora!) ---
 manga_z = vest_alto - 2
@@ -280,7 +263,7 @@ for d in range(4):
 
 # --- CROWEL ANIMAL DELANTE: el pájaro normal visible por delante ---
 delante_y = -vest_ancho_bajo - 15  # bien por delante del vestido
-crowel_z = vest_bajo + 0.45 * (vest_alto - vest_bajo)  # a media altura
+crowel_z = base_z + BASE + 16  # en el suelo, de pie sobre la plataforma
 
 # Cuerpo del pájaro normal (delante)
 esfera([0, delante_y, crowel_z], 8, 'negro')
@@ -300,7 +283,7 @@ esfera([3.2, yF_n - 0.3, crowel_cabeza_z + 0.5], 1.0, 'negro')
 pico_n = trimesh.creation.cone(radius=2.5, height=6)
 pico_n.apply_transform(rot(np.pi, [1, 0, 0]))
 pico_n.apply_translation([0, yF_n - 1, crowel_cabeza_z - 4])
-add('gris', pico_n)
+add('naranja', pico_n)
 # Cresta
 for px, pz in [(-2, crowel_cabeza_z + 6), (0.5, crowel_cabeza_z + 8), (2.5, crowel_cabeza_z + 5.5)]:
     cono_n = trimesh.creation.cone(radius=1.3, height=4)
@@ -315,11 +298,21 @@ for sx in (-1, 1):
     for k in range(3):
         esfera([punta_x + sx * 1, delante_y - 8.5, crowel_z - 4 + k * 1.5], 1.0, 'negro')
 
-# Papeles
+# Papeles (sujetapapeles marrón)
 for i in range(3):
     papel = trimesh.creation.box([8, 0.3, 6])
     papel.apply_translation([0, delante_y - 9, crowel_z - 4 + i * 0.4])
-    add('blanco', papel)
+    add('marron', papel)
+
+# Piernas del Crowel animal (naranjitas, patas de pájaro)
+for sx in (-1, 1):
+    px = sx * 3
+    # Pierna
+    cilindro([px, delante_y, crowel_z - 6], [px, delante_y, crowel_z - 14], 1.0, 'naranja')
+    # Pie con deditos
+    cilindro([px, delante_y, crowel_z - 14], [px - sx * 1, delante_y - 3, crowel_z - 16], 0.6, 'naranja')
+    cilindro([px, delante_y, crowel_z - 14], [px + sx * 1, delante_y - 3, crowel_z - 16], 0.6, 'naranja')
+    cilindro([px, delante_y, crowel_z - 14], [px, delante_y - 3.5, crowel_z - 16], 0.6, 'naranja')
 
 # Colgante de luna del Crowel normal (delante)
 esfera([0, delante_y - 6, crowel_z + 6], 1.5, 'blanco')
@@ -361,7 +354,7 @@ pico_z = cabeza_z - 4
 pico = trimesh.creation.cone(radius=3.5, height=9)
 pico.apply_transform(rot(np.pi, [1, 0, 0]))
 pico.apply_translation([0, yF - 1, pico_z])
-add('gris', pico)
+add('naranja', pico)
 
 # --- El colgante de luna (con sangre) ---
 luna_z = vest_alto + 1
