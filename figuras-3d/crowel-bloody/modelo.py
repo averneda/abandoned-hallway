@@ -278,6 +278,53 @@ for d in range(4):
     ang = -0.3 + d * 0.2
     cilindro(b4_mano, [b4_mano[0]+np.cos(ang)*4, b4_mano[1]-2, b4_mano[2]-np.sin(ang)*4], 0.6, 'negro')
 
+# --- CROWEL ANIMAL DELANTE: el pájaro normal visible por delante ---
+delante_y = -vest_ancho_bajo - 15  # bien por delante del vestido
+crowel_z = vest_bajo + 0.45 * (vest_alto - vest_bajo)  # a media altura
+
+# Cuerpo del pájaro normal (delante)
+esfera([0, delante_y, crowel_z], 8, 'negro')
+# Brillo
+esfera([-3, delante_y - 3, crowel_z - 1], 2.5, 'gris', esc=(1, 0.5, 0.6))
+
+# Cabeza del pájaro normal (delante, arriba del cuerpo)
+crowel_cabeza_z = crowel_z + 12
+esfera([0, delante_y, crowel_cabeza_z], 7, 'negro')
+# Ojos normales (blancos con pupila, mirando abajo)
+yF_n = delante_y - 6
+esfera([-3, yF_n, crowel_cabeza_z + 1], 1.8, 'blanco')
+esfera([-2.8, yF_n - 0.3, crowel_cabeza_z + 0.5], 1.0, 'negro')
+esfera([3, yF_n, crowel_cabeza_z + 1], 1.8, 'blanco')
+esfera([3.2, yF_n - 0.3, crowel_cabeza_z + 0.5], 1.0, 'negro')
+# Pico
+pico_n = trimesh.creation.cone(radius=2.5, height=6)
+pico_n.apply_transform(rot(np.pi, [1, 0, 0]))
+pico_n.apply_translation([0, yF_n - 1, crowel_cabeza_z - 4])
+add('gris', pico_n)
+# Cresta
+for px, pz in [(-2, crowel_cabeza_z + 6), (0.5, crowel_cabeza_z + 8), (2.5, crowel_cabeza_z + 5.5)]:
+    cono_n = trimesh.creation.cone(radius=1.3, height=4)
+    cono_n.apply_translation([px, delante_y, pz])
+    add('negro', cono_n)
+
+# Brazos normales sujetando papeles (delante)
+for sx in (-1, 1):
+    manga_x = sx * 6
+    punta_x = sx * 4
+    cilindro([manga_x, delante_y, crowel_z + 2], [punta_x, delante_y - 8, crowel_z - 4], 2.5, 'gris')
+    for k in range(3):
+        esfera([punta_x + sx * 1, delante_y - 8.5, crowel_z - 4 + k * 1.5], 1.0, 'negro')
+
+# Papeles
+for i in range(3):
+    papel = trimesh.creation.box([8, 0.3, 6])
+    papel.apply_translation([0, delante_y - 9, crowel_z - 4 + i * 0.4])
+    add('blanco', papel)
+
+# Colgante de luna del Crowel normal (delante)
+esfera([0, delante_y - 6, crowel_z + 6], 1.5, 'blanco')
+esfera([0.6, delante_y - 5.8, crowel_z + 6.3], 1.0, 'negro')
+
 # --- La cabeza negra (más grande, más amenazante) ---
 cabeza_z = vest_alto + 10
 cabeza_r = 11
