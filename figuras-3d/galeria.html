@@ -430,28 +430,24 @@ const FIGURES = {
 };
 
 function applyGameColors(model) {
+  // Fix descubierto por Elora con su "experimento verde" (21 dic 2026):
+  // usar hex directo con MeshBasicMaterial + distancia al color de impresora mas cercano.
+  // setRGB con SRGBColorSpace causaba doble conversion de color (catalogo de amarillos).
+  const refs = [
+    { r: 0.690, g: 0.686, b: 0.710, game: 0x3B2552 },  // gris -> morado
+    { r: 0.141, g: 0.133, b: 0.149, game: 0x1D1A24 },  // negro -> pluma oscuro
+    { r: 0.957, g: 0.957, b: 0.957, game: 0xC9A54A },  // blanco -> dorado
+    { r: 0.831, g: 0.165, b: 0.212, game: 0xB4141E },  // rojo -> rojo sangre
+  ];
   model.traverse((child) => {
-    if (child.isMesh && child.material) {
-      const mat = child.material;
-      const r = Math.round(mat.color.r * 255);
-      const g = Math.round(mat.color.g * 255);
-      const b = Math.round(mat.color.b * 255);
-
-      let bestKey = null;
-      let bestDist = Infinity;
-      for (const [key, [pr, pg, pb]] of Object.entries(PRINTER_COLORS)) {
-        const dist = Math.abs(r - pr) + Math.abs(g - pg) + Math.abs(b - pb);
-        if (dist < bestDist) { bestDist = dist; bestKey = key; }
-      }
-
-      if (bestDist < 60) {
-        const [gr, gg, gb] = GAME_COLORS[bestKey];
-        mat.color.setRGB(gr/255, gg/255, gb/255);
-        mat.metalness = bestKey === 'blanco' ? 0.6 : 0.1;
-        mat.roughness = bestKey === 'blanco' ? 0.3 : 0.7;
-        child.userData.colorGroup = bestKey;
-      }
+    if (!child.isMesh || !child.material) return;
+    const c = child.material.color;
+    let best = refs[0], minD = Infinity;
+    for (const ref of refs) {
+      const d = (c.r-ref.r)**2 + (c.g-ref.g)**2 + (c.b-ref.b)**2;
+      if (d < minD) { minD = d; best = ref; }
     }
+    child.material = new THREE.MeshBasicMaterial({ color: best.game });
   });
 }
 
