@@ -1,0 +1,15 @@
+{
+  "name": "figuras-3d",
+  "version": "1.0.0",
+  "description": "Figuras para imprimir en 3D (idea de Annabel y Elora, 19-12-2026). Impresora: Snapmaker U1, 4 cabezales, con OrcaSlicer. Colores: gris, negro, blanco y rojo.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "three": "^0.160.0"
+  }
+}
