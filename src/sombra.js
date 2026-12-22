@@ -151,10 +151,15 @@ export function drawSombra(ctx, sombra, camX, camY, time) {
   ctx.restore();
 }
 
+let _sombraOff = null;
+function sombraOff() {
+  if (!_sombraOff) { _sombraOff = document.createElement('canvas'); _sombraOff.width = VIEW_W; _sombraOff.height = VIEW_H; }
+  return _sombraOff;
+}
+
 export function drawEfectoSombra(ctx, sombra, time) {
   if (!sombra || sombra.efecto <= 0) return;
 
-  const fase = sombra.efecto / SOMBRA.efectoTiempo;
   const fadeIn = Math.min(1, (SOMBRA.efectoTiempo - sombra.efecto) / 0.5);
   const fadeOut = Math.min(1, sombra.efecto / 0.8);
   const alpha = Math.min(fadeIn, fadeOut) * 0.85;
@@ -165,22 +170,27 @@ export function drawEfectoSombra(ctx, sombra, time) {
   const pulse = 1 + Math.sin(time * 2) * 0.08;
   const rr = r * pulse;
 
+  const off = sombraOff();
+  const d = off.getContext('2d');
+  d.clearRect(0, 0, VIEW_W, VIEW_H);
+  d.globalAlpha = 1;
+  d.fillStyle = '#050508';
+  d.fillRect(0, 0, VIEW_W, VIEW_H);
+  d.globalCompositeOperation = 'destination-out';
+  d.fillStyle = '#000';
+  for (const ox of [-sep / 2, sep / 2]) {
+    d.beginPath(); d.arc(cx + ox, cy, rr, 0, Math.PI * 2); d.fill();
+  }
+  d.globalCompositeOperation = 'source-over';
+  d.globalAlpha = 0.4;
+  d.strokeStyle = '#fff8d0';
+  d.lineWidth = 1.5;
+  for (const ox of [-sep / 2, sep / 2]) {
+    d.beginPath(); d.arc(cx + ox, cy, rr, 0, Math.PI * 2); d.stroke();
+  }
+
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.fillStyle = '#050508';
-  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-  ctx.globalCompositeOperation = 'destination-out';
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = '#000';
-  for (const ox of [-sep / 2, sep / 2]) {
-    ctx.beginPath(); ctx.arc(cx + ox, cy, rr, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.globalAlpha = alpha * 0.4;
-  ctx.strokeStyle = '#fff8d0';
-  ctx.lineWidth = 1.5;
-  for (const ox of [-sep / 2, sep / 2]) {
-    ctx.beginPath(); ctx.arc(cx + ox, cy, rr, 0, Math.PI * 2); ctx.stroke();
-  }
+  ctx.drawImage(off, 0, 0);
   ctx.restore();
 }
