@@ -173,16 +173,30 @@ export function drawEfectoSombra(ctx, sombra, time) {
   const rr = r * pulse;
 
   for (const ox of [-sep / 2, sep / 2]) {
-    const grad = ctx.createRadialGradient(cx + ox, cy, rr * 0.3, cx + ox, cy, rr);
+    const grad = ctx.createRadialGradient(cx + ox, cy, 0, cx + ox, cy, rr);
     grad.addColorStop(0, 'rgba(0,0,0,1)');
-    grad.addColorStop(0.3, 'rgba(0,0,0,1)');
-    grad.addColorStop(0.6, 'rgba(0,0,0,0.7)');
-    grad.addColorStop(0.85, 'rgba(0,0,0,0.3)');
+    grad.addColorStop(0.6, 'rgba(0,0,0,0.8)');
     grad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = grad;
     ctx.beginPath(); ctx.arc(cx + ox, cy, rr, 0, Math.PI * 2); ctx.fill();
   }
 
   ctx.globalCompositeOperation = 'source-over';
+
+  ctx.globalAlpha = alpha * 0.8;
+  ctx.strokeStyle = '#fff8d0';
+  ctx.shadowColor = '#ffe888';
+  ctx.shadowBlur = 30;
+  ctx.lineWidth = 2;
+  for (const ox of [-sep / 2, sep / 2]) {
+    ctx.beginPath(); ctx.arc(cx + ox, cy, rr + 4, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(255,232,136,0.25)';
+  ctx.lineWidth = 3;
+  for (const ox of [-sep / 2, sep / 2]) {
+    ctx.beginPath(); ctx.arc(cx + ox, cy, rr + 8, 0, Math.PI * 2); ctx.stroke();
+  }
+
   ctx.restore();
 }
