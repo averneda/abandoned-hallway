@@ -154,7 +154,6 @@ export function drawSombra(ctx, sombra, camX, camY, time) {
 export function drawEfectoSombra(ctx, sombra, time) {
   if (!sombra || sombra.efecto <= 0) return;
 
-  const fase = sombra.efecto / SOMBRA.efectoTiempo;
   const fadeIn = Math.min(1, (SOMBRA.efectoTiempo - sombra.efecto) / 0.5);
   const fadeOut = Math.min(1, sombra.efecto / 0.8);
   const alpha = Math.min(fadeIn, fadeOut) * 0.85;
@@ -166,16 +165,19 @@ export function drawEfectoSombra(ctx, sombra, time) {
   const rr = r * pulse;
 
   ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, VIEW_W, VIEW_H);
+  ctx.moveTo(cx - sep / 2 + rr, cy);
+  ctx.arc(cx - sep / 2, cy, rr, 0, Math.PI * 2, true);
+  ctx.moveTo(cx + sep / 2 + rr, cy);
+  ctx.arc(cx + sep / 2, cy, rr, 0, Math.PI * 2, true);
+  ctx.clip('evenodd');
   ctx.globalAlpha = alpha;
   ctx.fillStyle = '#050508';
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-  ctx.globalCompositeOperation = 'destination-out';
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = '#000';
-  for (const ox of [-sep / 2, sep / 2]) {
-    ctx.beginPath(); ctx.arc(cx + ox, cy, rr, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.globalCompositeOperation = 'source-over';
+  ctx.restore();
+
+  ctx.save();
   ctx.globalAlpha = alpha * 0.4;
   ctx.strokeStyle = '#fff8d0';
   ctx.lineWidth = 1.5;
