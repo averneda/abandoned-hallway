@@ -1,3 +1,5 @@
+html, body { touch-action: pan-x pan-y; }
+
 :root {
   --bg: #07060a;
   --panel: rgba(16, 12, 20, 0.92);
