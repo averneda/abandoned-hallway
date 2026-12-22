@@ -69,6 +69,18 @@ export const BLOODIES_ESPECIALES = {
   colaAlcance: { dogy: 4.5, carot: 2.8 }, colaCarga: 0.9, colaRadio: 22, colaDano: 1, colaEspera: 4,
 };
 
+// La sombra del científico (Elora): una figura oscura que vigila a sus creaciones. Aparece en cualquier
+// pasillo con un 60% de probabilidad. Si el jugador la mira más de 3 s, la pantalla se oscurece 8 s
+// y solo se ve a través de dos círculos brillantes (los ojos de la sombra).
+export const SOMBRA = {
+  prob: 0.6,          // probabilidad de que salga en un pasillo
+  miraTiempo: 3,      // segundos mirándola hasta que se activa el efecto
+  efectoTiempo: 8,    // segundos que dura la pantalla oscura
+  ojoRadio: 30,       // radio de cada ojo (el agujero por el que se ve)
+  ojoSep: 160,        // separación horizontal entre los centros de los ojos
+  ojoY: 240,          // altura vertical de los ojos en la pantalla
+};
+
 export const ENEMY = {
   // Bajadas un 25% a petición de Elora (antes 60 y 140).
   walk: 45,        // velocidad paseando

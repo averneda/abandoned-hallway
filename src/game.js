@@ -1,6 +1,6 @@
 // El nivel en marcha: jugador, Bloodies, objetos, botón, puertas y dibujo.
 
-import { TILE, VIEW_W, VIEW_H, PLAYER, ANXIETY, STRESS, STAMINA, ENEMY, ABILITIES, LIGHT_RADIUS_TILES, DOOR_CLOSE_DELAY, statMul, maxHearts, DRAKE, NIEVE, ARBOL, BLOODIES_ESPECIALES as BE, zoomJuego, trinketNivel } from './config.js';
+import { TILE, VIEW_W, VIEW_H, PLAYER, ANXIETY, STRESS, STAMINA, ENEMY, ABILITIES, LIGHT_RADIUS_TILES, DOOR_CLOSE_DELAY, statMul, maxHearts, DRAKE, NIEVE, ARBOL, BLOODIES_ESPECIALES as BE, SOMBRA, zoomJuego, trinketNivel } from './config.js';
 import { T, generateLevel, tileAt, setTile, solidFor, blocksSight, rng } from './level.js';
 import { CHARACTERS, drawCharacter, PINTURAS_FOSFORITO, DRAKE_SANGRIENTO, characterById, TARDA_GRIS, rrect } from './characters.js';
 // de quién puede ir disfrazado un Bloodie: de todos menos del personaje secreto de Navidad (el reno),
@@ -12,6 +12,7 @@ import { music } from './music.js';
 import { poseAndando } from './andares.js';
 import { decidirEspecial, soloEspecial, drawLirioPisado, drawBloodieEspecial, hacerBocas, drawBoca, drawMediaCaty, drawBrazosCaty, moverBoca, drawZarpazos, hacerGirasoles, drawGirasol, drawGirasolGarra, nuevaPecera, updatePecera, drawPecera, entre, enteroEntre } from './especiales.js';
 import { sortearAdorno, drawAdorno, adorno, drawArbolCompleto } from './adornos.js';
+import { crearSombra, updateSombra, drawSombra, drawEfectoSombra } from './sombra.js';
 import { drawCoinFast, glowSprite, pickCoinKind, coinValue } from './coins.js';
 
 const ESTAMINA = '#2fe0a6';   // verde-turquesa de la estamina (barra y bolitas)
@@ -216,6 +217,10 @@ export class Game {
     }
     // El pasillo de Drake (Elora): el fuego del Drake Sangriento, las T y Tarda explicándolo
     this.fuego = L.fuego ? { fase: 'espera', t: 0 } : null;
+    // La sombra del científico (Elora): sale en cualquier pasillo normal con un 60% de probabilidad.
+    // Solo con la Súper actualización Cat Games (callbacks.decoraciones)
+    this.sombra = !L.noButton && !L.lobby && !L.fuego && callbacks && callbacks.decoraciones
+      ? crearSombra(L, this.rand, L.spawn.x, L.spawn.y) : null;
     this.enT = false;   // estás encima de una T (para no rebotar de una hoja a otra)
     const n = (L.markers.N || [])[0];
     this.npc = n ? { x: n.x, y: n.y, look: { ...characterById('tarda'), ...TARDA_GRIS } } : null;
@@ -621,6 +626,7 @@ export class Game {
       }
     }
     if (this.fuego) this.updateFuego(dt, p);
+    if (this.sombra) updateSombra(this.sombra, p, L, dt, this.cam.x, this.cam.y);
 
     // --- salida ---
     if (this.buttonPressed && tileAt(L, Math.floor(p.x / TILE), Math.floor(p.y / TILE)) === T.EXIT_OPEN) {
@@ -970,6 +976,7 @@ export class Game {
       : drawCharacter(ctx, e.look, e.x, e.y, e.facing, frozen ? 0 : e.walk, 0, false, { bloody: true, chasing: e.chasing && !frozen, frozen, pintado: e.pintado > 0 ? this.pintura : null, navidad: this.navidad, dormir: this.diaNino && !this.navidad })) }));
     // Tarda, en el pasillo de Drake (Elora: está ahí para explicarte cómo funciona)
     if (this.npc) actors.push({ y: this.npc.y, draw: () => drawCharacter(ctx, this.npc.look, this.npc.x, this.npc.y - 6, 'down', this.time * 2, 0, false, { alta: true }) });
+    if (this.sombra && this.sombra.visible && this.sombra.efecto <= 0) actors.push({ y: this.sombra.y, draw: () => drawSombra(ctx, this.sombra, this.cam.x, this.cam.y, this.time) });
     actors.push({ y: p.y, draw: () => this.drawPlayer(ctx) });
     actors.sort((a, b) => a.y - b.y);
     for (const a of actors) a.draw();
@@ -1008,6 +1015,8 @@ export class Game {
     if (this.flood > 0) this.renderFlood(ctx);
     // el fuego del Drake Sangriento
     if (this.fuego) this.renderFuego(ctx);
+    // la sombra del científico: pantalla oscura con dos ojos brillantes
+    if (this.sombra) drawEfectoSombra(ctx, this.sombra, this.time);
 
     this.renderHUD(ctx);
     // el minijuego de la pecera del Bloodie Oct, encima de todo
