@@ -157,14 +157,7 @@ export function drawEfectoSombra(ctx, sombra, time) {
   const fase = sombra.efecto / SOMBRA.efectoTiempo;
   const fadeIn = Math.min(1, (SOMBRA.efectoTiempo - sombra.efecto) / 0.5);
   const fadeOut = Math.min(1, sombra.efecto / 0.8);
-  const alpha = Math.min(fadeIn, fadeOut) * 0.82;
-
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.fillStyle = '#050508';
-  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-
-  ctx.globalCompositeOperation = 'destination-out';
+  const alpha = Math.min(fadeIn, fadeOut) * 0.85;
 
   const cx = VIEW_W / 2, cy = SOMBRA.ojoY;
   const sep = SOMBRA.ojoSep;
@@ -172,31 +165,23 @@ export function drawEfectoSombra(ctx, sombra, time) {
   const pulse = 1 + Math.sin(time * 2) * 0.08;
   const rr = r * pulse;
 
-  for (const ox of [-sep / 2, sep / 2]) {
-    const grad = ctx.createRadialGradient(cx + ox, cy, 0, cx + ox, cy, rr);
-    grad.addColorStop(0, 'rgba(0,0,0,1)');
-    grad.addColorStop(0.6, 'rgba(0,0,0,0.8)');
-    grad.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.arc(cx + ox, cy, rr, 0, Math.PI * 2); ctx.fill();
-  }
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, VIEW_W, VIEW_H);
+  ctx.arc(cx - sep / 2, cy, rr, 0, Math.PI * 2, true);
+  ctx.arc(cx + sep / 2, cy, rr, 0, Math.PI * 2, true);
+  ctx.clip('evenodd');
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = '#050508';
+  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  ctx.restore();
 
-  ctx.globalCompositeOperation = 'source-over';
-
-  ctx.globalAlpha = alpha * 0.8;
+  ctx.save();
+  ctx.globalAlpha = alpha * 0.3;
   ctx.strokeStyle = '#fff8d0';
-  ctx.shadowColor = '#ffe888';
-  ctx.shadowBlur = 30;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1;
   for (const ox of [-sep / 2, sep / 2]) {
-    ctx.beginPath(); ctx.arc(cx + ox, cy, rr + 4, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + ox, cy, rr, 0, Math.PI * 2); ctx.stroke();
   }
-  ctx.shadowBlur = 0;
-  ctx.strokeStyle = 'rgba(255,232,136,0.25)';
-  ctx.lineWidth = 3;
-  for (const ox of [-sep / 2, sep / 2]) {
-    ctx.beginPath(); ctx.arc(cx + ox, cy, rr + 8, 0, Math.PI * 2); ctx.stroke();
-  }
-
   ctx.restore();
 }

@@ -987,8 +987,8 @@ export class Game {
 
     ctx.restore();
 
-    // oscuridad
-    this.renderDarkness(ctx);
+    // oscuridad (no se dibuja durante el efecto de la sombra: ella pone la suya)
+    if (!this.sombra || this.sombra.efecto <= 0) this.renderDarkness(ctx);
     // las chispitas y los números de lo que coges, por encima de la oscuridad
     if (this.efectos.length) {
       ctx.save(); ctx.translate(-Math.round(this.cam.x), -Math.round(this.cam.y));
