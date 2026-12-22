@@ -11,6 +11,17 @@ def cilindro(a, b, r, color):
     m = trimesh.creation.cylinder(radius=r, segment=[a, b], sections=24); add(color, m); return m
 def placa(poly, grosor, M, color):
     m = trimesh.creation.extrude_polygon(poly, grosor); m.apply_transform(rot(np.pi/2, [1,0,0])); m.apply_transform(M); add(color, m); return m
+def estrella5(cx, cy, cz, r, angulo, color):
+    pts = []
+    for i in range(10):
+        ang = i * np.pi / 5 - np.pi / 2
+        rr = r if i % 2 == 0 else r * 0.4
+        pts.append((rr * np.cos(ang), rr * np.sin(ang)))
+    poly = Polygon(pts)
+    m = trimesh.creation.extrude_polygon(poly, 0.15)
+    m.apply_transform(rot(np.pi/2, [0, 1, 0]))
+    m.apply_transform(rot(angulo, [0, 0, 1]))
+    m.apply_translation([cx, cy, cz]); add(color, m); return m
 
 BASE = 3.0
 base = trimesh.creation.cylinder(radius=1, height=BASE, sections=128)
@@ -36,19 +47,14 @@ vest_alto = z0 + 48       # donde acaba (los hombros)
 vest_ancho_bajo = 18       # radio abajo
 vest_ancho_alto = 8        # radio arriba (hombros)
 
-# El vestido: bandas de morado claro (gris) y morado oscuro (rojo) alternando,
-# con tiras doradas (blanco) entre las bandas (como el dibujo de Elora)
-# Secciones del vestido: 4 bandas con tiras doradas entre ellas
+# El vestido según el dibujo de Elora:
+# línea dorada arriba, línea dorada abajo, estrellas fuera de las líneas, medio liso
 bandas = [
-    (0.00, 0.20, 'gris'),    # banda 1: morado claro
-    (0.20, 0.22, 'blanco'),  # tira dorada
-    (0.22, 0.42, 'rojo'),    # banda 2: morado oscuro
-    (0.42, 0.44, 'blanco'),  # tira dorada
-    (0.44, 0.64, 'gris'),    # banda 3: morado claro
-    (0.64, 0.66, 'blanco'),  # tira dorada
-    (0.66, 0.86, 'rojo'),    # banda 4: morado oscuro
-    (0.86, 0.88, 'blanco'),  # tira dorada
-    (0.88, 1.00, 'gris'),    # arriba: morado claro
+    (0.00, 0.15, 'gris'),    # abajo: zona de estrellas
+    (0.15, 0.17, 'blanco'),  # línea dorada de abajo
+    (0.17, 0.85, 'gris'),    # medio: morado liso (sin nada)
+    (0.85, 0.87, 'blanco'),  # línea dorada de arriba
+    (0.87, 1.00, 'gris'),    # arriba: zona de estrellas
 ]
 for f_start, f_end, color in bandas:
     n_rings = max(1, int((f_end - f_start) * 20))
@@ -62,9 +68,8 @@ for f_start, f_end, color in bandas:
         ring.apply_translation([0, 0, z])
         add(color, ring)
 
-# Las tiras doradas como bolitas más visibles (bordes de las bandas)
-z_tira = vest_bajo + (vest_alto - vest_bajo) * 0.45
-for tira_f in [0.20, 0.42, 0.64, 0.86]:
+# Las 2 líneas doradas como bolitas visibles
+for tira_f in [0.15, 0.85]:
     z_t = vest_bajo + tira_f * (vest_alto - vest_bajo)
     r_t = vest_ancho_bajo + tira_f * (vest_ancho_alto - vest_ancho_bajo)
     n_bolas = int(r_t * 3)
@@ -74,24 +79,26 @@ for tira_f in [0.20, 0.42, 0.64, 0.86]:
         y = r_t * 0.6 * np.sin(th)
         esfera([x, y, z_t], 0.8, 'blanco')
 
-# Borde dorado de abajo del vestido
-for i in range(48):
-    th = i * 2 * np.pi / 48
-    x = vest_ancho_bajo * np.cos(th)
-    y = vest_ancho_bajo * 0.6 * np.sin(th)
-    esfera([x, y, vest_bajo + 1.5], 1.0, 'blanco')
-
-# Estrellitas por TODO el vestido (como en el dibujo de Elora: muchas, repartidas)
+# Estrellas de 5 puntas planas sobre el vestido, arriba y abajo de las líneas
 np.random.seed(42)
-n_estrellas = 28
-for _ in range(n_estrellas):
-    f = np.random.uniform(0.15, 0.85)
+# Estrellas de abajo (entre 0.02 y 0.13)
+for _ in range(10):
+    f = np.random.uniform(0.02, 0.13)
     z = vest_bajo + f * (vest_alto - vest_bajo)
     r_aqui = vest_ancho_bajo + f * (vest_ancho_alto - vest_ancho_bajo)
     th = np.random.uniform(0, 2 * np.pi)
-    x = (r_aqui - 1.5) * np.cos(th)
-    y = (r_aqui - 1.5) * 0.6 * np.sin(th)
-    esfera([x, y, z], 1.3, 'blanco')
+    x = (r_aqui - 0.3) * np.cos(th)
+    y = (r_aqui - 0.3) * 0.6 * np.sin(th)
+    estrella5(x, y, z, 2.5, th, 'blanco')
+# Estrellas de arriba (entre 0.89 y 0.97)
+for _ in range(10):
+    f = np.random.uniform(0.89, 0.97)
+    z = vest_bajo + f * (vest_alto - vest_bajo)
+    r_aqui = vest_ancho_bajo + f * (vest_ancho_alto - vest_ancho_bajo)
+    th = np.random.uniform(0, 2 * np.pi)
+    x = (r_aqui - 0.3) * np.cos(th)
+    y = (r_aqui - 0.3) * 0.6 * np.sin(th)
+    estrella5(x, y, z, 2.5, th, 'blanco')
 
 # --- La capucha caída detrás de la cabeza ---
 capucha_z = vest_alto + 2
@@ -107,29 +114,23 @@ for i in range(32):
         y = 6 * np.sin(th)
         esfera([x, y, capucha_z - 3.5], 0.6, 'blanco')
 
-# --- Las alas-mano (mangas del vestido con plumas como deditos) ---
+# --- Las alas-mano hacia delante, sujetando papeles (como en el dibujo de Elora) ---
 manga_z = vest_alto - 4
 for sx in (-1, 1):
-    # La manga ancha
     manga_x = sx * (vest_ancho_alto + 2)
-    punta_x = sx * (vest_ancho_alto + 18)
-    cilindro([manga_x, 0, manga_z], [punta_x, -2, manga_z - 3], 3.5, 'gris')
-    # Las plumas-deditos (3 por mano)
+    punta_x = sx * 5
+    punta_y = -vest_ancho_alto - 12
+    cilindro([manga_x, 0, manga_z], [punta_x, punta_y, manga_z - 6], 3.5, 'gris')
     for k in range(3):
-        dx = sx * 2
+        dx = sx * 1.5
         dz = -2 + k * 2.2
-        esfera([punta_x + dx, -2.5, manga_z - 3 + dz], 1.4, 'negro')
+        esfera([punta_x + dx, punta_y - 1, manga_z - 6 + dz], 1.4, 'negro')
 
-# La cinta en la mano derecha (como en el juego, sujeta una cinta)
-mano_x = vest_ancho_alto + 20
-cinta = trimesh.creation.box([10, 3, 6])
-cinta.apply_translation([mano_x, -2, manga_z - 2])
-add('negro', cinta)
-# Las ventanitas de la cinta
-for dx in (-2.5, 2.5):
-    ventana = trimesh.creation.box([2.5, 1, 2])
-    ventana.apply_translation([mano_x + dx, -3.2, manga_z - 1.5])
-    add('blanco', ventana)
+# Papeles entre las dos manos (delante del cuerpo)
+for i in range(3):
+    papel = trimesh.creation.box([10, 0.3, 8])
+    papel.apply_translation([0, -vest_ancho_alto - 13, manga_z - 6 + i * 0.4])
+    add('blanco', papel)
 
 # --- La cabeza negra ---
 cabeza_z = vest_alto + 10
@@ -147,23 +148,25 @@ for px, py, pz in plumas:
     cono.apply_translation([px, py, pz])
     add('negro', cono)
 
-# --- Los ojos (de frente: uno brillante, otro medio cerrado) ---
+# --- Los ojos (los dos medio cerrados, mirando abajo hacia los papeles) ---
 yF = -cabeza_r + 1.5  # la cara delante
 ojo_z = cabeza_z + 1.5
 
-# Ojo izquierdo: brillante y listo (abierto)
-esfera([-4, yF, ojo_z], 2.5, 'blanco')       # el blanco del ojo
-esfera([-3.6, yF - 0.5, ojo_z - 0.2], 1.4, 'negro')  # la pupila
-esfera([-4.2, yF - 0.3, ojo_z + 0.6], 0.5, 'blanco')  # el brillito
+# Ojo izquierdo: medio cerrado, pupila mirando abajo
+esfera([-4, yF, ojo_z], 2.5, 'blanco')
+esfera([-4, yF - 0.5, ojo_z - 1.0], 1.4, 'negro')  # pupila abajo
+parpado_izq = trimesh.creation.icosphere(subdivisions=3, radius=3.0)
+parpado_izq.apply_scale([1, 0.6, 0.5])
+parpado_izq.apply_translation([-4, yF - 0.5, ojo_z + 1.8])
+add('negro', parpado_izq)
 
-# Ojo derecho: medio cerrado (misterioso), con párpado
-esfera([4, yF, ojo_z], 2.5, 'blanco')        # el blanco del ojo
-esfera([4.4, yF - 0.5, ojo_z - 0.2], 1.4, 'negro')   # la pupila
-# El párpado que tapa la mitad de arriba
-parpado = trimesh.creation.icosphere(subdivisions=3, radius=3.0)
-parpado.apply_scale([1, 0.6, 0.5])
-parpado.apply_translation([4, yF - 0.5, ojo_z + 1.8])
-add('negro', parpado)
+# Ojo derecho: medio cerrado, pupila mirando abajo
+esfera([4, yF, ojo_z], 2.5, 'blanco')
+esfera([4, yF - 0.5, ojo_z - 1.0], 1.4, 'negro')  # pupila abajo
+parpado_der = trimesh.creation.icosphere(subdivisions=3, radius=3.0)
+parpado_der.apply_scale([1, 0.6, 0.5])
+parpado_der.apply_translation([4, yF - 0.5, ojo_z + 1.8])
+add('negro', parpado_der)
 
 # --- El pico (de frente, apunta hacia abajo) ---
 pico_z = cabeza_z - 3.5

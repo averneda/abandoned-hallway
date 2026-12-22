@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galería de Figuras 3D — Abandoned Hallway</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Creepster&family=Inter:wght@400;600;700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #0a0a0f;
+  color: #e0dfe6;
+  font-family: 'Inter', sans-serif;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  background: linear-gradient(135deg, #1a0a2e 0%, #16213e 50%, #0a0a0f 100%);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 2px solid #3b2552;
+  flex-shrink: 0;
+}
+.header h1 {
+  font-family: 'Creepster', cursive;
+  font-size: 28px;
+  color: #c9a54a;
+  text-shadow: 0 0 20px rgba(201,165,74,0.4);
+  letter-spacing: 2px;
+}
+.header .subtitle {
+  color: #8a7fb0;
+  font-size: 13px;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 280px;
+  background: #0f0f1a;
+  border-right: 2px solid #1d1a2e;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+.sidebar h2 {
+  font-family: 'Creepster', cursive;
+  color: #c9a54a;
+  font-size: 18px;
+  padding: 16px 16px 8px;
+  letter-spacing: 1px;
+}
+
+.figure-card {
+  margin: 6px 10px;
+  padding: 12px;
+  background: #161625;
+  border: 2px solid #2a2545;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.figure-card:hover {
+  border-color: #3b2552;
+  background: #1d1a30;
+  transform: translateX(4px);
+}
+.figure-card.active {
+  border-color: #c9a54a;
+  background: #1d1a30;
+  box-shadow: 0 0 15px rgba(201,165,74,0.2);
+}
+.figure-card .name {
+  font-weight: 700;
+  font-size: 15px;
+  color: #e8e4f0;
+  margin-bottom: 4px;
+}
+.figure-card .desc {
+  font-size: 12px;
+  color: #8a7fb0;
+  line-height: 1.4;
+}
+.figure-card .tags {
+  margin-top: 6px;
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.tag {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+.tag.normal { background: #1a3a2a; color: #4ade80; }
+.tag.bloody { background: #3a1a1a; color: #f87171; }
+.tag.both { background: #2a1a3a; color: #c084fc; }
+
+.info-panel {
+  background: #111120;
+  border-top: 2px solid #1d1a2e;
+  padding: 14px 16px;
+  flex-shrink: 0;
+}
+.info-panel h3 {
+  font-family: 'Creepster', cursive;
+  color: #c9a54a;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  padding: 3px 0;
+  border-bottom: 1px solid #1d1a2e;
+}
+.info-row .label { color: #8a7fb0; }
+.info-row .value { color: #e0dfe6; font-weight: 600; }
+
+.viewer-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+#canvas-container {
+  flex: 1;
+  position: relative;
+  background: radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0f 70%);
+}
+#canvas-container canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.controls {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  background: rgba(15,15,26,0.9);
+  padding: 8px 16px;
+  border-radius: 30px;
+  border: 1px solid #2a2545;
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+
+.ctrl-btn {
+  background: #1d1a30;
+  border: 2px solid #2a2545;
+  color: #e0dfe6;
+  padding: 8px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ctrl-btn:hover { border-color: #3b2552; background: #2a2545; }
+.ctrl-btn.active { border-color: #c9a54a; color: #c9a54a; background: #2a1a3a; }
+
+.visibility-controls {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 10;
+}
+.vis-btn {
+  background: rgba(15,15,26,0.9);
+  border: 2px solid #2a2545;
+  color: #e0dfe6;
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.2s;
+  backdrop-filter: blur(10px);
+  text-align: left;
+}
+.vis-btn:hover { border-color: #3b2552; }
+.vis-btn.hidden { opacity: 0.4; border-style: dashed; }
+.vis-btn .eye { margin-right: 6px; }
+
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(10,10,15,0.95);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  transition: opacity 0.5s;
+}
+.loading-overlay.fade-out { opacity: 0; pointer-events: none; }
+.spinner {
+  width: 50px; height: 50px;
+  border: 4px solid #2a2545;
+  border-top-color: #c9a54a;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text {
+  margin-top: 16px;
+  color: #c9a54a;
+  font-family: 'Creepster', cursive;
+  font-size: 20px;
+  letter-spacing: 2px;
+}
+
+.mode-indicator {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: rgba(15,15,26,0.9);
+  border: 1px solid #2a2545;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  color: #8a7fb0;
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+.mode-indicator .mode-name { color: #c9a54a; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>GALERÍA DE FIGURAS 3D</h1>
+  <span class="subtitle">Abandoned Hallway — Figuras para imprimir</span>
+</div>
+
+<div class="main">
+  <div class="sidebar">
+    <h2>FIGURAS</h2>
+
+    <div class="figure-card active" data-figure="crowel" onclick="selectFigure('crowel')">
+      <div class="name">🐦 Crowel</div>
+      <div class="desc">El cuervo con su vestido morado, estrellas doradas y brazos con papeles. Incluye versión Bloody con 4 ojos, 4 brazos y sangre.</div>
+      <div class="tags">
+        <span class="tag both">Normal + Bloody</span>
+      </div>
+    </div>
+
+    <div class="figure-card" data-figure="tarda" onclick="selectFigure('tarda')">
+      <div class="name">🐢 Tarda Infinito</div>
+      <div class="desc">Tarda Bloody mirando desde arriba dentro de un círculo infinito. La tortuga convertida en pesadilla circular.</div>
+      <div class="tags">
+        <span class="tag bloody">Bloody</span>
+      </div>
+    </div>
+
+    <div class="info-panel" id="info-panel">
+      <h3>DATOS DE LA FIGURA</h3>
+      <div id="info-content"></div>
+    </div>
+  </div>
+
+  <div class="viewer-area">
+    <div id="canvas-container">
+      <div class="loading-overlay" id="loading">
+        <div class="spinner"></div>
+        <div class="loading-text">Cargando figura...</div>
+      </div>
+    </div>
+
+    <div class="mode-indicator" id="mode-indicator">
+      Modo: <span class="mode-name" id="mode-name">Giro automático</span>
+    </div>
+
+    <div class="visibility-controls" id="visibility-controls"></div>
+
+    <div class="controls">
+      <button class="ctrl-btn active" id="btn-auto" onclick="setMode('auto')">
+        🔄 Auto
+      </button>
+      <button class="ctrl-btn" id="btn-manual" onclick="setMode('manual')">
+        ✋ Manual
+      </button>
+      <button class="ctrl-btn" onclick="resetView()">
+        🎯 Centrar
+      </button>
+      <button class="ctrl-btn" onclick="viewTop()">
+        ⬆️ Arriba
+      </button>
+      <button class="ctrl-btn" onclick="viewFront()">
+        👁️ Frente
+      </button>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./node_modules/three/build/three.module.js",
+    "three/addons/": "./node_modules/three/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const container = document.getElementById('canvas-container');
+const loading = document.getElementById('loading');
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(container.clientWidth, container.clientHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+container.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 1.5;
+controls.minDistance = 30;
+controls.maxDistance = 300;
+controls.target.set(0, 0, 25);
+
+const ambientLight = new THREE.AmbientLight(0x6060a0, 0.6);
+scene.add(ambientLight);
+
+const dirLight = new THREE.DirectionalLight(0xfff5e0, 1.2);
+dirLight.position.set(50, 80, 60);
+dirLight.castShadow = true;
+scene.add(dirLight);
+
+const fillLight = new THREE.DirectionalLight(0xc0c0ff, 0.4);
+fillLight.position.set(-40, 20, -30);
+scene.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight(0xffa0ff, 0.3);
+rimLight.position.set(0, -20, -50);
+scene.add(rimLight);
+
+const gridHelper = new THREE.GridHelper(200, 20, 0x1a1a2e, 0x111120);
+gridHelper.position.y = -16;
+scene.add(gridHelper);
+
+const loader = new GLTFLoader();
+let currentModel = null;
+let currentFigure = 'crowel';
+
+const COLOR_MAP_GAME = {
+  'gris': new THREE.Color(59/255, 37/255, 82/255),
+  'negro': new THREE.Color(29/255, 26/255, 36/255),
+  'blanco': new THREE.Color(201/255, 165/255, 74/255),
+  'rojo_blood': new THREE.Color(180/255, 20/255, 30/255),
+  'rojo_dark': new THREE.Color(38/255, 23/255, 58/255),
+};
+
+const PRINTER_COLORS = {
+  gris: [176, 175, 181],
+  negro: [36, 34, 38],
+  blanco: [244, 244, 244],
+  rojo: [212, 42, 54],
+};
+
+const GAME_COLORS = {
+  gris: [59, 37, 82],
+  negro: [29, 26, 36],
+  blanco: [201, 165, 74],
+  rojo: [180, 20, 30],
+};
+
+const FIGURES = {
+  crowel: {
+    name: 'Crowel',
+    files: ['crowel-bloody/crowel-bloody.glb'],
+    character: 'Crowel (el cuervo)',
+    type: 'Normal + Bloody',
+    description: 'El cuervo con su vestido morado y estrellas doradas. La versión Bloody tiene 4 ojos rojos, 4 brazos que salen del vestido abierto como capa, sangre en las manos, pies colgando (volando), y manchas de sangre en la capa.',
+    placement: 'El Crowel animal está DELANTE del Bloody, con sus papeles y su colgante de luna.',
+    colors: 'Gris → vestido morado | Negro → cabeza/cuerpo | Blanco → detalles dorados | Rojo → sangre',
+    printer: '4 cabezales: gris, negro, blanco, rojo',
+    parts: [
+      { name: 'Crowel Animal (normal)', desc: 'El cuervo con papeles y luna' },
+      { name: 'Crowel Bloody', desc: '4 ojos, 4 brazos, capa con sangre' },
+    ]
+  },
+  tarda: {
+    name: 'Tarda Infinito',
+    files: ['tarda-infinito/tarda-infinito.glb'],
+    character: 'Tarda (la tortuga)',
+    type: 'Bloody',
+    description: 'Tarda Bloody vista desde arriba, atrapada en un círculo infinito. La tortuga convertida en una pesadilla circular, mirando hacia arriba con ojos rojos.',
+    placement: 'Centrada en su círculo, mirando hacia arriba.',
+    colors: 'Gris → caparazón | Negro → cuerpo | Blanco → detalles | Rojo → ojos/sangre',
+    printer: '4 cabezales: gris, negro, blanco, rojo',
+    parts: []
+  }
+};
+
+function applyGameColors(model) {
+  // Fix descubierto por Elora con su "experimento verde" (21 dic 2026):
+  // usar hex directo con MeshBasicMaterial + distancia al color de impresora mas cercano.
+  // setRGB con SRGBColorSpace causaba doble conversion de color (catalogo de amarillos).
+  const refs = [
+    { r: 0.690, g: 0.686, b: 0.710, game: 0x3B2552 },  // gris -> morado
+    { r: 0.141, g: 0.133, b: 0.149, game: 0x1D1A24 },  // negro -> pluma oscuro
+    { r: 0.957, g: 0.957, b: 0.957, game: 0xC9A54A },  // blanco -> dorado
+    { r: 0.831, g: 0.165, b: 0.212, game: 0xB4141E },  // rojo -> rojo sangre
+  ];
+  model.traverse((child) => {
+    if (!child.isMesh || !child.material) return;
+    const c = child.material.color;
+    let best = refs[0], minD = Infinity;
+    for (const ref of refs) {
+      const d = (c.r-ref.r)**2 + (c.g-ref.g)**2 + (c.b-ref.b)**2;
+      if (d < minD) { minD = d; best = ref; }
+    }
+    child.material = new THREE.MeshBasicMaterial({ color: best.game });
+  });
+}
+
+function updateInfo(figKey) {
+  const fig = FIGURES[figKey];
+  const html = `
+    <div class="info-row"><span class="label">Personaje</span><span class="value">${fig.character}</span></div>
+    <div class="info-row"><span class="label">Tipo</span><span class="value">${fig.type}</span></div>
+    <div class="info-row"><span class="label">Colocación</span><span class="value">${fig.placement}</span></div>
+    <div class="info-row"><span class="label">Colores</span><span class="value">${fig.colors}</span></div>
+    <div class="info-row"><span class="label">Impresora</span><span class="value">${fig.printer}</span></div>
+  `;
+  document.getElementById('info-content').innerHTML = html;
+}
+
+function updateVisibilityButtons(figKey) {
+  const fig = FIGURES[figKey];
+  const container = document.getElementById('visibility-controls');
+  if (fig.parts.length === 0) {
+    container.innerHTML = '';
+    return;
+  }
+  container.innerHTML = fig.parts.map((p, i) => `
+    <button class="vis-btn" data-part="${i}" onclick="togglePart(${i})">
+      <span class="eye">👁️</span> ${p.name}
+    </button>
+  `).join('');
+}
+
+async function loadFigure(figKey) {
+  loading.classList.remove('fade-out');
+  loading.style.display = 'flex';
+
+  if (currentModel) {
+    scene.remove(currentModel);
+    currentModel = null;
+  }
+
+  const fig = FIGURES[figKey];
+  const file = fig.files[0];
+
+  try {
+    const gltf = await new Promise((resolve, reject) => {
+      loader.load(file, resolve, undefined, reject);
+    });
+
+    const model = gltf.scene;
+    applyGameColors(model);
+
+    const bbox = new THREE.Box3().setFromObject(model);
+    const center = bbox.getCenter(new THREE.Vector3());
+    const size = bbox.getSize(new THREE.Vector3());
+
+    model.position.sub(center);
+    model.position.y += size.y / 2;
+
+    scene.add(model);
+    currentModel = model;
+
+    const maxDim = Math.max(size.x, size.y, size.z);
+    const camDist = maxDim * 1.8;
+    camera.position.set(camDist * 0.7, camDist * 0.5, camDist * 0.7);
+    controls.target.set(0, size.y * 0.35, 0);
+    controls.update();
+
+    updateInfo(figKey);
+    updateVisibilityButtons(figKey);
+
+    setTimeout(() => loading.classList.add('fade-out'), 300);
+    setTimeout(() => { loading.style.display = 'none'; }, 800);
+
+  } catch(err) {
+    console.error('Error cargando modelo:', err);
+    loading.querySelector('.loading-text').textContent = 'Error cargando... :(';
+  }
+}
+
+window.selectFigure = function(figKey) {
+  currentFigure = figKey;
+  document.querySelectorAll('.figure-card').forEach(c => c.classList.remove('active'));
+  document.querySelector(`[data-figure="${figKey}"]`).classList.add('active');
+  loadFigure(figKey);
+};
+
+window.setMode = function(mode) {
+  if (mode === 'auto') {
+    controls.autoRotate = true;
+    document.getElementById('btn-auto').classList.add('active');
+    document.getElementById('btn-manual').classList.remove('active');
+    document.getElementById('mode-name').textContent = 'Giro automático';
+  } else {
+    controls.autoRotate = false;
+    document.getElementById('btn-auto').classList.remove('active');
+    document.getElementById('btn-manual').classList.add('active');
+    document.getElementById('mode-name').textContent = 'Giro manual';
+  }
+};
+
+window.resetView = function() {
+  if (!currentModel) return;
+  const bbox = new THREE.Box3().setFromObject(currentModel);
+  const size = bbox.getSize(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z);
+  const camDist = maxDim * 1.8;
+  camera.position.set(camDist * 0.7, camDist * 0.5, camDist * 0.7);
+  controls.target.set(0, size.y * 0.35, 0);
+};
+
+window.viewTop = function() {
+  if (!currentModel) return;
+  const bbox = new THREE.Box3().setFromObject(currentModel);
+  const size = bbox.getSize(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z);
+  camera.position.set(0, maxDim * 2.5, 0.01);
+  controls.target.set(0, 0, 0);
+};
+
+window.viewFront = function() {
+  if (!currentModel) return;
+  const bbox = new THREE.Box3().setFromObject(currentModel);
+  const size = bbox.getSize(new THREE.Vector3());
+  const maxDim = Math.max(size.x, size.y, size.z);
+  camera.position.set(0, size.y * 0.4, maxDim * 2);
+  controls.target.set(0, size.y * 0.35, 0);
+};
+
+window.togglePart = function(partIndex) {
+  if (!currentModel) return;
+  const fig = FIGURES[currentFigure];
+  if (fig.parts.length === 0) return;
+
+  const btn = document.querySelector(`[data-part="${partIndex}"]`);
+  const isHidden = btn.classList.toggle('hidden');
+
+  const meshes = [];
+  currentModel.traverse((child) => {
+    if (child.isMesh) meshes.push(child);
+  });
+
+  const totalMeshes = meshes.length;
+  if (currentFigure === 'crowel' && totalMeshes > 10) {
+    const normalCrowelCount = Math.floor(totalMeshes * 0.3);
+    if (partIndex === 0) {
+      for (let i = totalMeshes - normalCrowelCount; i < totalMeshes; i++) {
+        if (meshes[i]) meshes[i].visible = !isHidden;
+      }
+    } else {
+      for (let i = 0; i < totalMeshes - normalCrowelCount; i++) {
+        if (meshes[i]) meshes[i].visible = !isHidden;
+      }
+    }
+  }
+
+  btn.querySelector('.eye').textContent = isHidden ? '🚫' : '👁️';
+};
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = container.clientWidth / container.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(container.clientWidth, container.clientHeight);
+});
+
+loadFigure('crowel');
+animate();
+</script>
+
+</body>
+</html>

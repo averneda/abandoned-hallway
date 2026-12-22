@@ -102,7 +102,7 @@ for i, p in enumerate(pts[:-1]):
     if i % 4 == 2 and i > 4:
         q = pts[i + 1] - pts[i - 1]; q = q / np.linalg.norm(q)
         nrm = np.cross(q, [0, 1, 0]); nrm = nrm / (np.linalg.norm(nrm) or 1)
-        esfera(p + nrm * rs * 0.95, 1.8, 'rojo'); esfera(p - nrm * rs * 0.95, 1.8, 'rojo')
+        esfera(p + nrm * rs * 0.95, 1.8, 'negro'); esfera(p - nrm * rs * 0.95, 1.8, 'negro')
 # la cabeza en el suelo, mirando a Tarda
 mira = np.array([TX, TY - 26, BASE + 30]) - cabeza; mira /= np.linalg.norm(mira)   # a Tarda, y un poco hacia quien la mira
 esfera(cabeza, 8.4, 'gris')
